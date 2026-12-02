@@ -119,6 +119,8 @@ body.app:not(.free) .side{position:relative;height:100%}
 .pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 .pg-med .c-emisTab{grid-column:1/3}
 .pg-cid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pg-hor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+.pg-hor .kpis{grid-column:1/3}.pg-hor .c-horSem{grid-column:1;grid-row:2}.pg-hor .c-horDia{grid-column:1;grid-row:3}.pg-hor .c-horPes{grid-column:2;grid-row:2/4}
 .pg-ben,.pg-msg{grid-template-columns:minmax(0,1fr)}
 .pg-reinc{grid-template-rows:auto auto minmax(0,.8fr) minmax(0,1.2fr)}
 .pg-reinc .mid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
@@ -474,6 +476,7 @@ Object.assign(ICONS, {
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
 });
 function icon(name, size = 16) {
@@ -493,6 +496,7 @@ const fInt = v => okNum(v) ? nf0.format(v) : '–';
 const fDec = v => okNum(v) ? nf1.format(v) : '–';
 const fPct = v => okNum(v) ? nfP.format(v) : '–';
 const fDec2 = v => okNum(v) ? nf2.format(v) : '–';
+const fHm = m => okNum(m) ? Math.floor(m / 60) + 'h' + String(Math.round(m % 60)).padStart(2, '0') : '–'; // minutos -> 2h30
 const fPct2 = v => okNum(v) ? nf2.format(v * 100) + '%' : '–';
 const fTick = v => v >= 1000 ? nfC.format(v) : Number.isInteger(v) ? String(v) : nf1.format(v);
 const fSgn = v => v > 0 ? '+' + fInt(v) : v < 0 ? '−' + fInt(-v) : '0';
@@ -547,7 +551,7 @@ const MODELO_COLS = [ // [cabeçalho, obrigatória, como preencher, exemplo, lar
   ['HORAINICIAL', 'Não', 'Hora inicial.', '08:00', 13, 't'],
   ['DTFINAL', 'Não', 'Data final, no formato dd/mm/aaaa.', '07/03/2026', 12, 'd'],
   ['HORAFINAL', 'Não', 'Hora final.', '17:00', 11, 't'],
-  ['TOTAL', 'Não', 'Total do período, como vem do sistema.', '', 9],
+  ['TIPO DOCUMENTO', 'Não', 'Atestado = dia todo (usa QTD_DIAS). Horas = atestado de horas (usa HORAINICIAL e HORAFINAL, na mesma data).', 'Atestado', 16],
   ['QTD_DIAS', 'Não', 'Dias de afastamento. Se ficar vazia, o painel calcula DTFINAL − DTINICIO + 1.', '3', 10],
   ['CID', 'Não', 'Código do CID-10, com ou sem ponto (M545 e M54.5 valem igual).', 'M54.5', 9, 't'],
   ['NOMEDMEDICO', 'Não', 'Médico que emitiu o atestado.', 'DR. CARLOS SOUZA', 24],
@@ -997,7 +1001,7 @@ const ALIASES = {
   HORAINICIAL: ['horainicial', 'horainicio', 'hrinicial'],
   DTFINAL: ['dtfinal', 'datafinal', 'datafim', 'dtfim', 'fim'],
   HORAFINAL: ['horafinal', 'horafim', 'hrfinal'],
-  TOTAL: ['total'],
+  TIPO_DOCUMENTO: ['tipodocumento', 'tipodedocumento', 'tipodoc', 'tipodocto', 'tipo', 'documento', 'total'],
   QTD_DIAS: ['qtddias', 'qtdedias', 'quantidadedias', 'diasafastamento', 'dias'],
   CID: ['cid', 'cid10', 'codcid'],
   NOMEDMEDICO: ['nomedmedico', 'nomemedico', 'nomedomedico', 'medico'],
@@ -1042,6 +1046,16 @@ function parseDate(v) {
   const dt = new Date(Date.UTC(y, mo - 1, d));
   return dt.getUTCMonth() === mo - 1 ? dt.toISOString().slice(0, 10) : '';
 }
+const normTxt = v => String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+function parseHora(v) { // "08:00", "8h30", "08:00:00", "1899-12-30 08:00" ou fração de dia do Excel -> minutos desde 00:00
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return v >= 0 && v < 1 ? Math.round(v * 1440) % 1440 : null;
+  const s = String(v).trim();
+  const m = /(\d{1,2})\s*[:h]\s*(\d{2})/i.exec(s);
+  if (m && +m[1] < 24 && +m[2] < 60) return +m[1] * 60 + +m[2];
+  const n = Number(s.replace(',', '.'));
+  return isFinite(n) && n >= 0 && n < 1 ? Math.round(n * 1440) % 1440 : null;
+}
 function parseNum(v) {
   if (typeof v === 'number') return isFinite(v) ? v : null;
   if (v == null) return null;
@@ -1057,6 +1071,14 @@ function normCid(v) {
   if (!s) return '';
   const m = /^([A-Z]\d{2})\.?([0-9A-Z]{0,2})/.exec(s); // M545 e M54.5 viram o mesmo código
   return m ? m[1] + (m[2] ? '.' + m[2] : '') : s.slice(0, 12);
+}
+function normFaixa(v) { // a planilha traz a idade (ex.: 41); agrupa em faixas. Textos como "26 a 35" ficam como vieram
+  const s = str(v), n = /^\d{1,3}([.,]0+)?$/.test(s) ? parseInt(s, 10) : null;
+  if (n == null) return s;
+  if (n <= 20) return 'Até 20';
+  if (n > 60) return '61 ou mais';
+  const hi = Math.ceil(n / 10) * 10;
+  return (hi - 9) + ' a ' + hi;
 }
 function normSexo(v) {
   const s = str(v).toUpperCase();
@@ -1086,9 +1108,9 @@ function toRecords(rows, hd) {
     const rec = {
       col: str(get(r, 'CODCOLIGADA')), fil: str(get(r, 'CODFILIAL')), sec: str(get(r, 'CODSECAO')), fun: str(get(r, 'FUNCAO')),
       sit: str(get(r, 'CODSITUACAO')), chapa, nome: str(get(r, 'NOME')) || chapa, di, hi: str(get(r, 'HORAINICIAL')), df,
-      hf: str(get(r, 'HORAFINAL')), tot: str(get(r, 'TOTAL')), dias, cid: normCid(get(r, 'CID')), med: str(get(r, 'NOMEDMEDICO')),
+      hf: str(get(r, 'HORAFINAL')), td: str(get(r, 'TIPO_DOCUMENTO')), dias, cid: normCid(get(r, 'CID')), med: str(get(r, 'NOMEDMEDICO')),
       mot: str(get(r, 'MOTIVO_AFAST')), ce: str(get(r, 'COD_ENTIDADE')), ent: str(get(r, 'NOME_ENTIDADE')),
-      sex: normSexo(get(r, 'SEXO')), fx: str(get(r, 'FAIXAETARIA')), de: parseDate(get(r, 'DTENTREGA')),
+      sex: normSexo(get(r, 'SEXO')), fx: normFaixa(get(r, 'FAIXAETARIA')), de: parseDate(get(r, 'DTENTREGA')),
     };
     const sg = sig(rec);
     if (seen.has(sg)) { st.dups++; continue; }
@@ -1150,9 +1172,9 @@ async function analyzeFile(file) {
 }
 
 /* ===== modelo de dados, filtros, seleção por clique e agregações ===== */
-// col coligada · fil filial (= "Unidade") · sec setor (CODSECAO) · fun função · sit situação · di/df início/fim · hi/hf horas · tot TOTAL
+// col coligada · fil filial (= "Unidade") · sec setor (CODSECAO) · fun função · sit situação · di/df início/fim · hi/hf horas · td tipo do documento (Atestado = dia todo; Horas = parcial)
 // dias QTD_DIAS · cid · med médico · mot motivo · ce/ent código/nome do emissor · sex sexo · fx faixa etária · de data de entrega (opcional)
-const FIELDS = ['col', 'fil', 'sec', 'fun', 'sit', 'chapa', 'nome', 'di', 'hi', 'df', 'hf', 'tot', 'dias', 'cid', 'med', 'mot', 'ce', 'ent', 'sex', 'fx', 'de'];
+const FIELDS = ['col', 'fil', 'sec', 'fun', 'sit', 'chapa', 'nome', 'di', 'hi', 'df', 'hf', 'td', 'dias', 'cid', 'med', 'mot', 'ce', 'ent', 'sex', 'fx', 'de'];
 const NI = '(não informado)', NC = '(sem CID)';
 const LVL = { full: 'código completo', cat: 'categoria (3 caracteres)', cap: 'capítulo do CID-10' };
 
@@ -1211,6 +1233,19 @@ function prepareRec(r) {
   r.ym = r.di.slice(0, 7);
   r.wd = wdayOf(r.di);
   r.cg = cidGroup(r.cid, U.cidLevel);
+  // Atestado de horas (TIPO DOCUMENTO = Horas): perde só parte do dia, então não conta dias inteiros; as horas vêm de HORAFINAL − HORAINICIAL.
+  r.isH = /^hora/i.test(normTxt(r.td));
+  r.hm = 0;
+  if (r.isH) {
+    r.dias = 0;
+    const a = parseHora(r.hi), b = parseHora(r.hf);
+    if (a != null && b != null) {
+      // janela do dia = fim − início; fim menor que o início = virou a meia-noite (ex.: 22:00 → 03:00 do dia seguinte, uma vez só).
+      // Se DTFINAL é de outro dia e a janela é dentro do mesmo dia, a janela vale para cada dia do período (ex.: 08:00–12:00 por 3 dias = 12h).
+      const span = r.df && r.df > r.di ? dayN(r.df) - dayN(r.di) : 0;
+      r.hm = b >= a ? (b - a) * (span + 1) : (b + 1440 - a) * Math.max(1, span);
+    }
+  }
 }
 function prepareAll() {
   let mn = '9999', mx = '0000';
@@ -1416,7 +1451,7 @@ function qualityStats() {
     if (!r.sec) q.semSec++;
     if (!r.med) q.semMed++;
     if (!r.ent) q.semEnt++;
-    if (!(r.dias > 0)) q.diasZero++;
+    if (!(r.dias > 0) && !r.isH) q.diasZero++;
     if (r.df && r.df < r.di) q.fimAntes++;
     if (!r.df) q.semFim++;
   }
@@ -2182,6 +2217,69 @@ function cardColab() {
 }
 const pageBen = () => h('div', { class: 'pg pg-ben' }, cardColab());
 
+/* ---------- Horas (atestados de horas: TIPO DOCUMENTO = Horas) ---------- */
+function pageHoras() {
+  const only = F => F.filter(r => r.isH);
+  const F = only(getF());
+  let tm = 0;
+  const ppl = new Set();
+  for (const r of F) { tm += r.hm; ppl.add(r.pk); }
+  // horas somadas por dia (data do atestado), do dia com mais horas perdidas para o menor
+  const byDay = new Map();
+  for (const r of F) {
+    let g = byDay.get(r.di);
+    if (!g) byDay.set(r.di, g = { di: r.di, min: 0, n: 0, ppl: new Set() });
+    g.min += r.hm; g.n++; g.ppl.add(r.pk);
+  }
+  const days = [...byDay.values()].map(g => ({ di: g.di, wd: DSEM_L[wdayOf(g.di)], min: g.min, n: g.n, p: g.ppl.size }));
+  const FW = only(getF(false, ['wd'])), wk = Array.from({ length: 7 }, () => ({ min: 0, n: 0 }));
+  for (const r of FW) { wk[r.wd].min += r.hm; wk[r.wd].n++; }
+  const topWd = wk.reduce((b, x, i) => x.min > wk[b].min ? i : b, 0);
+  const FP = only(getF(false, ['pk'])), pm = new Map();
+  for (const r of FP) {
+    let g = pm.get(r.pk);
+    if (!g) pm.set(r.pk, g = { r, min: 0, n: 0, days: new Set(), wd: new Array(7).fill(0) });
+    g.min += r.hm; g.n++; g.days.add(r.di); g.wd[r.wd]++;
+    if (r.di >= g.r.di) g.r = r;
+  }
+  const pessoas = [...pm.values()].map(g => {
+    const w = g.wd.reduce((b, x, i) => x > g.wd[b] ? i : b, 0);
+    return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dd: g.days.size, min: g.min, avg: g.min / g.n, wdf: DSEM_L[w] + ' (' + g.wd[w] + ')' };
+  });
+  const semHora = F.filter(r => !r.hm).length;
+  const empty = !F.length && 'Nenhum atestado de horas na seleção atual (coluna TIPO DOCUMENTO = Horas).';
+  const cDia = chartCard('horDia', 'Horas perdidas por dia', {
+    sub: 'Soma das horas (HORAFINAL − HORAINICIAL) dos atestados de cada data. Ordenado pelo dia com mais horas.', empty: () => empty,
+    body: () => dataTable('horDia', {
+      sort: 'min', csv: 'horas-perdidas-por-dia', rows: days,
+      cols: [{ key: 'di', label: 'Data', fmt: fData }, { key: 'wd', label: 'Dia da semana' }, { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm },
+        { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
+    }),
+  });
+  const cSem = chartCard('horSem', 'Horas por dia da semana', {
+    empty: () => !FW.length && (empty || SEM_SEL),
+    body: () => chartBox((box, W, H) => colChart(box, W, H, {
+      cats: DSEM.map((l, i) => ({ label: l, full: DSEM_L[i] })), valName: 'Horas perdidas', aria: 'Horas perdidas por dia da semana',
+      series: [{ name: 'Horas perdidas', color: C2, values: wk.map(x => +(x.min / 60).toFixed(1)), fmt: v => fHm(v * 60) }],
+      any: xAny('wd'), isSel: i => xHas('wd', DSEM_L[i]), onPick: (i, si, add) => xPick({ wd: DSEM_L[i] }, add), onCat: (i, add) => xPick({ wd: DSEM_L[i] }, add),
+    })),
+    note: () => FW.length ? `Maior concentração: ${DSEM_L[topWd]}, com ${fHm(wk[topWd].min)} e ${fInt(wk[topWd].n)} atestados.` : '',
+  });
+  const cPes = chartCard('horPes', 'Colaboradores com atestado de horas', {
+    sub: 'Ordenado por horas perdidas; "Dia mais frequente" é o dia da semana que mais se repete (e quantas vezes).', empty: () => !FP.length && (empty || SEM_SEL),
+    body: () => dataTable('horPes', {
+      sort: 'min', csv: 'atestados-de-horas-por-colaborador', rows: pessoas, pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk'),
+      cols: [{ key: 'nome', label: 'Colaborador' }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' },
+        { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dd', label: 'Dias distintos', num: true, fmt: fInt },
+        { key: 'avg', label: 'Média/atestado', num: true, fmt: fHm }, { key: 'wdf', label: 'Dia mais frequente' }],
+    }),
+  });
+  return h('div', { class: 'pg pg-hor' },
+    h('div', { class: 'kpis' }, kpi('Horas Perdidas', fHm(tm)), kpi('Atestados de Horas', fInt(F.length), semHora ? `${fInt(semHora)} sem hora inicial/final válida` : null),
+      kpi('Colaboradores', fInt(ppl.size)), kpi('Média por Atestado', fHm(F.length ? tm / F.length : null))),
+    cSem, cDia, cPes);
+}
+
 /* ---------- Reincidência ---------- */
 const BUCKETS = [['0–1', 0, 1], ['2–7', 2, 7], ['8–15', 8, 15], ['16–30', 16, 30], ['31–60', 31, 60], ['61–90', 61, 90], ['91–180', 91, 180], ['181+', 181, Infinity]];
 function pageReinc() {
@@ -2270,7 +2368,7 @@ function pageDados(onlyImport) {
   const cardImport = h('section', { class: 'card ' + (onlyImport ? 's12' : 's8') }, h('h2', { class: 'ct' }, onlyImport ? 'Importe a planilha para começar' : 'Importar Planilha'),
     h('div', { class: 'subrow' }, h('p', { class: 'sub' }, 'Colunas esperadas (os nomes são reconhecidos mesmo com acentos, maiúsculas ou espaços):'),
       h('button', { type: 'button', class: 'btn sm', title: 'Planilha vazia, com os cabeçalhos no padrão e uma aba de instruções', onclick: baixarModelo }, icon('download', 14), 'Baixar planilha modelo')),
-    h('div', { class: 'tags' }, Object.keys(ALIASES).filter(k => k !== 'DTENTREGA').map(k => h('span', { class: 'tag' + (REQUIRED.includes(k) ? ' req' : '') }, k === 'FAIXAETARIA' ? 'FAIXA ETÁRIA' : k)), h('span', { class: 'tag opt' }, 'DTENTREGA (opcional)')),
+    h('div', { class: 'tags' }, Object.keys(ALIASES).filter(k => k !== 'DTENTREGA').map(k => h('span', { class: 'tag' + (REQUIRED.includes(k) ? ' req' : '') }, k === 'FAIXAETARIA' ? 'FAIXA ETÁRIA' : k === 'TIPO_DOCUMENTO' ? 'TIPO DOCUMENTO' : k)), h('span', { class: 'tag opt' }, 'DTENTREGA (opcional)')),
     dropZone(),
     h('p', { class: 'note' }, 'Obrigatórias: CHAPA e DTINICIO. Se QTD_DIAS vier vazia, os dias são calculados por DTFINAL − DTINICIO + 1. Linhas idênticas (mesma coligada, chapa, datas, horas e CID) são contadas uma vez.'));
   if (onlyImport) return h('div', { class: 'pg pg-dados grid' }, cardImport);
@@ -2311,9 +2409,9 @@ let elTitle, elSub, elUnit, elSel, elBody, elSide, elFBadge, elDrawer, elStage, 
 const touch = () => { lastAct = Date.now(); };
 const PAGES = [
   ['var', 'Variação Mês', 'calfx'], ['dist', 'Distribuição', 'pie'], ['func', 'Função', 'briefcase'], ['med', 'Médicos', 'steth'],
-  ['cid', 'CID', 'clip'], ['ben', 'Beneficiários', 'users'], ['reinc', 'Reincidência', 'repeat'], ['dados', 'Dados', 'db'],
+  ['cid', 'CID', 'clip'], ['ben', 'Beneficiários', 'users'], ['reinc', 'Reincidência', 'repeat'], ['hor', 'Horas', 'clock'], ['dados', 'Dados', 'db'],
 ];
-const PAGE_FN = { var: pageVar, dist: pageDist, func: pageFunc, med: pageMed, cid: pageCid, ben: pageBen, reinc: pageReinc };
+const PAGE_FN = { var: pageVar, dist: pageDist, func: pageFunc, med: pageMed, cid: pageCid, ben: pageBen, reinc: pageReinc, hor: pageHoras };
 const pageName = k => (PAGES.find(p => p[0] === k) || PAGES[0])[1];
 
 /* ---------- tela única: o painel é desenhado numa área de 810 px de altura e escalado para caber na janela, sem rolagem ---------- */
