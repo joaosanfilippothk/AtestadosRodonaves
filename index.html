@@ -120,10 +120,11 @@ body.app:not(.free) .side{position:relative;height:100%}
 .pg-med .c-emisTab{grid-column:1/3}
 .pg-cid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .pg-hor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
-.pg-hor .kpis{grid-column:1/3}.pg-hor .c-horSem{grid-column:1;grid-row:2}.pg-hor .c-horDia{grid-column:1;grid-row:3}.pg-hor .c-horPes{grid-column:2;grid-row:2/4}
+.pg-hor .kpis{grid-column:1/3}.pg-hor .c-horSem{grid-column:1/3;grid-row:2}.pg-hor .c-horDia{grid-column:1;grid-row:3}.pg-hor .c-horPes{grid-column:2;grid-row:3}
 .fichalink{font-weight:600;text-align:left}.fichatag{margin-left:6px;padding:1px 7px;border-radius:9px;background:#FFE7CE;color:#7A3E00;font-size:11px;font-weight:600}
 .ficha{display:grid;gap:10px;min-width:min(620px,86vw)}.ficha-hist{width:100%;border-collapse:collapse;font-size:12.5px}.ficha-hist th,.ficha-hist td{padding:3px 8px;text-align:left;border-bottom:1px solid rgba(128,128,128,.25)}.ficha-hist .num{text-align:right}
 .ficha-sec{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:10px 12px;display:grid;gap:8px;margin:0}.ficha-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ficha-t{font-size:14px;margin:4px 0 0}.acoes{display:grid;gap:8px}.acao{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:8px 10px;font-size:12.5px}.acao.done{opacity:.6}.acao p{margin:3px 0}.acao-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.acao-f{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.ficha select{font:inherit;padding:6px 8px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 .ficha-row label,.ficha-md{display:grid;gap:3px;font-size:12.5px}.ficha input[type=date],.ficha input[type=time],.ficha textarea{font:inherit;padding:6px 8px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 .dlg:has(.ficha){max-height:92vh;overflow:auto}
 .pg-ben,.pg-msg{grid-template-columns:minmax(0,1fr)}
@@ -502,6 +503,8 @@ const fDec = v => okNum(v) ? nf1.format(v) : '–';
 const fPct = v => okNum(v) ? nfP.format(v) : '–';
 const fDec2 = v => okNum(v) ? nf2.format(v) : '–';
 const fHm = m => okNum(m) ? Math.floor(m / 60) + 'h' + String(Math.round(m % 60)).padStart(2, '0') : '–'; // minutos -> 2h30
+const JORNADA_MIN = 8 * 60; // jornada usada para transformar horas em dias (8h = 1 dia)
+const fDiasEq = m => okNum(m) ? nf2.format(m / JORNADA_MIN) : '–';
 const fPct2 = v => okNum(v) ? nf2.format(v * 100) + '%' : '–';
 const fTick = v => v >= 1000 ? nfC.format(v) : Number.isInteger(v) ? String(v) : nf1.format(v);
 const fSgn = v => v > 0 ? '+' + fInt(v) : v < 0 ? '−' + fInt(-v) : '0';
@@ -1241,10 +1244,11 @@ function prepareRec(r) {
   r.fx = faixa5(r.fx || '');
   // Atestado de horas (TIPO = HORAS): perde só parte do dia, então não conta dias inteiros; as horas vêm de HORAFINAL − HORAINICIAL.
   r.isH = /^hora/i.test(normTxt(r.td));
-  r.hm = 0;
+  r.hm = 0; r.hs = null;
   if (r.isH) {
     r.dias = 0;
     const a = parseHora(r.hi), b = parseHora(r.hf);
+    r.hs = a != null ? Math.floor(a / 60) : null; // hora cheia em que o atestado de horas começa
     if (a != null && b != null) {
       // janela do dia = fim − início; fim menor que o início = virou a meia-noite (ex.: 22:00 → 03:00 do dia seguinte, uma vez só).
       // Se DTFINAL é de outro dia e a janela é dentro do mesmo dia, a janela vale para cada dia do período (ex.: 08:00–12:00 por 3 dias = 12h).
@@ -1306,6 +1310,7 @@ const XD = {
   sec: { t: 'Setor', get: r => r.sec || NI },
   fun: { t: 'Função', get: r => r.fun || NI },
   cg: { t: 'CID', get: r => r.cg },
+  hr: { t: 'Hora de início', get: r => r.isH && r.hs != null ? String(r.hs).padStart(2, '0') + 'h' : NI },
   ent: { t: 'Emissor', get: entLabel },
   med: { t: 'Médico', get: r => r.med || NI },
   pk: { t: 'Colaborador', get: r => r.pk },
@@ -1946,7 +1951,7 @@ function pageVar() {
   });
   return h('div', { class: 'pg pg-var' },
     h('div', { class: 'kpis' }, kpi('Dias Perdidos', fInt(T.dias), 'Atestados de dia inteiro'), kpi('Atestados', fInt(T.n), `${fInt(T.nd)} de dia inteiro · ${fInt(T.nh)} de horas`),
-      kpi('Média de Dias', fDec2(ratio(T.dias, T.nd)), 'Por atestado de dia inteiro'), kpi('Horas Perdidas', fHm(T.hm), 'Atestados de horas')),
+      kpi('Média de Dias', fDec2(ratio(T.dias, T.nd)), 'Por atestado de dia inteiro'), kpi('Dias Perdidos (horas)', fDiasEq(T.hm), `${fHm(T.hm)} em atestados de horas · 8h = 1 dia`)),
     h('div', { class: 'row2' }, chart, det));
 }
 
@@ -2227,31 +2232,48 @@ function cardColab() {
   });
 }
 
-/* ---------- Ficha de ações do beneficiário (clique no nome, na aba Beneficiários) ---------- */
-const FICHA_ITENS = [['med', 'Encaminhado para Médico do Trabalho'], ['fisio', 'Encaminhamento para Fisioterapeuta']];
-const getFicha = pk => (S.meta.fichas && S.meta.fichas[pk]) || null;
+/* ---------- Ficha / dossiê de ações do beneficiário (clique no nome, na aba Beneficiários) ---------- */
+const ACAO_TIPOS = ['Encaminhado para Médico do Trabalho', 'Encaminhamento para Fisioterapeuta'];
+function getAcoes(pk) { // lista de ações do colaborador; converte o formato antigo (um item fixo por especialidade)
+  const f = S.meta.fichas && S.meta.fichas[pk];
+  if (!f) return [];
+  if (Array.isArray(f.acoes)) return f.acoes;
+  const out = [];
+  for (const [k, t] of [['med', ACAO_TIPOS[0]], ['fisio', ACAO_TIPOS[1]]]) {
+    const c = f[k];
+    if (c && (c.on || c.data || c.hora || c.medida)) out.push({ id: k + (f.at || ''), tipo: t, data: c.data || '', hora: c.hora || '', medida: c.medida || '', obs: '', feito: false, at: f.at || '' });
+  }
+  return out;
+}
 function nomeFicha(v, r) {
-  const f = getFicha(r.pk), n = f ? FICHA_ITENS.filter(([k]) => f[k] && f[k].on).length : 0;
-  return h('button', { type: 'button', class: 'linklike fichalink', title: 'Abrir a ficha de ações deste colaborador',
+  const n = getAcoes(r.pk).length;
+  return h('button', { type: 'button', class: 'linklike fichalink', title: 'Abrir a ficha e o dossiê de ações deste colaborador',
     onclick: e => { e.stopPropagation(); abrirFicha(r.pk); } }, v, n ? h('span', { class: 'fichatag' }, n === 1 ? '1 ação' : n + ' ações') : null);
 }
 async function abrirFicha(pk) {
   const recs = S.records.filter(r => r.pk === pk).sort((a, b) => b.di.localeCompare(a.di));
   if (!recs.length) return;
-  const r0 = recs[0], T = totals(recs), cur = getFicha(pk) || {};
-  const refs = {};
-  const sec = ([k, label]) => {
-    const c = cur[k] || {};
-    const on = h('input', { type: 'checkbox', checked: !!c.on, id: 'fi-' + k });
-    const dt = h('input', { type: 'date', value: c.data || '', 'aria-label': 'Data agendada' });
-    const hr = h('input', { type: 'time', value: c.hora || '', 'aria-label': 'Horário agendado' });
-    const md = h('textarea', { rows: 3, placeholder: 'Medida sugerida', 'aria-label': 'Medida sugerida' }, c.medida || '');
-    md.value = c.medida || '';
-    refs[k] = { on, dt, hr, md };
-    return h('fieldset', { class: 'ficha-sec' },
-      h('label', { class: 'chk' }, on, h('b', null, label)),
-      h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data agendada'), dt), h('label', null, h('span', null, 'Horário agendado'), hr)),
-      h('label', { class: 'ficha-md' }, h('span', null, 'Medida sugerida'), md));
+  const r0 = recs[0], T = totals(recs);
+  let acoes = getAcoes(pk).map(x => ({ ...x }));
+  const lista = h('div', { class: 'acoes' });
+  const drawLista = () => put(lista, acoes.length ? acoes.slice().sort((x, y) => (y.data || y.at || '').localeCompare(x.data || x.at || '')).map(a => h('div', { class: 'acao' + (a.feito ? ' done' : '') },
+    h('div', { class: 'acao-h' }, h('b', null, a.tipo),
+      h('span', { class: 'muted' }, a.data ? fData(a.data) + (a.hora ? ' às ' + a.hora : '') : 'Sem data agendada')),
+    a.medida ? h('p', null, h('span', { class: 'muted' }, 'Medida sugerida: '), a.medida) : null,
+    a.obs ? h('p', null, h('span', { class: 'muted' }, 'Anotações: '), a.obs) : null,
+    h('div', { class: 'acao-f' },
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!a.feito, onchange: e => { a.feito = e.target.checked; drawLista(); } }), 'Realizada'),
+      h('button', { type: 'button', class: 'linklike', onclick: () => { acoes = acoes.filter(x => x !== a); drawLista(); } }, 'Remover')))
+  ) : h('p', { class: 'muted small' }, 'Nenhuma ação registrada ainda.'));
+  drawLista();
+  const tipo = h('select', { 'aria-label': 'Tipo de ação' }, ACAO_TIPOS.map(t => h('option', { value: t }, t)));
+  const dt = h('input', { type: 'date', 'aria-label': 'Data agendada' }), hr = h('input', { type: 'time', 'aria-label': 'Horário agendado' });
+  const md = h('textarea', { rows: 2, placeholder: 'Medida sugerida', 'aria-label': 'Medida sugerida' }), ob = h('textarea', { rows: 2, placeholder: 'Anotações (opcional)', 'aria-label': 'Anotações' });
+  const novaAcao = () => {
+    if (!dt.value && !hr.value && !md.value.trim() && !ob.value.trim()) { toast('Preencha ao menos a data, a medida sugerida ou uma anotação.', 'err'); return false; }
+    acoes.push({ id: Date.now().toString(36), tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), feito: false, at: new Date().toISOString() });
+    dt.value = ''; hr.value = ''; md.value = ''; ob.value = ''; drawLista();
+    return true;
   };
   const hist = recs.slice(0, 6).map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
     h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC)));
@@ -2260,18 +2282,19 @@ async function abrirFicha(pk) {
     h('p', { class: 'sub' }, `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''}`),
     h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'))), h('tbody', null, hist)),
     recs.length > 6 ? h('p', { class: 'muted small' }, `Mostrando os 6 mais recentes de ${fInt(recs.length)}.`) : null,
-    FICHA_ITENS.map(sec));
-  const res = await modal({ title: 'Ficha de ações', body, wide: true, actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar ficha', kind: 'primary', value: true }] });
+    h('h3', { class: 'ficha-t' }, 'Dossiê de ações'), lista,
+    h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Adicionar ação'),
+      h('label', { class: 'ficha-md' }, h('span', null, 'Tipo'), tipo),
+      h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data agendada'), dt), h('label', null, h('span', null, 'Horário agendado'), hr)),
+      h('label', { class: 'ficha-md' }, h('span', null, 'Medida sugerida'), md),
+      h('label', { class: 'ficha-md' }, h('span', null, 'Anotações'), ob),
+      h('div', null, h('button', { type: 'button', class: 'btn sm', onclick: novaAcao }, '+ Adicionar ação'))));
+  const res = await modal({ title: 'Ficha do colaborador', body, wide: true, actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar', kind: 'primary', value: true }] });
   if (!res) return;
-  const out = {};
-  for (const [k] of FICHA_ITENS) {
-    const x = refs[k];
-    out[k] = { on: x.on.checked, data: x.dt.value, hora: x.hr.value, medida: x.md.value.trim() };
-  }
-  const empty = FICHA_ITENS.every(([k]) => !out[k].on && !out[k].data && !out[k].hora && !out[k].medida);
+  if (dt.value || hr.value || md.value.trim() || ob.value.trim()) novaAcao(); // o que ficou digitado e não foi adicionado também é salvo
   const prev = S.meta.fichas ? { ...S.meta.fichas } : null;
   S.meta.fichas = { ...(S.meta.fichas || {}) };
-  if (empty) delete S.meta.fichas[pk]; else S.meta.fichas[pk] = { ...out, at: new Date().toISOString() };
+  if (!acoes.length) delete S.meta.fichas[pk]; else S.meta.fichas[pk] = { acoes, at: new Date().toISOString() };
   busy('Salvando…');
   try { await saveVault(); busy(); toast('Ficha salva.'); }
   catch (e) { S.meta.fichas = prev || {}; busy(); await saveError(e); return; }
@@ -2293,7 +2316,7 @@ function pageHoras() {
     if (!g) byDay.set(r.di, g = { di: r.di, min: 0, n: 0, ppl: new Set() });
     g.min += r.hm; g.n++; g.ppl.add(r.pk);
   }
-  const days = [...byDay.values()].map(g => ({ di: g.di, wd: DSEM_L[wdayOf(g.di)], min: g.min, n: g.n, p: g.ppl.size }));
+  const days = [...byDay.values()].map(g => ({ di: g.di, wd: DSEM_L[wdayOf(g.di)], min: g.min, de: g.min, n: g.n, p: g.ppl.size }));
   const FW = only(getF(false, ['wd'])), wk = Array.from({ length: 7 }, () => ({ min: 0, n: 0 }));
   for (const r of FW) { wk[r.wd].min += r.hm; wk[r.wd].n++; }
   const topWd = wk.reduce((b, x, i) => x.min > wk[b].min ? i : b, 0);
@@ -2306,7 +2329,7 @@ function pageHoras() {
   }
   const pessoas = [...pm.values()].map(g => {
     const w = g.wd.reduce((b, x, i) => x > g.wd[b] ? i : b, 0);
-    return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dd: g.days.size, min: g.min, avg: g.min / g.n, wdf: DSEM_L[w] + ' (' + g.wd[w] + ')' };
+    return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dd: g.days.size, min: g.min, de: g.min, avg: g.min / g.n, wdf: DSEM_L[w] + ' (' + g.wd[w] + ')' };
   });
   const semHora = F.filter(r => !r.hm).length;
   const empty = !F.length && 'Nenhum atestado de horas na seleção atual (coluna TIPO = HORAS).';
@@ -2314,30 +2337,55 @@ function pageHoras() {
     sub: 'Soma das horas (HORAFINAL − HORAINICIAL) dos atestados de cada data. Ordenado pelo dia com mais horas.', empty: () => empty,
     body: () => dataTable('horDia', {
       sort: 'min', csv: 'horas-perdidas-por-dia', rows: days,
-      cols: [{ key: 'di', label: 'Data', fmt: fData }, { key: 'wd', label: 'Dia da semana' }, { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm },
+      cols: [{ key: 'di', label: 'Data', fmt: fData }, { key: 'wd', label: 'Dia da semana' }, { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'de', label: 'Dias (8h)', num: true, fmt: fDiasEq },
         { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
     }),
   });
-  const cSem = chartCard('horSem', 'Horas por dia da semana', {
-    empty: () => !FW.length && (empty || SEM_SEL),
-    body: () => chartBox((box, W, H) => colChart(box, W, H, {
-      cats: DSEM.map((l, i) => ({ label: l, full: DSEM_L[i] })), valName: 'Horas perdidas', aria: 'Horas perdidas por dia da semana',
-      series: [{ name: 'Horas perdidas', color: C2, values: wk.map(x => +(x.min / 60).toFixed(1)), fmt: v => fHm(v * 60) }],
-      any: xAny('wd'), isSel: i => xHas('wd', DSEM_L[i]), onPick: (i, si, add) => xPick({ wd: DSEM_L[i] }, add), onCat: (i, add) => xPick({ wd: DSEM_L[i] }, add),
-    })),
-    note: () => FW.length ? `Maior concentração: ${DSEM_L[topWd]}, com ${fHm(wk[topWd].min)} e ${fInt(wk[topWd].n)} atestados.` : '',
+  // Atestados de horas por dia da semana × hora em que começam (cada célula = quantidade de atestados)
+  const FH = only(getF(false, ['wd', 'hr'])), hc = new Map(), wdT = new Array(7).fill(0), hrT = new Map();
+  let hMin = 24, hMax = -1, hSem = 0;
+  for (const r of FH) {
+    if (r.hs == null) { hSem++; continue; }
+    hc.set(r.wd + '|' + r.hs, (hc.get(r.wd + '|' + r.hs) || 0) + 1);
+    wdT[r.wd]++; hrT.set(r.hs, (hrT.get(r.hs) || 0) + 1);
+    if (r.hs < hMin) hMin = r.hs;
+    if (r.hs > hMax) hMax = r.hs;
+  }
+  const hLab = x => String(x).padStart(2, '0') + 'h';
+  const cSem = chartCard('horSem', 'Atestados de horas por dia da semana e hora', {
+    sub: 'Quantidade de atestados de horas pela hora em que começam. Clique numa célula, dia ou hora para filtrar.',
+    empty: () => !FH.length && (empty || SEM_SEL),
+    body: () => {
+      const color = heatScale(), hrs = []; for (let x = hMin; x <= hMax; x++) hrs.push(x);
+      const any = xAny('wd') || xAny('hr'), tot = FH.length - hSem;
+      let max = 0; for (const v of hc.values()) max = Math.max(max, v);
+      const thead = h('thead', null, h('tr', null, h('th', null, 'Dia'),
+        hrs.map(x => h('th', { class: 'num clk' + (xHas('hr', hLab(x)) ? ' on' : ''), onclick: e => xPick({ hr: hLab(x) }, addKey(e)) }, hLab(x))), h('th', { class: 'num' }, 'Total')));
+      const body = DSEM_L.map((d, wi) => h('tr', { class: xAny('wd') && !xHas('wd', d) ? 'dim' : '' },
+        h('th', { class: 'rowh clk' + (xHas('wd', d) ? ' on' : ''), onclick: e => xPick({ wd: d }, addKey(e)) }, d),
+        hrs.map(x => {
+          const v = hc.get(wi + '|' + x) || 0;
+          if (!v) return h('td', { class: 'hc zero' }, '·');
+          const col = color(max ? v / max : 0), ok = (!xAny('wd') || xHas('wd', d)) && (!xAny('hr') || xHas('hr', hLab(x)));
+          return h('td', { class: 'hc clk' + (any && ok ? ' on' : '') + (any && !ok ? ' dim' : ''), style: `background:${col.bg};color:${col.fg}`,
+            title: `${d} · ${hLab(x)}: ${fInt(v)} atestados`, onclick: e => xPick({ wd: d, hr: hLab(x) }, addKey(e)) }, fInt(v));
+        }), h('td', { class: 'num strong' }, fInt(wdT[wi]))));
+      const foot = h('tfoot', null, h('tr', null, h('th', { class: 'rowh' }, 'Total'), hrs.map(x => h('td', { class: 'num' }, fInt(hrT.get(x) || 0))), h('td', { class: 'num strong' }, fInt(tot))));
+      return tot ? h('div', { class: 'tbl' }, h('div', { class: 'tscroll' }, h('table', { class: 'heat', style: '--rh:30px' }, thead, h('tbody', null, body), foot))) : emptyMsg('Sem hora inicial válida nos atestados de horas da seleção.');
+    },
+    note: () => FH.length ? `Maior concentração: ${DSEM_L[topWd]}, com ${fHm(wk[topWd].min)} (${fDiasEq(wk[topWd].min)} dias) e ${fInt(wk[topWd].n)} atestados.${hSem ? ` ${fInt(hSem)} sem hora inicial válida.` : ''}` : '',
   });
   const cPes = chartCard('horPes', 'Colaboradores com atestado de horas', {
     sub: 'Ordenado por horas perdidas; "Dia mais frequente" é o dia da semana que mais se repete (e quantas vezes).', empty: () => !FP.length && (empty || SEM_SEL),
     body: () => dataTable('horPes', {
       sort: 'min', csv: 'atestados-de-horas-por-colaborador', rows: pessoas, pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk'),
       cols: [{ key: 'nome', label: 'Colaborador' }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' },
-        { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dd', label: 'Dias distintos', num: true, fmt: fInt },
+        { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'de', label: 'Dias (8h)', num: true, fmt: fDiasEq }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dd', label: 'Dias distintos', num: true, fmt: fInt },
         { key: 'avg', label: 'Média/atestado', num: true, fmt: fHm }, { key: 'wdf', label: 'Dia mais frequente' }],
     }),
   });
   return h('div', { class: 'pg pg-hor' },
-    h('div', { class: 'kpis' }, kpi('Horas Perdidas', fHm(tm)), kpi('Atestados de Horas', fInt(F.length), semHora ? `${fInt(semHora)} sem hora inicial/final válida` : null),
+    h('div', { class: 'kpis' }, kpi('Dias Perdidos (horas)', fDiasEq(tm), `${fHm(tm)} · 8h = 1 dia`), kpi('Atestados de Horas', fInt(F.length), semHora ? `${fInt(semHora)} sem hora inicial/final válida` : null),
       kpi('Colaboradores', fInt(ppl.size)), kpi('Média por Atestado', fHm(F.length ? tm / F.length : null))),
     cSem, cDia, cPes);
 }
