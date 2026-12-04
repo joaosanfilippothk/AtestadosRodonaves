@@ -2035,6 +2035,19 @@ function dataTable(id, o) {
 /* --- filtro multi-seleção (popover, Coligada/Filial no topo, ou inline no painel de filtros) --- */
 let openMs = null;
 function closeMs() { if (openMs) { openMs.panel.hidden = true; openMs.btn.setAttribute('aria-expanded', 'false'); openMs = null; } }
+// Busca no filtro. Em CID e Subgrupo do CID, digitar um código (ex.: "F", "F4", "M54.5") traz só o que começa com ele
+// (no subgrupo, as faixas que contêm esse código: "F41" → F40–F48); sem nada com esse código, a lista fica vazia.
+function msMatch(k, v, q) {
+  const code = (k === 'cid' || k === 'csub') && /^[a-z]\d{0,2}(\.\w*)?$/i.test(q);
+  if (!code) return v.toLowerCase().includes(q);
+  if (v === NC) return false;
+  const Q = q.toUpperCase();
+  if (k === 'cid') return v.toUpperCase().startsWith(Q);
+  const m = /^(\w\d\d)(?:–(\w\d\d))? · /.exec(v); // "F40–F48 · ..." ou "B99 · ..."
+  if (!m) return false;
+  const lo = Q.slice(0, 3).padEnd(3, '0'), hi = Q.slice(0, 3).padEnd(3, '9');
+  return m[1] <= hi && (m[2] || m[1]) >= lo;
+}
 function multiSelect(dim, onChange, o = {}) {
   const sel = () => (U.f[dim.k] = U.f[dim.k] || new Set());
   const btn = h('button', { type: 'button', class: o.unit ? 'unit-btn' : 'chip' + (o.compact ? ' fchip' : ''), 'aria-haspopup': 'true', 'aria-expanded': 'false' });
@@ -2053,7 +2066,7 @@ function multiSelect(dim, onChange, o = {}) {
   };
   function fill() {
     const sub = dim.k === 'cid' && U.f.csub && U.f.csub.size ? U.f.csub : null; // com subgrupo escolhido, o filtro de CID lista só os códigos dele
-    const all = dimOptions(dim.k).filter(x => (!sub || sub.has(x.v === NC ? NC : cidAgr(x.v))) && (!q || x.v.toLowerCase().includes(q)));
+    const all = dimOptions(dim.k).filter(x => (!sub || sub.has(x.v === NC ? NC : cidAgr(x.v))) && (!q || msMatch(dim.k, x.v, q)));
     const shown = all.slice(0, 150);
     put(list, shown.map(x => h('label', { class: 'ms-o' },
       h('input', { type: 'checkbox', checked: sel().has(x.v), onchange: e => { if (e.target.checked) sel().add(x.v); else sel().delete(x.v); label(); onChange(); } }),
