@@ -120,11 +120,17 @@ body.app:not(.free) .side{position:relative;height:100%}
 .pg-hor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
 .pg-hor .kpis{grid-column:1/3}.pg-hor .c-horSem{grid-column:1;grid-row:2}.pg-hor .c-horDia{grid-column:1;grid-row:3}.pg-hor .c-horPes{grid-column:2;grid-row:2/4}
 .fichalink{font-weight:600;text-align:left}.fichatag{margin-left:6px;padding:1px 7px;border-radius:9px;background:#FFE7CE;color:#7A3E00;font-size:11px;font-weight:600}
-.ficha{display:grid;gap:10px;min-width:min(620px,86vw)}.ficha-hist{width:100%;border-collapse:collapse;font-size:12.5px}.ficha-hist th,.ficha-hist td{padding:3px 8px;text-align:left;border-bottom:1px solid rgba(128,128,128,.25)}.ficha-hist .num{text-align:right}
-.ficha-sec{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:10px 12px;display:grid;gap:8px;margin:0}.ficha-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 22px;align-items:start}.ficha-col{display:grid;gap:10px;min-width:0;align-content:start}.ficha-hist{width:100%;border-collapse:collapse;font-size:12.5px}.ficha-hist th,.ficha-hist td{padding:3px 8px;text-align:left;border-bottom:1px solid rgba(128,128,128,.25)}.ficha-hist .num{text-align:right}
+.ficha-sec{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:10px 12px;display:grid;gap:8px;margin:0}.ficha-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ficha-t{font-size:14px;margin:4px 0 0}.acoes{display:grid;gap:8px}.acao{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:8px 10px;font-size:12.5px}.acao.done{opacity:.6}.acao p{margin:3px 0}.acao-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.acao-f{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.ficha select{font:inherit;padding:6px 8px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 .ficha-row label,.ficha-md{display:grid;gap:3px;font-size:12.5px}.ficha input[type=date],.ficha input[type=time],.ficha textarea{font:inherit;padding:6px 8px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
-.dlg:has(.ficha){max-height:92vh;overflow:auto}
+.dlg:has(.ficha){max-height:94vh;overflow-x:hidden;overflow-y:auto}
+.dlg.wide.xwide{width:min(1080px,96vw)}
+@media (max-width:780px){.ficha{grid-template-columns:minmax(0,1fr)}}
+.ficha p,.ficha td,.ficha .acao{overflow-wrap:anywhere}
+.alertas{display:grid;gap:6px}.alerta-b{width:100%;text-align:left;font:inherit;font-size:13px;border:1.5px solid transparent;cursor:pointer}.alerta-b:hover,.alerta-b.on{border-color:currentColor}
+.ficha-hb{display:grid;gap:6px}.ficha-ht{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px}
+.ficha-pdf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.acao-btns{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pg-msg{grid-template-columns:minmax(0,1fr)}
 /* filtros da página */
 .pgw{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
@@ -713,9 +719,9 @@ function busy(msg) {
   const b = $('#busy');
   if (msg) { $('#busy-msg').textContent = msg; b.hidden = false; } else b.hidden = true;
 }
-function modal({ title, body, actions, wide }) {
+function modal({ title, body, actions, wide, cls }) {
   return new Promise(resolve => {
-    const dlg = h('dialog', { class: 'dlg' + (wide ? ' wide' : ''), 'aria-label': title });
+    const dlg = h('dialog', { class: 'dlg' + (wide ? ' wide' : '') + (cls ? ' ' + cls : ''), 'aria-label': title });
     const finish = v => { dlg.close(); dlg.remove(); resolve(v); };
     const btns = actions.map(a => h('button', {
       type: 'button', class: 'btn ' + (a.kind || ''),
@@ -2530,7 +2536,7 @@ function inssCalc(rows, rel = U.inssRel) {
     if (isoN(a) < x.first) x.first = isoN(a);
     if (isoN(b) > x.last) x.last = isoN(b);
     if (r.di >= x.r.di) x.r = r;
-    x.det.push({ di: r.di, cid: r.cid, tot: r.en - r.dn + 1, naJan: b - a + 1 });
+    x.det.push({ di: r.di, fim: isoN(r.en), cid: r.cid, tot: r.en - r.dn + 1, naJan: b - a + 1 });
   }
   const list = [...m.values()].map(x => {
     x.dias = x.days.size;
@@ -2603,10 +2609,244 @@ function nomeFicha(v, r) {
   return h('button', { type: 'button', class: 'linklike fichalink', title: 'Abrir a ficha e o dossiê de ações deste colaborador',
     onclick: e => { e.stopPropagation(); abrirFicha(r.pk); } }, v, n ? h('span', { class: 'fichatag' }, n === 1 ? '1 ação' : n + ' ações') : null);
 }
+/* ===== PDF simples (A4, fontes padrão Helvetica): ficha de encaminhamento para imprimir e preencher à mão ===== */
+const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HELVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN = { '€': 128, '‚': 130, '„': 132, '…': 133, '•': 149, '–': 150, '—': 151, '‘': 145, '’': 146, '“': 147, '”': 148, '™': 153 };
+// texto em WinAnsi (1 byte por caractere): acentos do português passam; o que não existe vira "?"
+const pdfStr = s => { let o = ''; for (const ch of String(s ?? '')) { const c = ch.codePointAt(0); o += c === 9 || c === 10 || c === 13 ? ' ' : c >= 32 && c < 256 && c !== 127 ? ch : WIN[ch] ? String.fromCharCode(WIN[ch]) : '?'; } return o; };
+function pdfMaker() {
+  const PW = 595.28, PH = 841.89, pages = [];
+  let ops;
+  const num = v => String(Math.round(v * 100) / 100);
+  const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => num(v / 255)).join(' '); };
+  const width = (s, size, b) => {
+    let w = 0;
+    for (const ch of pdfStr(s)) {
+      let c = ch.charCodeAt(0);
+      if (c >= 160) { const base = ch.normalize('NFD').charCodeAt(0); c = base < 127 ? base : 0; }
+      w += c >= 32 && c < 127 ? (b ? HELVB : HELV)[c - 32] : 556;
+    }
+    return w * size / 1000;
+  };
+  const P = {
+    PW, PH, width,
+    page() { ops = []; pages.push(ops); },
+    onPage(i) { ops = pages[i]; },
+    count: () => pages.length,
+    fit(s, size, b, maxW) {
+      let t = pdfStr(s);
+      if (width(t, size, b) <= maxW) return t;
+      while (t.length > 1 && width(t + '...', size, b) > maxW) t = t.slice(0, -1);
+      return t.trimEnd() + '...';
+    },
+    // y é medido de cima para baixo (a conversão para o PDF, que conta de baixo, é feita aqui)
+    text(x, y, s, o = {}) {
+      const size = o.size || 10, b = !!o.bold;
+      const t = o.maxW ? P.fit(s, size, b, o.maxW) : pdfStr(s);
+      const w = width(t, size, b), xx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+      ops.push(`BT /${b ? 'F2' : 'F1'} ${num(size)} Tf ${rgb(o.color || '#111827')} rg ${num(xx)} ${num(PH - y)} Td (${t.replace(/[\\()]/g, '\\$&')}) Tj ET`);
+    },
+    wrap(s, size, b, maxW) {
+      const out = [];
+      for (const para of String(s ?? '').split(/\r?\n/)) {
+        let line = '';
+        for (const w of para.split(/\s+/).filter(Boolean)) {
+          const t = line ? line + ' ' + w : w;
+          if (!line || width(t, size, b) <= maxW) line = t; else { out.push(line); line = w; }
+        }
+        out.push(line);
+      }
+      return out;
+    },
+    line(x1, y1, x2, y2, o = {}) { ops.push(`${rgb(o.color || '#9CA3AF')} RG ${num(o.w || .6)} w ${num(x1)} ${num(PH - y1)} m ${num(x2)} ${num(PH - y2)} l S`); },
+    rect(x, y, w, hh, o = {}) {
+      const r = `${num(x)} ${num(PH - y - hh)} ${num(w)} ${num(hh)} re`;
+      if (o.fill) ops.push(`${rgb(o.fill)} rg ${r} f`);
+      else ops.push(`${rgb(o.stroke || '#6B7280')} RG ${num(o.w || .6)} w ${r} S`);
+    },
+    bytes() {
+      const objs = [];
+      const add = s => { objs.push(s); return objs.length; };
+      add('<< /Type /Catalog /Pages 2 0 R >>'); add('');
+      const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      const kids = [];
+      for (const p of pages) {
+        const c = p.join('\n'), ci = add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+        kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${ci} 0 R >>`));
+      }
+      objs[1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+      let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+      const offs = [];
+      objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+      const xref = out.length;
+      out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+      out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+      const u = new Uint8Array(out.length);
+      for (let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+      return u;
+    },
+  };
+  return P;
+}
+// Folha de prontuário (médico do trabalho ou fisioterapia): dados do colaborador e do encaminhamento já preenchidos + campos em branco para o profissional
+function fichaPdf(recs, AL, a) {
+  const r0 = recs[0], fisio = a.tipo === ACAO_TIPOS[1], curto = ACAO_CURTO[a.tipo] || a.tipo;
+  const P = pdfMaker(), M = 40, W = P.PW - 2 * M, BOT = P.PH - 46, BRAND = '#342EFF', MUT = '#6B7280', GRID = '#C7CBD3';
+  let y = 0;
+  const newPage = () => {
+    P.page();
+    P.rect(0, 0, P.PW, 50, { fill: BRAND });
+    P.text(M, 31, 'RODONAVES', { size: 16, bold: true, color: '#FFFFFF' });
+    P.text(P.PW - M, 23, 'Ficha de encaminhamento', { size: 10, bold: true, color: '#FFFFFF', align: 'right' });
+    P.text(P.PW - M, 37, `${curto} · ${r0.nome || ''} · chapa ${r0.chapa}`, { size: 8.5, color: '#FFFFFF', align: 'right', maxW: W - 130 });
+    y = 70;
+  };
+  const need = hh => { if (y + hh > BOT) newPage(); };
+  const sec = t => { need(100); y += 8; // título nunca fica sozinho no pé da página
+    P.text(M, y + 10, t.toUpperCase(), { size: 9.5, bold: true, color: BRAND }); P.line(M, y + 15, M + W, y + 15, { color: BRAND, w: 1 }); y += 24; };
+  const fields = list => { // [rótulo, valor, fração da largura]
+    need(32);
+    let x = M;
+    for (const [lb, v, fr] of list) {
+      const w = W * fr - 10;
+      P.text(x, y + 7, lb, { size: 7, color: MUT });
+      if (v) P.text(x, y + 20, v, { size: 10, maxW: w });
+      P.line(x, y + 24, x + w, y + 24);
+      x += W * fr;
+    }
+    y += 32;
+  };
+  const para = (lb, v) => {
+    const lines = P.wrap(v, 9.5, false, W);
+    need(14 + Math.min(lines.length, 4) * 12);
+    P.text(M, y + 7, lb, { size: 7, color: MUT }); y += 10;
+    for (const l of lines) { need(12); P.text(M, y + 9, l, { size: 9.5 }); y += 12; }
+    y += 5;
+  };
+  const blank = (lb, n) => {
+    need(16 + n * 19);
+    P.text(M, y + 8, lb, { size: 8.5, bold: true }); y += 10;
+    for (let i = 0; i < n; i++) { y += 19; P.line(M, y, M + W, y, { color: GRID }); }
+    y += 10;
+  };
+  const checks = (lb, opts) => {
+    need(34);
+    P.text(M, y + 8, lb, { size: 8.5, bold: true }); y += 15;
+    let x = M;
+    for (const o of opts) {
+      const w = P.width(o, 9) + 16;
+      if (x + w > M + W) { x = M; y += 17; }
+      P.rect(x, y, 9, 9, { stroke: '#374151' });
+      P.text(x + 14, y + 8, o, { size: 9 });
+      x += w + 16;
+    }
+    y += 22;
+  };
+  const table = (cols, rowH) => () => { // cabeçalho de tabela (repetido quando a tabela passa de página)
+    need(15 + rowH);
+    P.rect(M, y, W, 15, { fill: '#EEF0FF' });
+    let x = M;
+    for (const [t, f] of cols) { P.text(x + 4, y + 10.5, t, { size: 8, bold: true }); x += W * f; }
+    y += 15;
+  };
+
+  newPage();
+  P.text(M, y + 14, fisio ? 'PRONTUÁRIO DE FISIOTERAPIA' : 'PRONTUÁRIO · MEDICINA DO TRABALHO', { size: 15, bold: true });
+  P.text(M, y + 29, a.tipo, { size: 9.5, color: MUT });
+  y += 38;
+
+  sec('Identificação do colaborador');
+  fields([['Nome', r0.nome, 1]]);
+  fields([['Chapa', r0.chapa, .2], ['Coligada', r0.col, .2], ['Filial', r0.fil, .2], ['Sexo', r0.sex, .2], ['Situação', r0.sit, .2]]);
+  fields([['Setor', r0.sec, .5], ['Função', r0.fun, .5]]);
+
+  sec('Encaminhamento');
+  const reg = a.at ? new Date(a.at) : new Date();
+  fields([['Tipo', curto, .4], ['Data agendada', a.data ? fData(a.data) : '', .2], ['Horário', a.hora || '', .15], ['Registrado em', reg.toLocaleDateString('pt-BR'), .25]]);
+  if (a.medida) para('Medida sugerida', a.medida); else blank('Medida sugerida', 1);
+  if (a.obs) para('Anotações', a.obs);
+  fields([['Encaminhado por (nome e setor)', '', .65], ['Assinatura', '', .35]]);
+
+  sec('Histórico de afastamentos (planilha importada)');
+  const T = totals(recs);
+  para('Totais', `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''} · dados até ${fData(S.max)}`);
+  for (const x of AL.list) para(`Alerta INSS (${x.status}) · últimos 60 dias (${fData(AL.from)} a ${fData(AL.to)})`, `${fInt(x.dias)} dias do grupo ${x.grp} (${[...x.cids].join(', ')}): ${x.detTxt}`);
+  const lst = recs.slice(0, 10), hc = [['Início', .11], ['Fim', .11], ['Tipo', .1], ['Perda', .09], ['CID', .09], ['Médico', .27], ['Entidade', .23]];
+  const hHead = table(hc, 14);
+  need(13 + 15 + 14);
+  P.text(M, y + 8, `Últimos atestados (${lst.length} de ${fInt(recs.length)})`, { size: 8.5, bold: true }); y += 13;
+  hHead();
+  for (const r of lst) {
+    if (y + 14 > BOT) { newPage(); hHead(); }
+    const v = [fData(r.di), fData(r.df), r.isH ? 'Horas' : 'Atestado', r.isH ? fHm(r.hm) : fInt(r.dias) + ' d', r.cid || '–', r.med || '', entLabel(r)];
+    let x = M;
+    v.forEach((t, i) => { P.text(x + 4, y + 10, t, { size: 8, maxW: W * hc[i][1] - 8 }); x += W * hc[i][1]; });
+    y += 14;
+    P.line(M, y, M + W, y, { color: '#E5E7EB', w: .5 });
+  }
+  y += 6;
+
+  if (!fisio) {
+    sec('Avaliação do médico do trabalho (preencher)');
+    blank('Queixa principal / história clínica', 3);
+    blank('Exame físico e achados', 3);
+    blank('Hipótese diagnóstica / CID', 1);
+    blank('Conduta e recomendações', 3);
+    checks('Conclusão', ['Apto', 'Apto com restrições', 'Inapto temporariamente', 'Encaminhar ao INSS', 'Encaminhar a especialista', 'Encaminhar à fisioterapia']);
+    blank('Restrições e período', 2);
+    fields([['Retorno previsto', '', .34], ['Próxima reavaliação', '', .33], ['CRM', '', .33]]);
+  } else {
+    sec('Avaliação fisioterapêutica (preencher)');
+    blank('Queixa principal', 2);
+    need(40);
+    P.text(M, y + 8, 'Intensidade da dor (EVA, de 0 a 10)', { size: 8.5, bold: true }); y += 14;
+    for (let i = 0; i <= 10; i++) { const x = M + i * 30; P.rect(x, y, 24, 16, { stroke: '#374151' }); P.text(x + 12, y + 11.5, String(i), { size: 9, align: 'center' }); }
+    y += 26;
+    blank('Avaliação (amplitude de movimento, força, testes especiais, postura)', 3);
+    blank('Diagnóstico cinético-funcional', 2);
+    blank('Objetivos e plano de tratamento', 2);
+    fields([['Nº de sessões previstas', '', .34], ['Frequência', '', .33], ['CREFITO', '', .33]]);
+    sec('Evolução das sessões');
+    const ec = [['Data', .14], ['Procedimento / evolução', .64], ['Assinatura', .22]], eHead = table(ec, 22);
+    eHead();
+    for (let i = 0; i < 8; i++) {
+      if (y + 22 > BOT) { newPage(); eHead(); }
+      P.rect(M, y, W, 22, { stroke: GRID });
+      let x = M;
+      for (const [, f] of ec.slice(0, -1)) { x += W * f; P.line(x, y, x, y + 22, { color: GRID }); }
+      y += 22;
+    }
+    y += 8;
+    checks('Conclusão', ['Alta', 'Continuar tratamento', 'Retornar ao médico do trabalho', 'Encaminhar ao INSS']);
+  }
+  need(80);
+  y += 40;
+  const sw = (W - 30) / 2;
+  P.line(M, y, M + sw, y, { color: '#374151' });
+  P.line(M + sw + 30, y, M + W, y, { color: '#374151' });
+  P.text(M + sw / 2, y + 12, fisio ? 'Assinatura e carimbo do fisioterapeuta' : 'Assinatura e carimbo do médico do trabalho', { size: 8.5, align: 'center' });
+  P.text(M + sw + 30 + sw / 2, y + 12, 'Assinatura do colaborador', { size: 8.5, align: 'center' });
+  y += 32;
+  P.text(M, y, 'Local e data: ______________________________________________', { size: 9 });
+  const n = P.count(), em = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  for (let i = 0; i < n; i++) {
+    P.onPage(i);
+    P.line(M, P.PH - 34, M + W, P.PH - 34, { color: '#D1D5DB' });
+    P.text(M, P.PH - 22, `Documento confidencial: contém dados de saúde do colaborador (LGPD). Emitido em ${em}.`, { size: 7.5, color: MUT });
+    P.text(M + W, P.PH - 22, `Página ${i + 1} de ${n}`, { size: 7.5, color: MUT, align: 'right' });
+  }
+  const nome = `Ficha ${curto} - ${r0.chapa} - ${r0.nome || ''}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) + '.pdf';
+  download(nome, P.bytes(), 'application/pdf');
+  toast('Ficha baixada em PDF: abra o arquivo e imprima para preencher.', 'ok');
+}
+
 async function abrirFicha(pk) {
   const recs = S.records.filter(r => r.pk === pk).sort((a, b) => b.di.localeCompare(a.di));
   if (!recs.length) return;
-  const r0 = recs[0], T = totals(recs), alerta = inssCalc(recs).list;
+  const r0 = recs[0], T = totals(recs), AL = inssCalc(recs), alerta = AL.list;
+  const temPdf = t => t === ACAO_TIPOS[0] || t === ACAO_TIPOS[1]; // médico do trabalho e fisioterapia têm folha de prontuário
   let acoes = getAcoes(pk).map(x => ({ ...x }));
   const lista = h('div', { class: 'acoes' });
   const drawLista = () => put(lista, acoes.length ? acoes.slice().sort((x, y) => (y.data || y.at || '').localeCompare(x.data || x.at || '')).map(a => h('div', { class: 'acao' + (a.feito ? ' done' : '') },
@@ -2617,7 +2857,9 @@ async function abrirFicha(pk) {
     h('div', { class: 'acao-f' },
       h('span', { class: 'chk' }, h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!a.feito, onchange: e => { a.feito = e.target.checked; drawLista(); } }), 'Realizada'),
         a.tipo === ENC_INSS ? h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário' }, h('input', { type: 'checkbox', checked: !!a.ntep, onchange: e => { a.ntep = e.target.checked; drawLista(); } }), 'NTEP') : null),
-      h('button', { type: 'button', class: 'btn sm del', title: 'Excluir este registro do dossiê', onclick: () => excluir(a) }, icon('x', 13), 'Excluir registro')))
+      h('span', { class: 'acao-btns' },
+        temPdf(a.tipo) ? h('button', { type: 'button', class: 'btn sm', title: 'Baixar a folha de prontuário em PDF para imprimir e preencher', onclick: () => fichaPdf(recs, AL, a) }, icon('print', 13), 'Ficha PDF') : null,
+        h('button', { type: 'button', class: 'btn sm del', title: 'Excluir este registro do dossiê', onclick: () => excluir(a) }, icon('x', 13), 'Excluir registro'))))
   ) : h('p', { class: 'muted small' }, 'Nenhuma ação registrada ainda.'));
   // Excluir: pede confirmação e grava na hora (não depende do botão Salvar da ficha)
   const excluir = async a => {
@@ -2636,12 +2878,54 @@ async function abrirFicha(pk) {
     catch (e) { S.meta.fichas = prev; busy(); await saveError(e); }
   };
   drawLista();
+
+  // Alertas INSS: clicar num alerta mostra só os atestados (CIDs relacionados) que entram na soma dos 60 dias
+  let alSel = null;
+  const alertasEl = h('div', { class: 'alertas' }), histBox = h('div', { class: 'ficha-hb' });
+  const drawAlertas = () => put(alertasEl, alerta.map(x => h('button', { type: 'button', class: 'warn fichawarn alerta-b' + (alSel === x ? ' on' : ''), 'aria-pressed': String(alSel === x),
+    title: 'Clique para ver só os atestados que entram nesta soma', onclick: () => { alSel = alSel === x ? null : x; drawAlertas(); drawHist(); } },
+    icon('alert', 16), h('span', null, h('b', null, `${x.status}: ${fInt(x.dias)} dias`), ` do grupo ${x.grp} (${[...x.cids].join(', ')}) entre ${fData(x.first)} e ${fData(x.last)}. `,
+      h('u', null, alSel === x ? 'Ver histórico completo' : 'Ver atestados contabilizados')))));
+  const drawHist = () => {
+    if (alSel) {
+      const soma = alSel.det.reduce((t, d) => t + d.naJan, 0);
+      put(histBox,
+        h('div', { class: 'ficha-ht' }, h('b', null, `Atestados contabilizados no alerta · grupo ${alSel.grp}`),
+          h('button', { type: 'button', class: 'linklike small', onclick: () => { alSel = null; drawAlertas(); drawHist(); } }, 'Ver histórico completo')),
+        h('table', { class: 'ficha-hist' },
+          h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Fim'), h('th', null, 'CID'), h('th', { class: 'num' }, 'Dias do atestado'), h('th', { class: 'num' }, 'Contados'))),
+          h('tbody', null, alSel.det.map(d => h('tr', null, h('td', null, fData(d.di)), h('td', null, fData(d.fim)), h('td', null, d.cid),
+            h('td', { class: 'num' }, fInt(d.tot) + ' d'), h('td', { class: 'num' }, fInt(d.naJan) + ' d'))))),
+        h('p', { class: 'muted small' }, `Soma na janela de 60 dias (${fData(AL.from)} a ${fData(AL.to)}): ${fInt(alSel.dias)} dias`
+          + (soma > alSel.dias ? ' (dias sobrepostos contados uma vez)' : '') + '. Só contam atestados do tipo "Atestado" (atestado de horas não entra).'));
+      return;
+    }
+    put(histBox,
+      h('div', { class: 'ficha-ht' }, h('b', null, 'Histórico de atestados')),
+      h('table', { class: 'ficha-hist' },
+        h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'))),
+        h('tbody', null, recs.slice(0, 8).map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
+          h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC))))),
+      recs.length > 8 ? h('p', { class: 'muted small' }, `Mostrando os 8 mais recentes de ${fInt(recs.length)}.`) : null);
+  };
+  drawAlertas(); drawHist();
+
   const ntep = h('input', { type: 'checkbox' });
   const ntepL = h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário', hidden: true }, ntep, 'NTEP (nexo técnico epidemiológico)');
-  const tipo = h('select', { 'aria-label': 'Tipo de ação', onchange: () => { ntepL.hidden = tipo.value !== ENC_INSS; if (ntepL.hidden) ntep.checked = false; } }, ACAO_TIPOS.map(t => h('option', { value: t }, t)));
-  if (alerta.some(x => x.inss)) { tipo.value = ENC_INSS; ntepL.hidden = false; } // quem está em "Avaliar INSS" já abre com o encaminhamento ao INSS escolhido
   const dt = h('input', { type: 'date', 'aria-label': 'Data agendada' }), hr = h('input', { type: 'time', 'aria-label': 'Horário agendado' });
   const md = h('textarea', { rows: 2, placeholder: 'Medida sugerida', 'aria-label': 'Medida sugerida' }), ob = h('textarea', { rows: 2, placeholder: 'Anotações (opcional)', 'aria-label': 'Anotações' });
+  // ao escolher médico do trabalho ou fisioterapia, aparece o botão da folha de prontuário (com o que já foi digitado)
+  const pdfRow = h('div', { class: 'ficha-pdf' },
+    h('button', { type: 'button', class: 'btn sm', onclick: () => fichaPdf(recs, AL, { tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), at: new Date().toISOString() }) },
+      icon('print', 13), 'Baixar ficha para impressão (PDF)'),
+    h('span', { class: 'muted small' }, 'Folha com os dados do colaborador e campos para o profissional preencher à mão.'));
+  const syncTipo = () => {
+    ntepL.hidden = tipo.value !== ENC_INSS; if (ntepL.hidden) ntep.checked = false;
+    pdfRow.hidden = !temPdf(tipo.value);
+  };
+  const tipo = h('select', { 'aria-label': 'Tipo de ação', onchange: syncTipo }, ACAO_TIPOS.map(t => h('option', { value: t }, t)));
+  if (alerta.some(x => x.inss)) tipo.value = ENC_INSS; // quem está em "Avaliar INSS" já abre com o encaminhamento ao INSS escolhido
+  syncTipo();
   const novaAcao = () => {
     if (tipo.value !== ENC_INSS && !dt.value && !hr.value && !md.value.trim() && !ob.value.trim()) { toast('Preencha ao menos a data, a medida sugerida ou uma anotação.', 'err'); return false; }
     acoes.push({ id: Date.now().toString(36), tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), feito: false, at: new Date().toISOString(),
@@ -2649,22 +2933,22 @@ async function abrirFicha(pk) {
     dt.value = ''; hr.value = ''; md.value = ''; ob.value = ''; ntep.checked = false; drawLista();
     return true;
   };
-  const hist = recs.slice(0, 6).map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
-    h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC)));
   const body = h('div', { class: 'ficha' },
-    h('p', { class: 'sub' }, [maskName(r0), ' · chapa ', maskChapa(r0), ' · ', r0.fun || NI].join('')),
-    h('p', { class: 'sub' }, `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''}`),
-    alerta.length ? h('p', { class: 'warn fichawarn' }, icon('alert', 16), h('span', null, alerta.map(x => `${x.status}: ${fInt(x.dias)} dias do grupo ${x.grp} (${[...x.cids].join(', ')}) entre ${fData(x.first)} e ${fData(x.last)}`).join(' · ') + ' (últimos 60 dias da base).')) : null,
-    h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'))), h('tbody', null, hist)),
-    recs.length > 6 ? h('p', { class: 'muted small' }, `Mostrando os 6 mais recentes de ${fInt(recs.length)}.`) : null,
-    h('h3', { class: 'ficha-t' }, 'Dossiê de ações'), lista,
-    h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Adicionar ação'),
-      h('label', { class: 'ficha-md' }, h('span', null, 'Tipo'), tipo), ntepL,
-      h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data agendada'), dt), h('label', null, h('span', null, 'Horário agendado'), hr)),
-      h('label', { class: 'ficha-md' }, h('span', null, 'Medida sugerida'), md),
-      h('label', { class: 'ficha-md' }, h('span', null, 'Anotações'), ob),
-      h('div', null, h('button', { type: 'button', class: 'btn sm', onclick: novaAcao }, '+ Adicionar ação'))));
-  const res = await modal({ title: 'Ficha do colaborador', body, wide: true, actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar', kind: 'primary', value: true }] });
+    h('div', { class: 'ficha-col' },
+      h('p', { class: 'sub' }, [maskName(r0), ' · chapa ', maskChapa(r0), ' · ', r0.fun || NI].join('')),
+      h('p', { class: 'sub' }, `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''}`),
+      alerta.length ? alertasEl : null,
+      alerta.length ? h('p', { class: 'muted small' }, `Alerta INSS: últimos 60 dias da base (${fData(AL.from)} a ${fData(AL.to)}). Clique no alerta para ver os atestados que entram na soma.`) : null,
+      histBox),
+    h('div', { class: 'ficha-col' },
+      h('h3', { class: 'ficha-t' }, 'Dossiê de ações'), lista,
+      h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Adicionar ação'),
+        h('label', { class: 'ficha-md' }, h('span', null, 'Tipo'), tipo), ntepL, pdfRow,
+        h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data agendada'), dt), h('label', null, h('span', null, 'Horário agendado'), hr)),
+        h('label', { class: 'ficha-md' }, h('span', null, 'Medida sugerida'), md),
+        h('label', { class: 'ficha-md' }, h('span', null, 'Anotações'), ob),
+        h('div', null, h('button', { type: 'button', class: 'btn sm', onclick: novaAcao }, '+ Adicionar ação')))));
+  const res = await modal({ title: 'Ficha do colaborador', body, wide: true, cls: 'xwide', actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar', kind: 'primary', value: true }] });
   if (!res) return;
   if (dt.value || hr.value || md.value.trim() || ob.value.trim() || ntep.checked) novaAcao(); // o que ficou digitado e não foi adicionado também é salvo
   const prev = S.meta.fichas ? { ...S.meta.fichas } : null;
