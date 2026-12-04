@@ -40,6 +40,7 @@ button{cursor:pointer}
 /* ---- tela única ---- */
 #root{position:relative}
 body.app:not(.free) #root{position:fixed;inset:0;overflow:hidden}
+body.app.tall:not(.free) #root{overflow-x:hidden;overflow-y:scroll}
 .stage{position:relative}
 body.app:not(.free) .stage{position:absolute;left:0;top:0;transform-origin:0 0}
 .shell{display:grid;grid-template-columns:205px minmax(0,1fr);height:100%;min-height:100vh}
@@ -68,7 +69,8 @@ body.app:not(.free) .side{position:relative;height:100%}
 .xmore{font-size:12px;font-weight:700;opacity:.9}
 .xclear{color:#fff!important;font-size:12px}
 .tb-r{flex:0 0 auto;display:flex;align-items:flex-end;gap:10px;margin-left:auto}
-.unit{display:flex;flex-direction:column;gap:3px;margin-right:6px}
+.units{display:flex;gap:8px;margin-right:6px}
+.unit{display:flex;flex-direction:column;gap:3px}
 .unit-l{font-weight:700;font-size:14px}
 .ib{position:relative;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:8px;color:#fff;padding:0}
 .ib:hover{background:rgba(255,255,255,.18)}
@@ -225,7 +227,7 @@ input.big{padding:12px;font-size:15px;width:100%}
 .ms-o small{color:var(--muted)}
 .ms-more{padding:6px;font-size:12px}
 .ms-foot{display:flex;justify-content:space-between}
-.unit-btn{width:clamp(150px,18vw,290px);height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink2);border:0;border-radius:4px;padding:0 10px;font-size:13px}
+.unit-btn{width:clamp(120px,12vw,210px);height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink2);border:0;border-radius:4px;padding:0 10px;font-size:13px}
 .unit-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---- painel de filtros ---- */
@@ -633,7 +635,7 @@ function download(name, data, type) {
 const MODELO_COLS = [ // [cabeçalho, obrigatória, como preencher, exemplo, largura, formato: t = texto, d = data]
   ['CHAPA', 'Sim', 'Matrícula do colaborador. Fica como texto, para manter os zeros à esquerda.', '001234', 10, 't'],
   ['NOME', 'Não', 'Nome do colaborador.', 'MARIA DA SILVA', 28],
-  ['CODFILIAL', 'Não', 'Código da filial. Vira a "Unidade" do painel.', '1', 11],
+  ['CODFILIAL', 'Não', 'Código da filial. Vira o filtro "Filial" no topo do painel.', '1', 11],
   ['COLIGADA', 'Não', 'Código da coligada. Junto com a chapa identifica o colaborador.', '1', 10],
   ['CODSECAO', 'Não', 'Código do setor.', '02.01.002', 12, 't'],
   ['FUNCAO', 'Não', 'Função ou cargo.', 'OPERADOR DE MÁQUINAS', 26],
@@ -1264,7 +1266,7 @@ async function analyzeFile(file) {
 }
 
 /* ===== modelo de dados, filtros, seleção por clique e agregações ===== */
-// col coligada · fil filial (= "Unidade") · sec setor (CODSECAO) · fun função · sit situação · di/df início/fim · hi/hf horas · td tipo do documento (Atestado = dia todo; Horas = parcial)
+// col coligada · fil filial · sec setor (CODSECAO) · fun função · sit situação · di/df início/fim · hi/hf horas · td tipo do documento (Atestado = dia todo; Horas = parcial)
 // dias QTD_DIAS · cid · med médico · mot motivo · ce/ent código/nome do emissor · sex sexo · fx faixa etária · de data de entrega (opcional)
 const FIELDS = ['col', 'fil', 'sec', 'fun', 'sit', 'chapa', 'nome', 'di', 'hi', 'df', 'hf', 'td', 'dias', 'cid', 'med', 'mot', 'ce', 'ent', 'sex', 'fx', 'de'];
 const NI = '(não informado)', NC = '(sem CID)';
@@ -1360,15 +1362,15 @@ function setCidLevel(l) {
   savePrefs();
 }
 
-/* --- período e filtros (painel de filtros e "Unidade") --- */
-const UNIT = 'fil'; // "Unidade" no topo = filial
+/* --- período e filtros (painel de filtros e filtros do topo) --- */
+const HEAD_DIMS = ['col', 'fil']; // Coligada e Filial ficam no topo, valem para todas as páginas
 const DIMS = [
-  { k: 'fil', t: 'Unidade' }, { k: 'col', t: 'Coligada' }, { k: 'sec', t: 'Setor' }, { k: 'fun', t: 'Função' },
+  { k: 'col', t: 'Coligada' }, { k: 'fil', t: 'Filial' }, { k: 'sec', t: 'Setor' }, { k: 'fun', t: 'Função' },
   { k: 'sex', t: 'Sexo' }, { k: 'fx', t: 'Faixa etária' }, { k: 'mot', t: 'Motivo do afastamento' }, { k: 'cid', t: 'CID' }, { k: 'sit', t: 'Situação' },
   { k: 'ym', t: 'Competência' }, { k: 'med', t: 'Médico' }, { k: 'ent', t: 'Entidade' },
 ];
 const DIM = k => DIMS.find(d => d.k === k);
-const DRAWER_DIMS = DIMS.filter(d => d.k !== UNIT);
+const DRAWER_DIMS = DIMS.filter(d => !HEAD_DIMS.includes(d.k));
 const dimVal = (r, k) => k === 'ent' ? entLabel(r) : r[k] || (k === 'cid' ? NC : NI);
 const fxKey = s => { const m = /\d+/.exec(s || ''); return m ? +m[0] : 1e6; };
 const prevYm = ym => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
@@ -1988,7 +1990,7 @@ function dataTable(id, o) {
   }, { auto: true });
 }
 
-/* --- filtro multi-seleção (popover, "Unidade" no topo, ou inline no painel de filtros) --- */
+/* --- filtro multi-seleção (popover, Coligada/Filial no topo, ou inline no painel de filtros) --- */
 let openMs = null;
 function closeMs() { if (openMs) { openMs.panel.hidden = true; openMs.btn.setAttribute('aria-expanded', 'false'); openMs = null; } }
 function multiSelect(dim, onChange, o = {}) {
@@ -2087,7 +2089,7 @@ function xSet(dim, vals, add) {
 const xHasAll = (dim, vals) => xAny(dim) && vals.every(v => U.x[dim].has(v));
 
 /* --- filtros no topo de cada página: são os mesmos do painel de filtros (valem para todas as páginas) --- */
-const PAGE_FILTERS = { var: ['col', 'ym', 'sec'], dist: ['col', 'ym', 'sec'], func: ['col', 'ym', 'sec', 'fun'], med: ['col', 'ym', 'sec', 'med', 'ent'], cid: ['col', 'ym', 'sec'], ben: ['col', 'ym', 'sec'], reinc: ['col', 'ym', 'sec'], hor: ['col', 'ym', 'sec'] };
+const PAGE_FILTERS = { var: ['ym', 'sec'], dist: ['ym', 'sec'], func: ['ym', 'sec', 'fun'], med: ['ym', 'sec', 'med', 'ent'], cid: ['ym', 'sec'], ben: ['ym', 'sec'], reinc: ['ym', 'sec'], hor: ['ym', 'sec'] }; // Coligada e Filial ficam no topo
 const _fbar = {};
 function pageFilterBar(tab, extra) {
   let c = _fbar[tab];
@@ -2807,7 +2809,7 @@ function showDefs() {
     h('li', null, h('b', null, 'Dias perdidos: '), 'soma de QTD_DIAS. Se estiver vazia, usa DTFINAL − DTINICIO + 1. Média de Dias = dias perdidos ÷ atestados.'),
     h('li', null, h('b', null, 'Mês: '), 'mês de DTINICIO. O atestado inteiro entra no mês em que começa; o último mês da base pode estar incompleto.'),
     h('li', null, h('b', null, 'Variação (%): '), 'dias perdidos do mês contra o mês anterior (a seta mostra o sentido: para cima, aumentou).'),
-    h('li', null, h('b', null, 'Unidade: '), 'filial (CODFILIAL). Colaborador = COLIGADA + CHAPA.'),
+    h('li', null, h('b', null, 'Coligada e Filial (no topo): '), 'COLIGADA e CODFILIAL; valem para todas as páginas. Colaborador = COLIGADA + CHAPA.'),
     h('li', null, h('b', null, 'Filtros da página: '), 'Coligada, Competência (mês de DTINICIO), Setor, Função, Médico e Entidade ficam no topo de cada página e valem para todas as páginas (são os mesmos do painel de filtros).'),
     h('li', null, h('b', null, 'Média por função: '), 'dias perdidos ÷ atestados da função (ou ÷ colaboradores com atestado, na chave "Por colaborador").'),
     h('li', null, h('b', null, 'Top 5 CID: '), 'os grupos M (osteomuscular), S e T (lesões) somados, mais os 2 CIDs mais ranqueados fora desses grupos, por atestados ou dias. Atestados sem CID ficam fora.'),
@@ -2869,17 +2871,26 @@ const PAGE_FN = { var: pageVar, dist: pageDist, func: pageFunc, med: pageMed, ci
 const pageName = k => (PAGES.find(p => p[0] === k) || PAGES[0])[1];
 
 /* ---------- tela única: o painel é desenhado numa área de 810 px de altura e escalado para caber na janela, sem rolagem ---------- */
-const DW0 = 1000, DH0 = 810;
+const DW0 = 1000, DH0 = 810, MIN_S = 0.84;
 function fit() {
   const vw = innerWidth, vh = innerHeight, app = document.body.classList.contains('app');
-  const free = !app || vw < 900 || vh < 560; // celular/janela muito pequena: layout em coluna, com rolagem
+  const free = !app || vw < 900 || vh < 380; // celular/janela muito pequena: layout em coluna, com rolagem
   document.body.classList.toggle('free', free);
-  if (!elStage || !app) return;
-  if (free) { elStage.style.cssText = ''; return; }
+  if (!elStage || !app) { document.body.classList.remove('tall'); return; }
+  if (free) { elStage.style.cssText = ''; document.body.classList.remove('tall'); return; }
   const compact = vh < 780; // notebook: área de desenho mais baixa (letras maiores) e menus mais enxutos
   document.body.classList.toggle('compact', compact);
-  const s = Math.min(vh / (compact ? 690 : DH0), vw / DW0);
-  elStage.style.cssText = `width:${vw / s}px;height:${vh / s}px;transform:scale(${s})`;
+  const DH = compact ? 690 : DH0;
+  let s = Math.min(vh / DH, vw / DW0);
+  // Janela baixa (notebook com zoom do Windows em 125%/150%, barra de favoritos etc.): em vez de encolher as letras
+  // ou cair no layout de celular, mantém o mesmo layout numa escala legível e deixa rolar um pouco na vertical.
+  const tall = s < MIN_S && vw / DW0 > s;
+  document.body.classList.toggle('tall', tall);
+  if (tall) {
+    const cw = $('#root').clientWidth; // já sem a barra de rolagem
+    s = Math.min(MIN_S, cw / DW0);
+    elStage.style.cssText = `width:${cw / s}px;height:${Math.max(DH, vh / s)}px;transform:scale(${s})`;
+  } else elStage.style.cssText = `width:${vw / s}px;height:${vh / s}px;transform:scale(${s})`;
 }
 
 /* ---------- casca ---------- */
@@ -2901,7 +2912,7 @@ function topbarEl() {
   elSub = h('p', { class: 'tb-sub' });
   elSel = h('div', { class: 'tb-sel noprint', 'aria-label': 'Seleção por clique' });
   elFBadge = h('b', { class: 'ib-badge', hidden: true });
-  elUnit = h('div', { class: 'unit' });
+  elUnit = h('div', { class: 'units' });
   return h('header', { class: 'topbar' },
     h('div', { class: 'tb-l' }, elTitle, elSub),
     elSel,
@@ -2949,16 +2960,14 @@ function refreshHeader() {
   const n = hasData ? activeDims().length + (periodChanged() ? 1 : 0) : 0;
   if (elFBadge) { elFBadge.textContent = String(n); elFBadge.hidden = !n; }
   renderChips();
-  // "Unidade": filtro de filial no topo (só aparece quando há mais de uma). Não é recriado a cada clique, para o menu não fechar sozinho.
-  if (!(hasData && dimOptions(UNIT).length > 1)) put(elUnit);
-  else if (!elUnit.firstChild) put(elUnit, h('span', { class: 'unit-l' }, 'Unidade'), multiSelect(DIMS[0], onFilterChange, { unit: true }));
-  else if (!openMs) { // texto desatualizado quando o filtro foi limpo por outro caminho
-    const t = elUnit.querySelector('.unit-t'), s = U.f[UNIT] || new Set();
-    const txt = s.size === 0 ? 'Todos' : s.size === 1 ? [...s][0] : s.size + ' selecionadas';
-    if (t && t.textContent !== txt) t.textContent = txt;
-  }
+  // Coligada e Filial no topo. Não são recriados a cada clique, para o menu aberto não fechar sozinho.
+  if (!hasData) { put(elUnit); elUnit._key = null; }
+  else if (elUnit._key !== S.dv) {
+    elUnit._key = S.dv;
+    put(elUnit, HEAD_DIMS.map(k => h('div', { class: 'unit' }, h('span', { class: 'unit-l' }, DIM(k).t), multiSelect(DIM(k), onFilterChange, { unit: true }))));
+  } else elUnit.querySelectorAll('.ms').forEach(m => m._sync && m._sync()); // rótulo desatualizado quando o filtro foi limpo por outro caminho
 }
-function gotoPage(k) { U.tab = k; refreshHeader(); refreshBody(); if (elBody) elBody.scrollTop = 0; window.scrollTo(0, 0); }
+function gotoPage(k) { U.tab = k; refreshHeader(); refreshBody(); if (elBody) elBody.scrollTop = 0; const rt = $('#root'); if (rt) rt.scrollTop = 0; window.scrollTo(0, 0); }
 function refreshBody() {
   tipHide();
   const hasData = S.records.length > 0;
