@@ -1288,6 +1288,41 @@ const CAP = [
   ['S00', 'T98', 'XIX', 'Lesões e envenenamentos'], ['U00', 'U99', 'XXII', 'Propósitos especiais'], ['V01', 'Y98', 'XX', 'Causas externas'],
   ['Z00', 'Z99', 'XXI', 'Contato com serviços de saúde'],
 ];
+// Agrupamentos do CID-10 (faixas de categorias dentro de cada capítulo, ex.: M50–M54 Outras dorsopatias) = "Subgrupo do CID" nos filtros
+const AGR = `A00-A09 Doenças infecciosas intestinais|A15-A19 Tuberculose|A20-A28 Doenças bacterianas zoonóticas|A30-A49 Outras doenças bacterianas|A50-A64 Infecções de transmissão sexual|A65-A69 Outras doenças por espiroquetas|A70-A74 Outras doenças por clamídias|A75-A79 Rickettsioses|A80-A89 Infecções virais do sistema nervoso central|A90-A99 Febres por arbovírus e febres hemorrágicas virais|B00-B09 Infecções virais com lesões de pele e mucosas|B15-B19 Hepatite viral|B20-B24 Doença pelo HIV|B25-B34 Outras doenças por vírus|B35-B49 Micoses|B50-B64 Doenças por protozoários|B65-B83 Helmintíases|B85-B89 Pediculose, acaríase e outras infestações|B90-B94 Sequelas de doenças infecciosas e parasitárias|B95-B97 Agentes de infecções bacterianas e virais|B99-B99 Outras doenças infecciosas
+C00-C14 Neoplasias malignas do lábio, cavidade oral e faringe|C15-C26 Neoplasias malignas dos órgãos digestivos|C30-C39 Neoplasias malignas do aparelho respiratório|C40-C41 Neoplasias malignas dos ossos e cartilagens|C43-C44 Melanoma e outras neoplasias malignas da pele|C45-C49 Neoplasias malignas do mesotélio e tecidos moles|C50-C50 Neoplasias malignas da mama|C51-C58 Neoplasias malignas dos órgãos genitais femininos|C60-C63 Neoplasias malignas dos órgãos genitais masculinos|C64-C68 Neoplasias malignas do trato urinário|C69-C72 Neoplasias malignas do olho, encéfalo e sistema nervoso|C73-C75 Neoplasias malignas da tireoide e outras glândulas endócrinas|C76-C80 Neoplasias malignas mal definidas ou secundárias|C81-C96 Neoplasias malignas dos tecidos linfático e hematopoético|C97-C97 Neoplasias malignas de localizações múltiplas|D00-D09 Neoplasias in situ|D10-D36 Neoplasias benignas|D37-D49 Neoplasias de comportamento incerto ou desconhecido
+D50-D53 Anemias nutricionais|D55-D59 Anemias hemolíticas|D60-D64 Anemias aplásticas e outras anemias|D65-D69 Defeitos da coagulação e afecções hemorrágicas|D70-D77 Outras doenças do sangue e dos órgãos hematopoéticos|D80-D89 Transtornos do mecanismo imunitário
+E00-E07 Transtornos da tireoide|E10-E14 Diabetes mellitus|E15-E16 Outros transtornos da glicose e do pâncreas|E20-E35 Transtornos de outras glândulas endócrinas|E40-E46 Desnutrição|E50-E64 Outras deficiências nutricionais|E65-E68 Obesidade e hiperalimentação|E70-E90 Distúrbios metabólicos
+F00-F09 Transtornos mentais orgânicos|F10-F19 Transtornos por uso de substância psicoativa|F20-F29 Esquizofrenia e transtornos delirantes|F30-F39 Transtornos do humor (afetivos)|F40-F48 Transtornos neuróticos, relacionados ao estresse e somatoformes|F50-F59 Síndromes comportamentais com disfunções fisiológicas|F60-F69 Transtornos da personalidade e do comportamento|F70-F79 Retardo mental|F80-F89 Transtornos do desenvolvimento psicológico|F90-F98 Transtornos emocionais e do comportamento da infância e adolescência|F99-F99 Transtorno mental não especificado
+G00-G09 Doenças inflamatórias do sistema nervoso central|G10-G14 Atrofias sistêmicas do sistema nervoso central|G20-G26 Doenças extrapiramidais e transtornos dos movimentos|G30-G32 Outras doenças degenerativas do sistema nervoso|G35-G37 Doenças desmielinizantes|G40-G47 Transtornos episódicos e paroxísticos|G50-G59 Transtornos dos nervos, raízes e plexos nervosos|G60-G64 Polineuropatias e outros transtornos do sistema nervoso periférico|G70-G73 Doenças da junção mioneural e dos músculos|G80-G83 Paralisia cerebral e síndromes paralíticas|G90-G99 Outros transtornos do sistema nervoso
+H00-H06 Transtornos da pálpebra, aparelho lacrimal e órbita|H10-H13 Transtornos da conjuntiva|H15-H22 Transtornos da esclera, córnea, íris e corpo ciliar|H25-H28 Transtornos do cristalino|H30-H36 Transtornos da coroide e da retina|H40-H42 Glaucoma|H43-H45 Transtornos do humor vítreo e do globo ocular|H46-H48 Transtornos do nervo óptico e das vias ópticas|H49-H52 Transtornos dos músculos oculares, acomodação e refração|H53-H54 Distúrbios visuais e cegueira|H55-H59 Outros transtornos do olho e anexos
+H60-H62 Doenças do ouvido externo|H65-H75 Doenças do ouvido médio e da mastoide|H80-H83 Doenças do ouvido interno|H90-H95 Outros transtornos do ouvido
+I00-I02 Febre reumática aguda|I05-I09 Doenças reumáticas crônicas do coração|I10-I15 Doenças hipertensivas|I20-I25 Doenças isquêmicas do coração|I26-I28 Doença cardíaca pulmonar e da circulação pulmonar|I30-I52 Outras formas de doença do coração|I60-I69 Doenças cerebrovasculares|I70-I79 Doenças das artérias, arteríolas e capilares|I80-I89 Doenças das veias e dos vasos linfáticos|I95-I99 Outros transtornos do aparelho circulatório
+J00-J06 Infecções agudas das vias aéreas superiores|J09-J18 Influenza (gripe) e pneumonia|J20-J22 Outras infecções agudas das vias aéreas inferiores|J30-J39 Outras doenças das vias aéreas superiores|J40-J47 Doenças crônicas das vias aéreas inferiores|J60-J70 Doenças pulmonares por agentes externos|J80-J84 Doenças respiratórias do interstício|J85-J86 Afecções necróticas e supurativas das vias aéreas inferiores|J90-J94 Outras doenças da pleura|J95-J99 Outras doenças do aparelho respiratório
+K00-K14 Doenças da cavidade oral, glândulas salivares e maxilares|K20-K31 Doenças do esôfago, estômago e duodeno|K35-K38 Doenças do apêndice|K40-K46 Hérnias|K50-K52 Enterites e colites não infecciosas|K55-K64 Outras doenças dos intestinos|K65-K67 Doenças do peritônio|K70-K77 Doenças do fígado|K80-K87 Transtornos da vesícula biliar, vias biliares e pâncreas|K90-K93 Outras doenças do aparelho digestivo
+L00-L08 Infecções da pele e do tecido subcutâneo|L10-L14 Afecções bolhosas|L20-L30 Dermatite e eczema|L40-L45 Afecções pápulo-descamativas|L50-L54 Urticária e eritema|L55-L59 Afecções da pele relacionadas com a radiação|L60-L75 Afecções dos anexos da pele|L80-L99 Outras afecções da pele e do tecido subcutâneo
+M00-M03 Artropatias infecciosas|M05-M14 Poliartropatias inflamatórias|M15-M19 Artroses|M20-M25 Outros transtornos articulares|M30-M36 Doenças sistêmicas do tecido conjuntivo|M40-M43 Dorsopatias deformantes|M45-M49 Espondilopatias|M50-M54 Outras dorsopatias|M60-M63 Transtornos dos músculos|M65-M68 Transtornos das sinóvias e dos tendões|M70-M79 Outros transtornos dos tecidos moles|M80-M85 Transtornos da densidade e da estrutura ósseas|M86-M90 Outras osteopatias|M91-M94 Condropatias|M95-M99 Outros transtornos osteomusculares e do tecido conjuntivo
+N00-N08 Doenças glomerulares|N10-N16 Doenças renais túbulo-intersticiais|N17-N19 Insuficiência renal|N20-N23 Calculose renal|N25-N29 Outros transtornos do rim e do ureter|N30-N39 Outras doenças do aparelho urinário|N40-N51 Doenças dos órgãos genitais masculinos|N60-N64 Doenças da mama|N70-N77 Doenças inflamatórias dos órgãos pélvicos femininos|N80-N98 Transtornos não inflamatórios do trato genital feminino|N99-N99 Outros transtornos do aparelho geniturinário
+O00-O08 Gravidez que termina em aborto|O10-O16 Transtornos hipertensivos na gravidez, parto e puerpério|O20-O29 Outros transtornos maternos da gravidez|O30-O48 Assistência à mãe por motivos ligados ao feto e ao parto|O60-O75 Complicações do trabalho de parto e do parto|O80-O84 Parto|O85-O92 Complicações do puerpério|O94-O99 Outras afecções obstétricas
+P00-P96 Afecções originadas no período perinatal|Q00-Q99 Malformações congênitas e anomalias cromossômicas
+R00-R09 Sintomas dos aparelhos circulatório e respiratório|R10-R19 Sintomas do aparelho digestivo e do abdome|R20-R23 Sintomas da pele e do tecido subcutâneo|R25-R29 Sintomas dos sistemas nervoso e osteomuscular|R30-R39 Sintomas do aparelho urinário|R40-R46 Sintomas da cognição, percepção, emoção e comportamento|R47-R49 Sintomas da fala e da voz|R50-R69 Sintomas e sinais gerais|R70-R79 Achados anormais de exames de sangue|R80-R82 Achados anormais de exames de urina|R83-R89 Achados anormais de outros líquidos e tecidos|R90-R94 Achados anormais de exames de imagem e de função|R95-R99 Causas mal definidas e desconhecidas de mortalidade
+S00-S09 Traumatismos da cabeça|S10-S19 Traumatismos do pescoço|S20-S29 Traumatismos do tórax|S30-S39 Traumatismos do abdome, dorso, coluna lombar e pelve|S40-S49 Traumatismos do ombro e do braço|S50-S59 Traumatismos do cotovelo e do antebraço|S60-S69 Traumatismos do punho e da mão|S70-S79 Traumatismos do quadril e da coxa|S80-S89 Traumatismos do joelho e da perna|S90-S99 Traumatismos do tornozelo e do pé|T00-T07 Traumatismos de múltiplas regiões do corpo|T08-T14 Traumatismos de localização não especificada|T15-T19 Corpo estranho em orifício natural|T20-T32 Queimaduras e corrosões|T33-T35 Geladuras|T36-T50 Intoxicação por drogas, medicamentos e substâncias biológicas|T51-T65 Efeitos tóxicos de substâncias não medicinais|T66-T78 Outros efeitos de causas externas|T79-T79 Complicações precoces dos traumatismos|T80-T88 Complicações de cuidados médicos e cirúrgicos|T90-T98 Sequelas de traumatismos e intoxicações
+U00-U99 Códigos para propósitos especiais
+V01-V99 Acidentes de transporte|W00-X59 Outras causas externas de lesões acidentais|X60-X84 Lesões autoprovocadas intencionalmente|X85-Y09 Agressões|Y10-Y34 Eventos de intenção indeterminada|Y35-Y36 Intervenções legais e operações de guerra|Y40-Y84 Complicações de assistência médica e cirúrgica|Y85-Y89 Sequelas de causas externas|Y90-Y98 Fatores suplementares
+Z00-Z13 Exame e investigação|Z20-Z29 Riscos à saúde relacionados com doenças transmissíveis|Z30-Z39 Circunstâncias relacionadas com a reprodução|Z40-Z54 Procedimentos específicos e cuidados de saúde|Z55-Z65 Riscos relacionados com circunstâncias socioeconômicas e psicossociais|Z70-Z76 Contato com os serviços de saúde em outras circunstâncias|Z80-Z99 História familiar e pessoal e condições que influenciam a saúde`
+  .split(/[|\n]/).map(s => { const m = /^(\w\d\d)-(\w\d\d) (.+)$/.exec(s.trim()); return [m[1], m[2], m[3]]; });
+const _agr = new Map();
+function cidAgr(c) { // ex.: M54.5 → "M50–M54 · Outras dorsopatias"
+  if (!c) return NC;
+  const k = c.slice(0, 3).toUpperCase();
+  let v = _agr.get(k);
+  if (v === undefined) {
+    const x = AGR.find(a => k >= a[0] && k <= a[1]);
+    v = x ? (x[0] === x[1] ? x[0] : x[0] + '–' + x[1]) + ' · ' + x[2] : 'Outros códigos';
+    _agr.set(k, v);
+  }
+  return v;
+}
 function cidChap(c) {
   if (!c) return null;
   const k = c.slice(0, 3);
@@ -1372,12 +1407,13 @@ function setCidLevel(l) {
 const HEAD_DIMS = ['col', 'fil']; // Coligada e Filial ficam no topo, valem para todas as páginas
 const DIMS = [
   { k: 'col', t: 'Coligada' }, { k: 'fil', t: 'Filial' }, { k: 'sec', t: 'Setor' }, { k: 'fun', t: 'Função' },
-  { k: 'sex', t: 'Sexo' }, { k: 'fx', t: 'Faixa etária' }, { k: 'mot', t: 'Motivo do afastamento' }, { k: 'cid', t: 'CID' }, { k: 'sit', t: 'Situação' },
+  { k: 'sex', t: 'Sexo' }, { k: 'fx', t: 'Faixa etária' }, { k: 'mot', t: 'Motivo do afastamento' }, { k: 'csub', t: 'Subgrupo do CID' }, { k: 'cid', t: 'CID' }, { k: 'sit', t: 'Situação' },
   { k: 'ym', t: 'Competência' }, { k: 'med', t: 'Médico' }, { k: 'ent', t: 'Entidade' },
 ];
 const DIM = k => DIMS.find(d => d.k === k);
 const DRAWER_DIMS = DIMS.filter(d => !HEAD_DIMS.includes(d.k));
-const dimVal = (r, k) => k === 'ent' ? entLabel(r) : r[k] || (k === 'cid' ? NC : NI);
+// subgrupo do CID = agrupamento do CID-10 (ex.: M54.2 e M51.1 → M50–M54 · Outras dorsopatias)
+const dimVal = (r, k) => k === 'ent' ? entLabel(r) : k === 'csub' ? cidAgr(r.cid) : r[k] || (k === 'cid' ? NC : NI);
 const fxKey = s => { const m = /\d+/.exec(s || ''); return m ? +m[0] : 1e6; };
 const prevYm = ym => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
 
@@ -2016,7 +2052,8 @@ function multiSelect(dim, onChange, o = {}) {
     btn.classList.toggle('on', n > 0);
   };
   function fill() {
-    const all = dimOptions(dim.k).filter(x => !q || x.v.toLowerCase().includes(q));
+    const sub = dim.k === 'cid' && U.f.csub && U.f.csub.size ? U.f.csub : null; // com subgrupo escolhido, o filtro de CID lista só os códigos dele
+    const all = dimOptions(dim.k).filter(x => (!sub || sub.has(x.v === NC ? NC : cidAgr(x.v))) && (!q || x.v.toLowerCase().includes(q)));
     const shown = all.slice(0, 150);
     put(list, shown.map(x => h('label', { class: 'ms-o' },
       h('input', { type: 'checkbox', checked: sel().has(x.v), onchange: e => { if (e.target.checked) sel().add(x.v); else sel().delete(x.v); label(); onChange(); } }),
@@ -2095,7 +2132,7 @@ function xSet(dim, vals, add) {
 const xHasAll = (dim, vals) => xAny(dim) && vals.every(v => U.x[dim].has(v));
 
 /* --- filtros no topo de cada página: são os mesmos do painel de filtros (valem para todas as páginas) --- */
-const PAGE_FILTERS = { var: ['ym', 'sec'], dist: ['ym', 'sec'], func: ['ym', 'sec', 'fun'], med: ['ym', 'sec', 'med', 'ent'], cid: ['ym', 'sec'], ben: ['ym', 'sec'], reinc: ['ym', 'sec'], hor: ['ym', 'sec'] }; // Coligada e Filial ficam no topo
+const PAGE_FILTERS = { var: ['ym', 'sec'], dist: ['ym', 'sec'], func: ['ym', 'sec', 'fun'], med: ['ym', 'sec', 'med', 'ent'], cid: ['ym', 'sec', 'csub', 'cid'], ben: ['ym', 'sec'], reinc: ['ym', 'sec'], hor: ['ym', 'sec'] }; // Coligada e Filial ficam no topo
 const _fbar = {};
 function pageFilterBar(tab, extra) {
   let c = _fbar[tab];
@@ -3094,7 +3131,7 @@ function showDefs() {
     h('li', null, h('b', null, 'Mês: '), 'mês de DTINICIO. O atestado inteiro entra no mês em que começa; o último mês da base pode estar incompleto.'),
     h('li', null, h('b', null, 'Variação (%): '), 'dias perdidos do mês contra o mês anterior (a seta mostra o sentido: para cima, aumentou).'),
     h('li', null, h('b', null, 'Coligada e Filial (no topo): '), 'COLIGADA e CODFILIAL; valem para todas as páginas. Colaborador = COLIGADA + CHAPA.'),
-    h('li', null, h('b', null, 'Filtros da página: '), 'Coligada, Competência (mês de DTINICIO), Setor, Função, Médico e Entidade ficam no topo de cada página e valem para todas as páginas (são os mesmos do painel de filtros).'),
+    h('li', null, h('b', null, 'Filtros da página: '), 'Coligada e Filial ficam no topo do painel. Competência (mês de DTINICIO), Setor, Função, Médico, Entidade, Subgrupo do CID (agrupamento do CID-10, ex.: M50–M54 Outras dorsopatias) e CID ficam na barra de cada página; todos valem para todas as páginas (são os mesmos do painel de filtros).'),
     h('li', null, h('b', null, 'Média por função: '), 'dias perdidos ÷ atestados da função (ou ÷ colaboradores com atestado, na chave "Por colaborador").'),
     h('li', null, h('b', null, 'Top 5 CID: '), 'os grupos M (osteomuscular), S e T (lesões) somados, mais os 2 CIDs mais ranqueados fora desses grupos, por atestados ou dias. Atestados sem CID ficam fora.'),
     h('li', null, h('b', null, 'Alerta INSS (60 dias): '), 'conta os dias de calendário dos registros do tipo "Atestado" (atestado de horas não entra) que caem nos 60 dias que terminam na data mais recente da planilha (dias fora da janela e dias repetidos não contam), por colaborador e CID (mesma categoria, ex.: M54.2 e M54.5, ou mesmo capítulo). 10 dias ou mais entram na lista; mais de 15 dias = "Avaliar INSS".'),
