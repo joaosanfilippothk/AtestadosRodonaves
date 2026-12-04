@@ -231,6 +231,7 @@ input.big{padding:12px;font-size:15px;width:100%}
 .ms-o:hover{background:var(--brand-soft)}
 .ms-o span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-o small{color:var(--muted)}
+.ms-all{font-weight:700;border-bottom:1px solid var(--border);border-radius:6px 6px 0 0;margin-bottom:2px}
 .ms-more{padding:6px;font-size:12px}
 .ms-foot{display:flex;justify-content:space-between}
 .unit-btn{width:clamp(120px,12vw,210px);height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink2);border:0;border-radius:4px;padding:0 10px;font-size:13px}
@@ -2068,8 +2069,15 @@ function multiSelect(dim, onChange, o = {}) {
     const sub = dim.k === 'cid' && U.f.csub && U.f.csub.size ? U.f.csub : null; // com subgrupo escolhido, o filtro de CID lista só os códigos dele
     const all = dimOptions(dim.k).filter(x => (!sub || sub.has(x.v === NC ? NC : cidAgr(x.v))) && (!q || msMatch(dim.k, x.v, q)));
     const shown = all.slice(0, 150);
-    put(list, shown.map(x => h('label', { class: 'ms-o' },
-      h('input', { type: 'checkbox', checked: sel().has(x.v), onchange: e => { if (e.target.checked) sel().add(x.v); else sel().delete(x.v); label(); onChange(); } }),
+    // "Selecionar tudo": marca (ou desmarca) todas as opções da lista atual, respeitando a busca (ex.: busca "F" → todos os F)
+    const allOn = () => all.length > 0 && all.every(x => sel().has(x.v));
+    const allBox = h('input', { type: 'checkbox', checked: allOn(), onchange: e => {
+      if (e.target.checked) all.forEach(x => sel().add(x.v)); else all.forEach(x => sel().delete(x.v));
+      label(); onChange(); fill();
+    } });
+    put(list, all.length ? h('label', { class: 'ms-o ms-all' }, allBox, h('span', null, q ? 'Selecionar todos os resultados' : 'Selecionar tudo'), h('small', null, fInt(all.length))) : null,
+      shown.map(x => h('label', { class: 'ms-o' },
+      h('input', { type: 'checkbox', checked: sel().has(x.v), onchange: e => { if (e.target.checked) sel().add(x.v); else sel().delete(x.v); allBox.checked = allOn(); label(); onChange(); } }),
       h('span', { title: x.v }, x.v), h('small', null, fInt(x.n)))),
       all.length > shown.length ? h('div', { class: 'muted ms-more' }, `+${fInt(all.length - shown.length)} opções: refine a busca`) : null,
       all.length ? null : h('div', { class: 'muted ms-more' }, 'Nada encontrado'));
