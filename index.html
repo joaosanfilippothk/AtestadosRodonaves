@@ -166,6 +166,7 @@ body.app:not(.free) .side{position:relative;height:100%}
 .pg-ben{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 .pg-ben .c-colab{grid-column:1/3}
 .fichawarn{margin:0}
+.btn.del{border-color:var(--bad);color:var(--bad);background:#fff}.btn.del:hover{background:#FDE2E4}
 .pg-reinc{grid-template-rows:auto auto minmax(0,1fr)}
 .pg-reinc .mid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
 .pg-reinc .mid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -2038,7 +2039,7 @@ function xSet(dim, vals, add) {
 const xHasAll = (dim, vals) => xAny(dim) && vals.every(v => U.x[dim].has(v));
 
 /* --- filtros no topo de cada página: são os mesmos do painel de filtros (valem para todas as páginas) --- */
-const PAGE_FILTERS = { var: ['col', 'ym'], dist: ['col', 'ym', 'sec'], func: ['col', 'ym', 'fun'], med: ['col', 'ym', 'med', 'ent'], cid: ['col', 'ym'], ben: ['col'], reinc: ['col', 'ym'] };
+const PAGE_FILTERS = { var: ['col', 'ym', 'sec'], dist: ['col', 'ym', 'sec'], func: ['col', 'ym', 'sec', 'fun'], med: ['col', 'ym', 'sec', 'med', 'ent'], cid: ['col', 'ym', 'sec'], ben: ['col', 'ym', 'sec'], reinc: ['col', 'ym', 'sec'], hor: ['col', 'ym', 'sec'] };
 const _fbar = {};
 function pageFilterBar(tab, extra) {
   let c = _fbar[tab];
@@ -2430,14 +2431,15 @@ function cardColab() {
   if (U.ben60) {
     const R = inssCalc(inssBase());
     return chartCard('colab', 'Últimos 60 dias · colaboradores com 10 dias ou mais do mesmo CID', {
-      sub: () => `${fData(R.from)} a ${fData(R.to)} · só atestados do tipo "Atestado" (atestado de horas não entra) · CIDs relacionados: ${REL[U.inssRel]} · acima de 15 dias = Avaliar INSS${U.mask ? ' · nomes ocultos' : ''}`,
+      sub: () => `${fData(R.from)} a ${fData(R.to)} · conta só os dias de cada atestado que caem dentro da janela (dias repetidos contam uma vez) · só o tipo "Atestado" · CIDs relacionados: ${REL[U.inssRel]} · acima de 15 dias = Avaliar INSS${U.mask ? ' · nomes ocultos' : ''}`,
       empty: () => !R.list.length && `Nenhum colaborador somou ${INSS_MIN} dias ou mais do mesmo CID nos últimos 60 dias.`,
       body: () => dataTable('colab60', {
         sort: 'dias', csv: 'alerta-inss-ultimos-60-dias', pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk'),
         rows: R.list.map(x => ({ pk: x.pk, nome: maskName(x.r), chapa: maskChapa(x.r), fun: x.r.fun || NI, grp: x.grp, cids: [...x.cids].join(', '), n: x.n, dias: x.dias,
-          per: fData(x.first) + ' a ' + fData(x.last), first: x.first, status: x.status })),
+          per: fData(x.first) + ' a ' + fData(x.last), first: x.first, status: x.status, det: x.detTxt })),
         cols: [{ key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' }, { key: 'grp', label: 'Grupo CID' }, { key: 'cids', label: 'CIDs' },
-          { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias somados', num: true, fmt: fInt }, { key: 'per', label: 'Período', sort: r => r.first },
+          { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias na janela', num: true, fmt: fInt }, { key: 'per', label: 'Dias contados', sort: r => r.first },
+          { key: 'det', label: 'Atestados considerados (dias na janela)' },
           { key: 'status', label: 'Status', fmt: v => h('span', { class: 'st ' + (v === 'Avaliar INSS' ? 'inss' : 'att') }, v) }],
       }),
     });
@@ -2459,22 +2461,34 @@ const ACAO_CURTO = { [ACAO_TIPOS[0]]: 'Médico do Trabalho', [ACAO_TIPOS[1]]: 'F
 // Regra: só registros do tipo "Atestado" (atestado de horas não conta), pela data de início, numa janela de 60 dias que termina na data mais
 // recente da planilha importada. 10 dias ou mais = lista de acompanhamento; mais de 15 dias = "Avaliar INSS".
 const INSS_JAN = 60, INSS_MIN = 10, INSS_LIM = 15;
-const REL = { cat: 'mesma categoria (ex.: M54.2 e M54.5)', cap: 'mesmo capítulo do CID-10 (ex.: M00–M99)' };
-const inssGrp = (cid, rel) => { if (rel === 'cap') { const x = cidChap(cid); if (x) return x[0] + '–' + x[1]; } return cid.slice(0, 3); };
+const REL = { full: 'mesmo CID (código completo)', cat: 'mesma categoria (ex.: M54.2 e M54.5)', cap: 'mesmo capítulo do CID-10 (ex.: M00–M99)' };
+const inssGrp = (cid, rel) => { if (rel === 'full') return cid; if (rel === 'cap') { const x = cidChap(cid); if (x) return x[0] + '–' + x[1]; } return cid.slice(0, 3); };
 function inssCalc(rows, rel = U.inssRel) {
   const ref = S.max;
   if (!ref) return { list: [], from: '', to: '' };
   const end = dayN(ref), start = end - INSS_JAN + 1, m = new Map();
   for (const r of rows) {
-    if (!r.isAt || !r.cid || r.dn < start || r.dn > end) continue;
-    const g = inssGrp(r.cid, rel), k = r.pk + '\u0001' + g;
+    if (!r.isAt || !r.cid || !(r.dias > 0)) continue;
+    // conta só os dias de calendário do atestado que caem dentro da janela (ex.: atestado de 40 dias que começa 8 dias antes do fim da janela conta 8)
+    const a = Math.max(r.dn, start), b = Math.min(r.en, end);
+    if (b < a) continue;
+    const g = inssGrp(r.cid, rel), k = r.pk + '' + g;
     let x = m.get(k);
-    if (!x) m.set(k, x = { pk: r.pk, r, grp: g, cids: new Set(), n: 0, dias: 0, first: r.di, last: r.di });
-    x.n++; x.dias += r.dias; x.cids.add(r.cid);
-    if (r.di < x.first) x.first = r.di;
-    if (r.di >= x.last) { x.last = r.di; x.r = r; }
+    if (!x) m.set(k, x = { pk: r.pk, r, grp: g, cids: new Set(), n: 0, days: new Set(), first: isoN(a), last: isoN(b), det: [] });
+    x.n++; x.cids.add(r.cid);
+    for (let d = a; d <= b; d++) x.days.add(d); // dias sobrepostos (prorrogação, linha repetida) contam uma vez só
+    if (isoN(a) < x.first) x.first = isoN(a);
+    if (isoN(b) > x.last) x.last = isoN(b);
+    if (r.di >= x.r.di) x.r = r;
+    x.det.push({ di: r.di, cid: r.cid, tot: r.en - r.dn + 1, naJan: b - a + 1 });
   }
-  const list = [...m.values()].filter(x => x.dias >= INSS_MIN).map(x => ({ ...x, inss: x.dias > INSS_LIM, status: x.dias > INSS_LIM ? 'Avaliar INSS' : 'Atenção' }))
+  const list = [...m.values()].map(x => {
+    x.dias = x.days.size;
+    x.det.sort((p, q) => p.di.localeCompare(q.di));
+    x.detTxt = x.det.map(d => `${fData(d.di)} ${d.cid}: ${d.naJan === d.tot ? fInt(d.tot) + ' d' : fInt(d.naJan) + ' de ' + fInt(d.tot) + ' d'}`).join(' · ')
+      + (x.det.reduce((t, d) => t + d.naJan, 0) > x.days.size ? ' (dias sobrepostos contados uma vez)' : '');
+    return x;
+  }).filter(x => x.dias >= INSS_MIN).map(x => ({ ...x, inss: x.dias > INSS_LIM, status: x.dias > INSS_LIM ? 'Avaliar INSS' : 'Atenção' }))
     .sort((a, b) => b.dias - a.dias || a.pk.localeCompare(b.pk));
   return { list, from: isoN(start), to: ref };
 }
@@ -2492,7 +2506,7 @@ const RED = '#E61E32', AMB = '#FF850A';
 function cardInss() {
   const Rr = inssCalc(inssBase()), nI = Rr.list.filter(x => x.inss).length, nA = Rr.list.length - nI, enc = encaminhamentos().by.get(ENC_INSS);
   return chartCard('inss', 'Alerta INSS · últimos 60 dias', {
-    sub: () => Rr.to ? `${fData(Rr.from)} a ${fData(Rr.to)} · dias de "Atestado" somados por colaborador e CID (${REL[U.inssRel]})` : '',
+    sub: () => Rr.to ? `${fData(Rr.from)} a ${fData(Rr.to)} · dias de "Atestado" dentro da janela, por colaborador e CID (${REL[U.inssRel]})` : '',
     legend: () => h('div', { class: 'alert-h' },
       h('span', { class: 'alert-n inss' }, h('b', null, fInt(nI)), 'Avaliar INSS · mais de 15 dias'),
       h('span', { class: 'alert-n att' }, h('b', null, fInt(nA)), 'Atenção · 10 a 15 dias')),
@@ -2502,7 +2516,7 @@ function cardInss() {
       return { key: x.pk, label: maskName(x.r), badge: ja ? 'Encaminhado' : x.status, badgeCls: ja ? 'ok' : x.inss ? 'inss' : 'att', v: x.dias, vt: `${fInt(x.dias)} d`, color: c,
         sub: `${x.grp} · ${[...x.cids].join(', ')} · ${fInt(x.n)} atestado(s)`,
         tip: [{ c, v: `${fInt(x.dias)} dias`, l: x.status }, { v: [...x.cids].join(', '), l: `CIDs (grupo ${x.grp})` }, { v: fInt(x.n), l: 'atestados' },
-          { v: `${fData(x.first)} a ${fData(x.last)}`, l: '' }, { v: x.r.fun || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir o dossiê' }] };
+          ...x.det.map(d => ({ v: d.naJan === d.tot ? `${fInt(d.tot)} d` : `${fInt(d.naJan)} de ${fInt(d.tot)} d`, l: `${fData(d.di)} · ${d.cid}` })), { v: x.r.fun || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir o dossiê' }] };
     }), { max: INSS_LIM + 1, mark: INSS_LIM, onPick: k => abrirFicha(k) }),
     note: () => 'Linha tracejada = 15 dias. Clique no colaborador para abrir o dossiê e registrar o encaminhamento.',
   });
@@ -2553,8 +2567,24 @@ async function abrirFicha(pk) {
     h('div', { class: 'acao-f' },
       h('span', { class: 'chk' }, h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!a.feito, onchange: e => { a.feito = e.target.checked; drawLista(); } }), 'Realizada'),
         a.tipo === ENC_INSS ? h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário' }, h('input', { type: 'checkbox', checked: !!a.ntep, onchange: e => { a.ntep = e.target.checked; drawLista(); } }), 'NTEP') : null),
-      h('button', { type: 'button', class: 'linklike', onclick: () => { acoes = acoes.filter(x => x !== a); drawLista(); } }, 'Remover')))
+      h('button', { type: 'button', class: 'btn sm del', title: 'Excluir este registro do dossiê', onclick: () => excluir(a) }, icon('x', 13), 'Excluir registro')))
   ) : h('p', { class: 'muted small' }, 'Nenhuma ação registrada ainda.'));
+  // Excluir: pede confirmação e grava na hora (não depende do botão Salvar da ficha)
+  const excluir = async a => {
+    const ok = await modal({ title: 'Excluir registro?', body: [h('p', null, `${a.tipo}${a.data ? ' · ' + fData(a.data) : ''}`), h('p', { class: 'sub' }, 'O registro sai do dossiê e deixa de contar no gráfico de encaminhamentos. Não dá para desfazer.')],
+      actions: [{ label: 'Cancelar', value: false }, { label: 'Excluir', kind: 'danger', value: true }] });
+    if (!ok) return;
+    acoes = acoes.filter(x => x !== a); drawLista();
+    const salvo = getAcoes(pk);
+    if (!salvo.some(x => x.id === a.id)) return; // ainda não tinha sido salvo: basta tirar da lista
+    const prev = S.meta.fichas;
+    const resto = salvo.filter(x => x.id !== a.id);
+    S.meta.fichas = { ...(S.meta.fichas || {}) };
+    if (!resto.length) delete S.meta.fichas[pk]; else S.meta.fichas[pk] = { acoes: resto, at: new Date().toISOString() };
+    busy('Excluindo…');
+    try { await saveVault(); busy(); toast('Registro excluído.'); refreshBody(); }
+    catch (e) { S.meta.fichas = prev; busy(); await saveError(e); }
+  };
   drawLista();
   const ntep = h('input', { type: 'checkbox' });
   const ntepL = h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário', hidden: true }, ntep, 'NTEP (nexo técnico epidemiológico)');
@@ -2598,7 +2628,7 @@ async function abrirFicha(pk) {
 const pageBen = () => withBar('ben', h('div', { class: 'pg pg-ben' }, cardInss(), cardEnc(), cardColab()), () => [
   h('label', { class: 'chk', title: 'Mostra na tabela só quem somou 10 dias ou mais do mesmo CID (ou de CIDs relacionados) nos últimos 60 dias' },
     h('input', { type: 'checkbox', checked: U.ben60, onchange: e => { U.ben60 = e.target.checked; refreshBody(); } }), h('b', null, 'Últimos 60 dias'), '(10+ dias do mesmo CID)'),
-  selectCtl('CIDs relacionados', [{ v: 'cat', t: 'Mesma categoria' }, { v: 'cap', t: 'Mesmo capítulo' }], U.inssRel, v => { U.inssRel = v; refreshBody(); }),
+  selectCtl('CIDs relacionados', [{ v: 'full', t: 'Mesmo CID' }, { v: 'cat', t: 'Mesma categoria' }, { v: 'cap', t: 'Mesmo capítulo' }], U.inssRel, v => { U.inssRel = v; refreshBody(); }),
 ]);
 
 /* ---------- Horas (atestados de horas: TIPO = HORAS) ---------- */
@@ -2658,10 +2688,10 @@ function pageHoras() {
         { key: 'avg', label: 'Média/atestado', num: true, fmt: fHm }, { key: 'wdf', label: 'Dia mais frequente' }],
     }),
   });
-  return h('div', { class: 'pg pg-hor' },
+  return withBar('hor', h('div', { class: 'pg pg-hor' },
     h('div', { class: 'kpis' }, kpi('Horas Perdidas', fInt(F.length), 'Qtd. de atestados de horas' + (semHora ? ` · ${fInt(semHora)} sem hora inicial/final válida` : '')),
       kpi('Colaboradores', fInt(ppl.size)), kpi('Média por Atestado', fHm(F.length ? tm / F.length : null), 'Horas por atestado de horas')),
-    cSem, cDia, cPes);
+    cSem, cDia, cPes));
 }
 
 /* ---------- Reincidência ---------- */
@@ -2733,7 +2763,7 @@ function showDefs() {
     h('li', null, h('b', null, 'Filtros da página: '), 'Coligada, Competência (mês de DTINICIO), Setor, Função, Médico e Entidade ficam no topo de cada página e valem para todas as páginas (são os mesmos do painel de filtros).'),
     h('li', null, h('b', null, 'Média por função: '), 'dias perdidos ÷ atestados da função (ou ÷ colaboradores com atestado, na chave "Por colaborador").'),
     h('li', null, h('b', null, 'Top 5 CID: '), 'os grupos M (osteomuscular), S e T (lesões) somados, mais os 2 CIDs mais ranqueados fora desses grupos, por atestados ou dias. Atestados sem CID ficam fora.'),
-    h('li', null, h('b', null, 'Alerta INSS (60 dias): '), 'soma QTD_DIAS dos registros do tipo "Atestado" (atestado de horas não entra) com DTINICIO nos 60 dias que terminam na data mais recente da planilha, por colaborador e CID (mesma categoria, ex.: M54.2 e M54.5, ou mesmo capítulo). 10 dias ou mais entram na lista; mais de 15 dias = "Avaliar INSS".'),
+    h('li', null, h('b', null, 'Alerta INSS (60 dias): '), 'conta os dias de calendário dos registros do tipo "Atestado" (atestado de horas não entra) que caem nos 60 dias que terminam na data mais recente da planilha (dias fora da janela e dias repetidos não contam), por colaborador e CID (mesma categoria, ex.: M54.2 e M54.5, ou mesmo capítulo). 10 dias ou mais entram na lista; mais de 15 dias = "Avaliar INSS".'),
     h('li', null, h('b', null, 'Encaminhamentos: '), 'colaboradores com ao menos uma ação de cada tipo no dossiê (Médico do Trabalho, Fisioterapia, INSS); NTEP é marcado na ação de INSS.'),
     h('li', null, h('b', null, 'Dia da semana: '), 'dia de DTINICIO.'),
     h('li', null, h('b', null, 'Intervalo entre atestados: '), 'início do atestado seguinte − fim do anterior, por colaborador, respeitando os filtros. Até 1 dia de diferença é tratado como prorrogação.'),
