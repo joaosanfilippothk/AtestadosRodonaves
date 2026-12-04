@@ -113,11 +113,7 @@ body.app:not(.free) .side{position:relative;height:100%}
 /* ---- composição de cada página (cabe em uma tela) ---- */
 .pg-var{grid-template-rows:auto minmax(0,1fr)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;min-height:0}
-.pg-dist{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-.pg-dist .c-sexfx{grid-column:1/3;grid-row:1}.pg-dist .c-sem{grid-column:1;grid-row:2}.pg-dist .c-sec{grid-column:2;grid-row:2}
 .pg-func{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-.pg-med .c-emisTab{grid-column:1/3}
 .pg-cid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .pg-hor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
 .pg-hor .kpis{grid-column:1/3}.pg-hor .c-horSem{grid-column:1;grid-row:2}.pg-hor .c-horDia{grid-column:1;grid-row:3}.pg-hor .c-horPes{grid-column:2;grid-row:2/4}
@@ -127,8 +123,50 @@ body.app:not(.free) .side{position:relative;height:100%}
 .ficha-t{font-size:14px;margin:4px 0 0}.acoes{display:grid;gap:8px}.acao{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:8px 10px;font-size:12.5px}.acao.done{opacity:.6}.acao p{margin:3px 0}.acao-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.acao-f{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.ficha select{font:inherit;padding:6px 8px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 .ficha-row label,.ficha-md{display:grid;gap:3px;font-size:12.5px}.ficha input[type=date],.ficha input[type=time],.ficha textarea{font:inherit;padding:6px 8px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 .dlg:has(.ficha){max-height:92vh;overflow:auto}
-.pg-ben,.pg-msg{grid-template-columns:minmax(0,1fr)}
-.pg-reinc{grid-template-rows:auto auto minmax(0,.8fr) minmax(0,1.2fr)}
+.pg-msg{grid-template-columns:minmax(0,1fr)}
+/* filtros da página */
+.pgw{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.fbar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:30px}
+.fbar-l{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--brand);margin-right:2px}
+.fbar-x{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;margin-left:auto;background:#fff;border-radius:999px;padding:3px 12px;box-shadow:0 1px 2px rgba(17,24,39,.12)}
+.chip.fchip{width:auto;padding:4px 10px;border-radius:999px;font-size:12.5px;gap:6px;box-shadow:0 1px 2px rgba(17,24,39,.12)}
+.chip.fchip.on{background:var(--brand-soft)}
+/* rosca */
+.donut{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;padding:2px}
+.donut.dside{flex-direction:row;justify-content:center;gap:16px}
+.dn-c{display:flex;flex-direction:column;align-items:center;flex:none}
+.dn-h{font-size:12.5px;font-weight:700;color:var(--ink2);height:20px}
+.sl{transition:opacity .15s}.sl.clk{cursor:pointer}.sl.hv{filter:brightness(1.08)}
+.sl-t{fill:#fff;font-size:11px;font-weight:700;pointer-events:none}
+.dn-v{fill:var(--ink);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.dn-l{fill:var(--muted);font-size:11px}
+.dleg{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%;max-width:330px;overflow:auto;max-height:100%}
+.dl-r{display:grid;grid-template-columns:11px minmax(0,1fr) auto 46px;gap:8px;align-items:center;font-size:12px;padding:2px 6px;border-radius:6px}
+.dl-r i{width:11px;height:11px;border-radius:3px}
+.dl-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-r b{font-variant-numeric:tabular-nums}
+.dl-r small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.dl-r.clk{cursor:pointer}.dl-r:hover{background:var(--brand-soft)}.dl-r.on{background:var(--brand-soft);font-weight:700}.dl-r.dim{opacity:.5}
+.pies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:100%}
+.pies>div{position:relative;min-height:0}
+/* barras com limite e selos de status */
+.hb-t{position:relative}
+.hb-m{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink2)}
+.st{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;font-size:10.5px;font-weight:700;line-height:16px;vertical-align:1px;white-space:nowrap}
+.st.inss{background:#FDE2E4;color:#B4121F}.st.att{background:#FFE7CE;color:#7A3E00}.st.ok{background:#DCF2E7;color:#0D7248}
+.alert-h{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;flex:none;margin:2px 0}
+.alert-n{display:inline-flex;align-items:baseline;gap:6px;border-radius:8px;padding:2px 10px;font-size:12px}
+.alert-n b{font-size:18px}
+.alert-n.inss{background:#FDE2E4;color:#B4121F}.alert-n.att{background:#FFE7CE;color:#7A3E00}
+/* Distribuição, Médicos, Beneficiários */
+.pg-dist{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+.pg-dist .c-secPie{grid-column:1/3;grid-row:1}.pg-dist .c-sexo{grid-column:3;grid-row:1}.pg-dist .c-sem{grid-column:1;grid-row:2}.pg-dist .c-secTab{grid-column:2/4;grid-row:2}
+.pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr)}
+.pg-med .kpis{grid-column:1/3}.pg-med .c-emisTab{grid-column:1/3}
+.pg-ben{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.pg-ben .c-colab{grid-column:1/3}
+.fichawarn{margin:0}
+.pg-reinc{grid-template-rows:auto auto minmax(0,1fr)}
 .pg-reinc .mid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
 .pg-reinc .mid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .strip{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px 24px;padding:8px 14px;flex-wrap:wrap}
@@ -381,7 +419,9 @@ body.free .tb-sub{white-space:normal}
 body.free .page{padding:16px;overflow:visible}
 body.free .pg{display:flex;flex-direction:column}
 body.free .pg>*{min-height:auto}
-body.free .row2,body.free .pg-reinc .mid{display:flex;flex-direction:column}
+body.free .row2,body.free .pg-reinc .mid,body.free .pies{display:flex;flex-direction:column}
+body.free .donut.dside{flex-direction:column}
+body.free .fbar-x{margin-left:0}
 body.free .kpis{flex-wrap:wrap}
 body.free .kpi,body.free .kpis.fit .kpi{flex:1 1 100%;height:auto;min-height:90px}
 body.free .kpi-v{font-size:42px}
@@ -393,6 +433,7 @@ body.free .tbl{height:auto}
 body.free .tscroll{overflow-x:auto}
 body.free .hb-r{grid-template-columns:1fr auto}
 body.free .hb-t{grid-column:1/-1}
+body.free .hb-r{padding:5px 6px;row-gap:4px}
 body.free .pg-dados{display:grid}
 body.free .s4,body.free .s8{grid-column:span 12}
 
@@ -548,27 +589,28 @@ function download(name, data, type) {
 
 /* ===== planilha modelo (.xlsx gerado aqui mesmo, sem dados) ===== */
 const MODELO_COLS = [ // [cabeçalho, obrigatória, como preencher, exemplo, largura, formato: t = texto, d = data]
-  ['CODCOLIGADA', 'Não', 'Código da coligada. Junto com a chapa identifica o colaborador.', '1', 13],
+  ['CHAPA', 'Sim', 'Matrícula do colaborador. Fica como texto, para manter os zeros à esquerda.', '001234', 10, 't'],
+  ['NOME', 'Não', 'Nome do colaborador.', 'MARIA DA SILVA', 28],
   ['CODFILIAL', 'Não', 'Código da filial. Vira a "Unidade" do painel.', '1', 11],
+  ['COLIGADA', 'Não', 'Código da coligada. Junto com a chapa identifica o colaborador.', '1', 10],
   ['CODSECAO', 'Não', 'Código do setor.', '02.01.002', 12, 't'],
   ['FUNCAO', 'Não', 'Função ou cargo.', 'OPERADOR DE MÁQUINAS', 26],
   ['CODSITUACAO', 'Não', 'Situação do colaborador.', 'A', 13, 't'],
-  ['CHAPA', 'Sim', 'Matrícula do colaborador. Fica como texto, para manter os zeros à esquerda.', '001234', 10, 't'],
-  ['NOME', 'Não', 'Nome do colaborador.', 'MARIA DA SILVA', 28],
   ['DTINICIO', 'Sim', 'Data de início do atestado, no formato dd/mm/aaaa.', '05/03/2026', 12, 'd'],
   ['HORAINICIAL', 'Não', 'Hora inicial.', '08:00', 13, 't'],
   ['DTFINAL', 'Não', 'Data final, no formato dd/mm/aaaa.', '07/03/2026', 12, 'd'],
   ['HORAFINAL', 'Não', 'Hora final.', '17:00', 11, 't'],
-  ['TIPO', 'Não', 'Atestado = dia todo (usa QTD_DIAS). Horas = atestado de horas (usa HORAINICIAL e HORAFINAL, na mesma data).', 'Atestado', 16],
+  ['TIPO DE ATESTADO', 'Não', 'Atestado = dia todo (usa QTD_DIAS). Horas = atestado de horas (usa HORAINICIAL e HORAFINAL). Só "Atestado" entra na soma de 60 dias do INSS.', 'Atestado', 18],
   ['QTD_DIAS', 'Não', 'Dias de afastamento. Se ficar vazia, o painel calcula DTFINAL − DTINICIO + 1.', '3', 10],
   ['CID', 'Não', 'Código do CID-10, com ou sem ponto (M545 e M54.5 valem igual).', 'M54.5', 9, 't'],
-  ['NOMEDMEDICO', 'Não', 'Médico que emitiu o atestado.', 'DR. CARLOS SOUZA', 24],
-  ['COD_ENTIDADE', 'Não', 'Código do emissor.', '10', 13, 't'],
-  ['NOME_ENTIDADE', 'Não', 'Nome do emissor (hospital, clínica, UPA).', 'CLÍNICA VIDA E SAÚDE', 26],
+  ['NOMEMEDICO', 'Não', 'Médico que emitiu o atestado.', 'DR. CARLOS SOUZA', 24],
+  ['MOTIVO_AFAST', 'Não', 'Motivo do afastamento.', 'DOENÇA', 16],
   ['SEXO', 'Não', 'M ou F (também vale Masculino ou Feminino).', 'F', 8],
-  ['FAIXA ETÁRIA', 'Não', 'Faixa de idade, do jeito que você já usa.', '26 a 35', 14, 't'],
-  ['DTENTREGA', 'Não', 'Opcional. Data em que o atestado foi entregue; só com ela o painel mostra o tempo de entrega.', '06/03/2026', 12, 'd'],
+  ['ENTIDADE', 'Não', 'Emissor do atestado (hospital, clínica, UPA).', 'CLÍNICA VIDA E SAÚDE', 26],
 ];
+// Cabeçalho padrão da planilha importada (nesta ordem). Colunas antigas (FAIXA ETÁRIA, COD_ENTIDADE, DTENTREGA) continuam aceitas, mas não são cobradas.
+const HEADER_STD = ['CHAPA', 'NOME', 'CODFILIAL', 'COLIGADA', 'CODSECAO', 'FUNCAO', 'CODSITUACAO', 'DTINICIO', 'HORAINICIAL', 'DTFINAL', 'HORAFINAL', 'TIPO DE ATESTADO', 'QTD_DIAS', 'CID', 'NOMEMEDICO', 'MOTIVO_AFAST', 'SEXO', 'ENTIDADE'];
+const HEADER_FIELD = { COLIGADA: 'CODCOLIGADA', 'TIPO DE ATESTADO': 'TIPO_DOCUMENTO', NOMEMEDICO: 'NOMEDMEDICO', ENTIDADE: 'NOME_ENTIDADE' }; // nome no cabeçalho -> campo interno
 const crcTab = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = crcTab[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 function zipStore(files) { // ZIP sem compressão (basta para um .xlsx pequeno)
@@ -1008,13 +1050,13 @@ const ALIASES = {
   HORAINICIAL: ['horainicial', 'horainicio', 'hrinicial'],
   DTFINAL: ['dtfinal', 'datafinal', 'datafim', 'dtfim', 'fim'],
   HORAFINAL: ['horafinal', 'horafim', 'hrfinal'],
-  TIPO_DOCUMENTO: ['tipodocumento', 'tipodedocumento', 'tipodoc', 'tipodocto', 'tipo', 'documento', 'total'],
+  TIPO_DOCUMENTO: ['tipodeatestado', 'tipoatestado', 'tipodocumento', 'tipodedocumento', 'tipodoc', 'tipodocto', 'tipo', 'documento', 'total'],
   QTD_DIAS: ['qtddias', 'qtdedias', 'quantidadedias', 'diasafastamento', 'dias'],
   CID: ['cid', 'cid10', 'codcid'],
   NOMEDMEDICO: ['nomedmedico', 'nomemedico', 'nomedomedico', 'medico'],
   MOTIVO_AFAST: ['motivoafast', 'motivoafastamento', 'motivo'],
   COD_ENTIDADE: ['codentidade'],
-  NOME_ENTIDADE: ['nomeentidade', 'entidade', 'emissor'],
+  NOME_ENTIDADE: ['entidade', 'nomeentidade', 'emissor'],
   SEXO: ['sexo', 'genero'],
   FAIXAETARIA: ['faixaetaria', 'faixa'],
   DTENTREGA: ['dtentrega', 'dataentrega', 'dtentregaatestado', 'dataentregaatestado'], // opcional
@@ -1169,7 +1211,7 @@ async function analyzeFile(file) {
   const hd = findHeader(rows);
   const headers = hd.i >= 0 ? (rows[hd.i] || []).map(str).filter(Boolean) : [];
   const found = Object.keys(hd.idx);
-  const missing = Object.keys(ALIASES).filter(f => !(f in hd.idx) && f !== 'DTENTREGA' && f !== 'MOTIVO_AFAST');
+  const missing = HEADER_STD.filter(c => !((HEADER_FIELD[c] || c) in hd.idx));
   const base = { file: file.name, size: file.size, sheet, headers, found, missing, hd };
   if (hd.i < 0 || REQUIRED.some(f => !(f in hd.idx))) return { ...base, fatal: true, records: [], stats: null };
   await tick();
@@ -1217,7 +1259,8 @@ const U = {
   cidLevel: 'full', mask: false, lockMin: 10,
   x: {}, xv: 0,            // seleção por clique nos gráficos (filtro cruzado): { dimensão: Set(valores) }
   m: {}, pg: {}, t: {},    // métrica por cartão, página de listas e estado das tabelas
-  minN: 1, funMode: 'at', collab: 'cid', win: 30, inclCont: false,
+  minN: 1, funMode: 'at', funView: 'grp', collab: 'cid', win: 30, inclCont: false,
+  ben60: false, inssRel: 'cat', // Beneficiários: só a lista dos últimos 60 dias · como relacionar CIDs (categoria ou capítulo)
 };
 const PREF_KEYS = ['mask', 'lockMin', 'cidLevel'];
 function loadPrefs() {
@@ -1243,7 +1286,9 @@ function prepareRec(r) {
   r.cg = cidGroup(r.cid, U.cidLevel);
   r.fx = faixa5(r.fx || '');
   // Atestado de horas (TIPO = HORAS): perde só parte do dia, então não conta dias inteiros; as horas vêm de HORAFINAL − HORAINICIAL.
-  r.isH = /^hora/i.test(normTxt(r.td));
+  r.isH = /hora/i.test(normTxt(r.td));
+  // Para a soma de 60 dias do INSS só contam os registros do tipo "Atestado" (dia inteiro); sem a coluna preenchida, vale como atestado.
+  r.isAt = !r.isH && (!r.td || /atestado/i.test(normTxt(r.td)));
   r.hm = 0; r.hs = null;
   if (r.isH) {
     r.dias = 0;
@@ -1278,9 +1323,11 @@ const UNIT = 'fil'; // "Unidade" no topo = filial
 const DIMS = [
   { k: 'fil', t: 'Unidade' }, { k: 'col', t: 'Coligada' }, { k: 'sec', t: 'Setor' }, { k: 'fun', t: 'Função' },
   { k: 'sex', t: 'Sexo' }, { k: 'fx', t: 'Faixa etária' }, { k: 'mot', t: 'Motivo do afastamento' }, { k: 'cid', t: 'CID' }, { k: 'sit', t: 'Situação' },
+  { k: 'ym', t: 'Competência' }, { k: 'med', t: 'Médico' }, { k: 'ent', t: 'Entidade' },
 ];
+const DIM = k => DIMS.find(d => d.k === k);
 const DRAWER_DIMS = DIMS.filter(d => d.k !== UNIT);
-const dimVal = (r, k) => r[k] || (k === 'cid' ? NC : NI);
+const dimVal = (r, k) => k === 'ent' ? entLabel(r) : r[k] || (k === 'cid' ? NC : NI);
 const fxKey = s => { const m = /\d+/.exec(s || ''); return m ? +m[0] : 1e6; };
 const prevYm = ym => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
 
@@ -1310,8 +1357,9 @@ const XD = {
   sec: { t: 'Setor', get: r => r.sec || NI },
   fun: { t: 'Função', get: r => r.fun || NI },
   cg: { t: 'CID', get: r => r.cg },
+  cl: { t: 'Grupo de CID', get: r => r.cid ? r.cid[0] : NC },
   hr: { t: 'Hora de início', get: r => r.isH && r.hs != null ? String(r.hs).padStart(2, '0') + 'h' : NI },
-  ent: { t: 'Emissor', get: entLabel },
+  ent: { t: 'Entidade', get: entLabel },
   med: { t: 'Médico', get: r => r.med || NI },
   pk: { t: 'Colaborador', get: r => r.pk },
 };
@@ -1349,11 +1397,11 @@ function xChips() {
 
 // ex = dimensões de seleção a ignorar: o gráfico dessa dimensão continua mostrando todas as categorias (a escolhida fica destacada).
 const _Fc = new Map();
-function getF(skipPeriod, ex) {
-  const k = (skipPeriod ? 'a' : 'p') + '|' + (ex ? ex.slice().sort().join(',') : '') + '|' + S.dv + '|' + U.fv + '|' + U.xv;
+function getF(skipPeriod, ex, skipF) {
+  const k = (skipPeriod ? 'a' : 'p') + '|' + (ex ? ex.slice().sort().join(',') : '') + '|' + (skipF ? skipF.join(',') : '') + '|' + S.dv + '|' + U.fv + '|' + U.xv;
   let r = _Fc.get(k);
   if (!r) {
-    const act = DIMS.filter(d => U.f[d.k] && U.f[d.k].size);
+    const act = DIMS.filter(d => U.f[d.k] && U.f[d.k].size && !(skipF && skipF.includes(d.k)));
     const xa = ALLX.filter(d => xAny(d) && !(ex && ex.includes(d)));
     r = S.records.filter(rec => (skipPeriod || ((!U.from || rec.di >= U.from) && (!U.to || rec.di <= U.to)))
       && act.every(d => U.f[d.k].has(dimVal(rec, d.k))) && xa.every(d => U.x[d].has(XD[d].get(rec))));
@@ -1371,6 +1419,8 @@ function dimOptions(k) {
   for (const r of S.records) { const v = dimVal(r, k); m.set(v, (m.get(v) || 0) + 1); }
   const list = [...m].map(([v, n]) => ({ v, n }));
   if (k === 'fx') list.sort((a, b) => fxKey(a.v) - fxKey(b.v) || a.v.localeCompare(b.v, 'pt-BR'));
+  else if (k === 'ym') list.sort((a, b) => b.v.localeCompare(a.v)); // competência: mais recente primeiro
+  else if (k === 'col' || k === 'fil') list.sort((a, b) => a.v.localeCompare(b.v, 'pt-BR', { numeric: true }));
   else list.sort((a, b) => b.n - a.n || a.v.localeCompare(b.v, 'pt-BR'));
   _opt[k] = { key, list };
   return list;
@@ -1547,7 +1597,7 @@ function colChart(box, W, H, spec) {
   cats.forEach((c, i) => ss.forEach((s, si) => {
     const v = s.values[i], x = ml + i * band + (band - gw) / 2 + si * (bw + 2);
     const bh = v > 0 ? Math.max(2, base - Y(v)) : 0, dim = spec.any && !spec.isSel(i, si), ty = (bh ? base - bh : base) - 4, t = lab(s, v, compact);
-    if (bh) groups[i].append(sv('path', { d: barPath(x, base - bh, bw, bh, 4), style: 'fill:' + s.color, class: dim ? 'dim' : '' }));
+    if (bh) groups[i].append(sv('path', { d: barPath(x, base - bh, bw, bh, 4), style: 'fill:' + ((s.colors && s.colors[i]) || s.color), class: dim ? 'dim' : '' }));
     groups[i].append(vertical
       ? sv('text', { transform: `translate(${x + bw / 2 + 4},${ty}) rotate(-90)`, 'text-anchor': 'start', class: 'vl' + (dim ? ' dim' : '') }, t)
       : sv('text', { x: x + bw / 2, y: ty, 'text-anchor': 'middle', class: 'vl' + (dim ? ' dim' : '') }, t));
@@ -1560,7 +1610,7 @@ function colChart(box, W, H, spec) {
     svg.append(tx);
     if (c.sub) svg.append(sv('text', { x: cx, y: y0 + 12, 'text-anchor': 'middle', class: 'ax sm' }, c.sub.length * 5.4 > band ? c.sub.slice(0, Math.max(3, Math.floor(band / 5.4) - 1)) + '…' : c.sub));
   });
-  const rowsAt = i => ss.map(s => ({ c: s.color, v: fm(s)(s.values[i]), l: ns > 1 ? s.name : (spec.valName || s.name) }));
+  const rowsAt = i => ss.map(s => ({ c: (s.colors && s.colors[i]) || s.color, v: fm(s)(s.values[i]), l: ns > 1 ? s.name : (spec.valName || s.name) })).concat(cats[i].tip || []);
   cats.forEach((c, i) => {
     const ttl = c.full || c.label;
     const hit = sv('rect', { class: 'hit' + (spec.onPick ? ' clk' : ''), x: ml + i * band, y: 0, width: band, height: base + 4, tabindex: 0, role: 'button',
@@ -1721,16 +1771,17 @@ function hbarList(id, items, o = {}) {
     const free = H === Infinity, n = items.length, MIN = 26, PAG = 30;
     let per = n;
     if (!free && n * MIN > H) per = Math.max(1, Math.floor((H - PAG) / MIN));
-    const pages = Math.max(1, Math.ceil(n / per)), max = Math.max(0, ...items.map(i => i.v)) || 1;
+    const pages = Math.max(1, Math.ceil(n / per)), max = Math.max(o.max || 0, ...items.map(i => i.v)) || 1;
     const paint = () => {
       const pg = Math.max(0, Math.min(U.pg[id] || 0, pages - 1)), slice = items.slice(pg * per, pg * per + per);
       const avail = H - (pages > 1 ? PAG : 0), rowH = free ? 34 : Math.max(MIN, Math.min(46, avail / Math.max(1, slice.length)));
       const rows = slice.map(it => {
         const sel = isSel(it.key);
-        const row = h('div', { class: 'hb-r clk' + (sel ? ' on' : '') + (o.any && !sel ? ' dim' : ''), style: `height:${rowH}px`, tabindex: 0, role: 'button', 'aria-pressed': String(sel), 'aria-label': it.label + ': ' + it.vt },
+        const row = h('div', { class: 'hb-r clk' + (sel ? ' on' : '') + (o.any && !sel ? ' dim' : ''), style: free ? null : `height:${rowH}px`, tabindex: 0, role: 'button', 'aria-pressed': String(sel), 'aria-label': it.label + ': ' + it.vt },
           h('div', { class: 'hb-l', title: it.label }, h('span', null, it.label), rowH >= 34 && it.sub ? h('small', null, it.sub) : null),
-          h('div', { class: 'hb-t' }, h('div', { class: 'hb-f', style: 'width:' + Math.max(0.6, it.v / max * 100) + '%' })),
-          h('div', { class: 'hb-v' }, it.vt));
+          h('div', { class: 'hb-t' }, h('div', { class: 'hb-f', style: 'width:' + Math.max(0.6, it.v / max * 100) + '%' + (it.color ? ';background:' + it.color : '') }),
+            o.mark ? h('i', { class: 'hb-m', style: 'left:' + Math.min(100, o.mark / max * 100) + '%' }) : null),
+          h('div', { class: 'hb-v' }, it.vt, it.badge ? h('span', { class: 'st ' + (it.badgeCls || '') }, it.badge) : null));
         if (o.onPick) {
           row.addEventListener('click', e => o.onPick(it.key, addKey(e)));
           row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.onPick(it.key, addKey(e)); } });
@@ -1746,6 +1797,61 @@ function hbarList(id, items, o = {}) {
     };
     paint();
   }, { auto: true });
+}
+
+/* --- rosca (pizza com furo): fatias clicáveis, % na fatia e legenda com valores --- */
+const PALETTE = ['#342EFF', '#FF850A', '#0E9F8E', '#8B5CF6', '#E11D48', '#0284C7', '#65A30D', '#B45309'];
+const C_OUT = '#9CA3AF', OUTROS = 'Outros';
+function arcPath(cx, cy, R, r, a0, a1) {
+  if (a1 - a0 >= 2 * Math.PI - 1e-6) a1 = a0 + 2 * Math.PI - 1e-4;
+  const lg = a1 - a0 > Math.PI ? 1 : 0, pt = (q, a) => (cx + q * Math.cos(a)).toFixed(2) + ',' + (cy + q * Math.sin(a)).toFixed(2);
+  return `M${pt(R, a0)}A${R},${R} 0 ${lg} 1 ${pt(R, a1)}L${pt(r, a1)}A${r},${r} 0 ${lg} 0 ${pt(r, a0)}Z`;
+}
+// Agrupa em até n fatias: as n−1 maiores e "Outros"; colors fixa a cor por chave (mesma cor em gráficos irmãos)
+function topSlices(groups, val, n, colors) {
+  const g = groups.filter(x => val(x) > 0).sort((a, b) => val(b) - val(a));
+  const top = g.length > n ? g.slice(0, n - 1) : g, rest = g.slice(top.length);
+  const out = top.map((x, i) => ({ key: x.k, label: x.k, v: val(x), g: x, color: (colors && colors.get(x.k)) || PALETTE[i % PALETTE.length] }));
+  if (rest.length) out.push({ key: null, label: `${OUTROS} (${rest.length})`, v: rest.reduce((s, x) => s + val(x), 0), color: C_OUT, rest });
+  return out;
+}
+function donutChart(box, W, H, spec) {
+  const items = spec.items.filter(i => i.v > 0), tot = items.reduce((s, i) => s + i.v, 0), fm = spec.fmt || fInt;
+  if (!tot) { box.append(emptyMsg(SEM_SEL)); return; }
+  const side = W >= 300 && W > H * 1.2;
+  const legH = side ? 0 : Math.min(H * 0.48, items.length * 22 + 4);
+  const size = Math.max(90, Math.min(side ? W * 0.46 : W, H - legH - (spec.title ? 20 : 0)));
+  const R = size / 2 - 3, r0 = R * 0.58, c = size / 2;
+  const svg = sv('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: 'group', 'aria-label': spec.aria || 'Gráfico de rosca' });
+  const tipRows = it => [{ c: it.color, v: fm(it.v), l: spec.valName || '' }, { v: fPct(it.v / tot), l: 'do total' }].concat(it.tip || []);
+  const pick = (it, e) => { if (spec.onPick && it.key != null) spec.onPick(it.key, addKey(e)); };
+  let a = -Math.PI / 2;
+  items.forEach(it => {
+    const a1 = a + it.v / tot * 2 * Math.PI, sel = spec.isSel && it.key != null && spec.isSel(it.key), dim = spec.any && !sel;
+    const p = sv('path', { d: arcPath(c, c, sel ? R + 2 : R, r0, a, a1), style: `fill:${it.color};stroke:#fff;stroke-width:1.5`, class: 'sl' + (dim ? ' dim' : '') + (spec.onPick && it.key != null ? ' clk' : ''),
+      tabindex: 0, role: 'button', 'aria-label': `${it.label}: ${fm(it.v)} (${fPct(it.v / tot)})` });
+    p.addEventListener('click', e => pick(it, e));
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(it, e); } });
+    hover(svg, p, (px, py, focus) => { p.classList.add('hv'); if (focus) tipAtEl(p, it.label, tipRows(it)); else tipShow(it.label, tipRows(it), px, py); }, () => { p.classList.remove('hv'); tipHide(); });
+    if (it.v / tot >= 0.06 && R - r0 >= 18) {
+      const m = (a + a1) / 2, q = (R + r0) / 2;
+      svg.append(sv('text', { x: c + q * Math.cos(m), y: c + q * Math.sin(m) + 4, 'text-anchor': 'middle', class: 'sl-t' + (dim ? ' dim' : '') }, nf0.format(it.v / tot * 100) + '%'));
+    }
+    a = a1;
+  });
+  svg.append(sv('text', { x: c, y: c + 2, 'text-anchor': 'middle', class: 'dn-v' }, spec.centerFmt ? spec.centerFmt(tot) : fK(tot)),
+    sv('text', { x: c, y: c + 18, 'text-anchor': 'middle', class: 'dn-l' }, spec.centerLabel || 'Total'));
+  const leg = h('div', { class: 'dleg' }, items.map(it => {
+    const sel = spec.isSel && it.key != null && spec.isSel(it.key);
+    const row = h('div', { class: 'dl-r' + (spec.onPick && it.key != null ? ' clk' : '') + (sel ? ' on' : '') + (spec.any && !sel ? ' dim' : ''), tabindex: it.key != null ? 0 : null, title: it.label },
+      h('i', { style: 'background:' + it.color }), h('span', null, it.label), h('b', null, fm(it.v)), h('small', null, fPct(it.v / tot)));
+    row.addEventListener('click', e => pick(it, e));
+    row.addEventListener('pointerenter', e => tipShow(it.label, tipRows(it), e.clientX, e.clientY));
+    row.addEventListener('pointermove', e => tipMove(e.clientX, e.clientY));
+    row.addEventListener('pointerleave', tipHide);
+    return row;
+  }));
+  box.append(h('div', { class: 'donut' + (side ? ' dside' : '') }, h('div', { class: 'dn-c' }, spec.title ? h('div', { class: 'dn-h' }, spec.title) : null, svg), leg));
 }
 
 /* --- controles simples --- */
@@ -1838,7 +1944,7 @@ let openMs = null;
 function closeMs() { if (openMs) { openMs.panel.hidden = true; openMs.btn.setAttribute('aria-expanded', 'false'); openMs = null; } }
 function multiSelect(dim, onChange, o = {}) {
   const sel = () => (U.f[dim.k] = U.f[dim.k] || new Set());
-  const btn = h('button', { type: 'button', class: o.unit ? 'unit-btn' : 'chip', 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+  const btn = h('button', { type: 'button', class: o.unit ? 'unit-btn' : 'chip' + (o.compact ? ' fchip' : ''), 'aria-haspopup': 'true', 'aria-expanded': 'false' });
   const list = h('div', { class: 'ms-list' });
   let q = '';
   const search = h('input', { type: 'search', placeholder: 'Buscar…', 'aria-label': 'Buscar em ' + dim.t, oninput: e => { q = e.target.value.toLowerCase(); fill(); } });
@@ -1879,7 +1985,9 @@ function multiSelect(dim, onChange, o = {}) {
   });
   panel.addEventListener('click', e => e.stopPropagation());
   label();
-  return h('div', { class: 'ms' + (o.unit ? ' unit-ms' : '') + (o.inline ? ' inl' : ''), 'data-dim': dim.k }, btn, panel);
+  const wrap = h('div', { class: 'ms' + (o.unit ? ' unit-ms' : '') + (o.inline ? ' inl' : ''), 'data-dim': dim.k }, btn, panel);
+  wrap._sync = label; // atualiza o rótulo quando o filtro muda por outro caminho
+  return wrap;
 }
 
 /* ===== páginas: cada uma cabe inteira em uma tela; clicar em barras, colunas, linhas e células filtra as demais ===== */
@@ -1915,6 +2023,37 @@ function widget(cls, fn) {
   return host;
 }
 
+// Seleciona (ou soma, com Ctrl/Shift) vários valores de uma vez, ex.: todas as funções de um grupo
+function xSet(dim, vals, add) {
+  const cur = U.x[dim];
+  if (add) {
+    const s = cur || new Set(), all = vals.every(v => s.has(v));
+    for (const v of vals) { if (all) s.delete(v); else s.add(v); }
+    if (s.size) U.x[dim] = s; else delete U.x[dim];
+  } else if (cur && cur.size === vals.length && vals.every(v => cur.has(v))) delete U.x[dim];
+  else U.x[dim] = new Set(vals);
+  U.xv++; U.pg = {};
+  onSelChange();
+}
+const xHasAll = (dim, vals) => xAny(dim) && vals.every(v => U.x[dim].has(v));
+
+/* --- filtros no topo de cada página: são os mesmos do painel de filtros (valem para todas as páginas) --- */
+const PAGE_FILTERS = { var: ['col', 'ym'], dist: ['col', 'ym', 'sec'], func: ['col', 'ym', 'fun'], med: ['col', 'ym', 'med', 'ent'], cid: ['col', 'ym'], ben: ['col'], reinc: ['col', 'ym'] };
+const _fbar = {};
+function pageFilterBar(tab, extra) {
+  let c = _fbar[tab];
+  if (!c || c.key !== S.dv) { // a barra é criada uma vez por base: assim o menu aberto não fecha a cada clique
+    const dims = (PAGE_FILTERS[tab] || []).map(DIM).filter(Boolean);
+    const ms = dims.map(d => multiSelect(d, onFilterChange, { compact: true }));
+    const clr = h('button', { type: 'button', class: 'linklike small', onclick: () => { for (const d of dims) delete U.f[d.k]; onFilterChange(); } }, 'Limpar filtros da página');
+    const el = h('div', { class: 'fbar noprint' }, h('span', { class: 'fbar-l' }, icon('sliders', 14), 'Filtros'), ms, clr, extra ? h('span', { class: 'fbar-x' }, extra()) : null);
+    c = _fbar[tab] = { key: S.dv, el, ms, clr, dims };
+  } else c.ms.forEach(m => m._sync());
+  c.clr.hidden = !c.dims.some(d => U.f[d.k] && U.f[d.k].size);
+  return c.el;
+}
+const withBar = (tab, pg, extra) => h('div', { class: 'pgw' }, pageFilterBar(tab, extra), pg);
+
 /* ---------- Variação Mês ---------- */
 const arrow = up => sv('svg', { viewBox: '0 0 24 24', width: 15, height: 15, class: 'arw ' + (up ? 'up' : 'down'), 'aria-hidden': 'true' }, sv('path', { d: up ? 'M12 2.5 22 13h-6.2v8.5H8.2V13H2z' : 'M12 21.5 2 11h6.2V2.5h7.6V11H22z' }));
 function pageVar() {
@@ -1949,45 +2088,48 @@ function pageVar() {
         { key: 'v', label: 'Variação (%)', num: true, cls: 'var', fmt: (v, r) => v == null ? '–' : [v !== 0 ? arrow(v > 0) : null, h('span', null, fPct2(v))] }],
     }),
   });
-  return h('div', { class: 'pg pg-var' },
+  return withBar('var', h('div', { class: 'pg pg-var' },
     h('div', { class: 'kpis' }, kpi('Dias Perdidos', fInt(T.dias), 'Atestados de dia inteiro'), kpi('Atestados', fInt(T.n), `${fInt(T.nd)} de dia inteiro · ${fInt(T.nh)} de horas`),
       kpi('Média de Dias', fDec2(ratio(T.dias, T.nd)), 'Por atestado de dia inteiro'), kpi('Horas Perdidas', fInt(T.nh), 'Qtd. de atestados de horas')),
-    h('div', { class: 'row2' }, chart, det));
+    h('div', { class: 'row2' }, chart, det)));
 }
 
 /* ---------- Distribuição ---------- */
 const sexOrder = s => s === 'Masculino' ? 0 : s === 'Feminino' ? 1 : 2;
 const sexColor = s => s === 'Masculino' ? C1 : s === 'Feminino' ? C2 : '#9CA3AF';
-function sexFxData(F, Fall) { // Fall define as categorias (todas continuam no eixo, mesmo sem atestados na seleção); F traz os valores
-  const sexes = [...new Set(Fall.map(r => r.sex || NI))].sort((a, b) => sexOrder(a) - sexOrder(b) || a.localeCompare(b, 'pt-BR'));
-  const fxs = [...new Set(Fall.map(r => r.fx || NI))].sort((a, b) => fxKey(a) - fxKey(b) || a.localeCompare(b, 'pt-BR'));
-  const cell = new Map();
-  for (const r of F) {
-    const k = (r.sex || NI) + '\u0001' + (r.fx || NI);
-    const g = cell.get(k) || { n: 0, dias: 0 };
-    g.n++; g.dias += r.dias; cell.set(k, g);
-  }
-  return { sexes, fxs, get: (s, f) => cell.get(s + '\u0001' + f) || { n: 0, dias: 0 } };
+const grpTip = g => [{ v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }, { v: fDec2(ratio(g.dias, g.nd)), l: 'Dias por atestado' }];
+// Setor: duas roscas lado a lado (dias perdidos e atestados), com a mesma cor para o mesmo setor
+function cardSetorPie() {
+  const F = getF(false, ['sec']), G = groupBy(F, r => r.sec || NI), T = totals(F);
+  const colors = new Map(G.slice().sort((a, b) => b.dias - a.dias || b.n - a.n).slice(0, 7).map((g, i) => [g.k, PALETTE[i]]));
+  const top = new Set(colors.keys());
+  const slices = val => { // mesmos 7 setores nas duas roscas (os de mais dias); o restante vira "Outros"
+    const out = G.filter(g => top.has(g.k) && val(g) > 0).sort((a, b) => val(b) - val(a)).map(g => ({ key: g.k, label: g.k, v: val(g), color: colors.get(g.k), tip: [{ v: fInt(g.p), l: 'Colaboradores' }] }));
+    const rest = G.filter(g => !top.has(g.k)), rv = rest.reduce((s, g) => s + val(g), 0);
+    if (rv > 0) out.push({ key: null, label: `${OUTROS} (${rest.length})`, v: rv, color: C_OUT });
+    return out;
+  };
+  const common = { any: xAny('sec'), isSel: k => xHas('sec', k), onPick: pickOne('sec') };
+  return chartCard('secPie', 'Dias Perdidos e Atestados por Setor', {
+    sub: () => `${fInt(G.length)} setores (CODSECAO) · ${fInt(T.dias)} dias perdidos · ${fInt(T.n)} atestados · clique numa fatia para filtrar`,
+    empty: () => !F.length && SEM_SEL,
+    body: () => h('div', { class: 'pies' },
+      h('div', null, chartBox((box, W, H) => donutChart(box, W, H, { ...common, title: 'Dias perdidos', items: slices(g => g.dias), centerLabel: 'dias perdidos', valName: 'dias perdidos', aria: 'Dias perdidos por setor' }))),
+      h('div', null, chartBox((box, W, H) => donutChart(box, W, H, { ...common, title: 'Atestados', items: slices(g => g.n), centerLabel: 'atestados', valName: 'atestados', aria: 'Atestados por setor' })))),
+  });
 }
-function cardSexoFaixa() {
-  const F = getF(false, ['sex', 'fx']), D = sexFxData(F, getF(false, ALLX));
-  D.fxs = D.fxs.filter(f => f !== NI); // idade não informada fica fora do eixo (senão esmaga as faixas); a quantidade aparece na nota
-  const semFx = F.filter(r => !r.fx).length;
-  const anyS = xAny('sex'), anyF = xAny('fx'), any = anyS || anyF;
-  const ok = (s, f) => (!anyS || xHas('sex', s)) && (!anyF || xHas('fx', f));
-  return chartCard('sexfx', 'Sexo e Faixa Etária', {
-    ctl: d => [metricSeg('sexfx', d)], empty: () => !F.length && SEM_SEL,
-    legend: () => D.sexes.length > 1 ? legendEl(D.sexes.map(s => ({ c: sexColor(s), t: s, on: xHas('sex', s), dim: anyS && !xHas('sex', s), onClick: add => xPick({ sex: s }, add) }))) : null,
+function cardSexo() {
+  const F = getF(false, ['sex']);
+  return chartCard('sexo', 'Sexo', {
+    ctl: d => [metricSeg('sexo', d)], empty: () => !F.length && SEM_SEL,
     body: () => chartBox((box, W, H) => {
-      const m = mOf('sexfx');
-      colChart(box, W, H, {
-        cats: D.fxs.map(f => ({ label: f })), ints: true, aria: `${mName(m)} por sexo e faixa etária`,
-        series: D.sexes.map(s => ({ name: s, color: sexColor(s), values: D.fxs.map(f => D.get(s, f)[m]) })),
-        any, isSel: (i, si) => ok(D.sexes[si], D.fxs[i]),
-        onPick: (i, si, add) => xPick({ sex: D.sexes[si], fx: D.fxs[i] }, add), onCat: (i, add) => xPick({ fx: D.fxs[i] }, add),
+      const m = mOf('sexo');
+      donutChart(box, W, H, {
+        items: groupBy(F, r => r.sex || NI).sort((a, b) => sexOrder(a.k) - sexOrder(b.k)).map(g => ({ key: g.k, label: g.k, v: mVal(g, m), color: sexColor(g.k), tip: [{ v: fInt(g.p), l: 'Colaboradores' }] })),
+        centerLabel: mName(m).toLowerCase(), valName: mName(m).toLowerCase(), aria: `${mName(m)} por sexo`,
+        any: xAny('sex'), isSel: k => xHas('sex', k), onPick: pickOne('sex'),
       });
     }),
-    note: () => `Faixas de 5 em 5 anos.${semFx ? ` ${fInt(semFx)} atestados (${fPct(semFx / (F.length || 1))}) sem idade informada ficam fora do gráfico.` : ''}`,
   });
 }
 function cardSemana() {
@@ -2008,36 +2150,56 @@ function cardSemana() {
     note: () => { const m = mOf('sem'), tot = m === 'n' ? tn : td; return tot ? `Segunda e sexta somam ${fPct((g[0][m] + g[4][m]) / tot)} dos ${mName(m).toLowerCase()}.` : ''; },
   });
 }
-function cardSetor() {
-  const F = getF(false, ['sec']);
-  return chartCard('sec', 'Setor', {
-    ctl: d => [metricSeg('sec', d)], sub: 'Setor = CODSECAO', empty: () => !F.length && SEM_SEL,
-    body: () => {
-      const m = mOf('sec');
-      return hbarList('sec', groupBy(F, r => r.sec || NI).sort((a, b) => mVal(b, m) - mVal(a, m)).map(g => ({
-        key: g.k, label: g.k, sub: `${fInt(g.p)} colaboradores`, v: mVal(g, m), vt: fInt(mVal(g, m)),
-        tip: [{ v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }, { v: fDec2(ratio(g.dias, g.nd)), l: 'Dias por atestado' }],
-      })), { any: xAny('sec'), isSel: k => xHas('sec', k), onPick: pickOne('sec') });
-    },
+function cardSetorTabela() {
+  const F = getF(false, ['sec']), T = totals(F);
+  const rows = groupBy(F, r => r.sec || NI).map(g => ({ k: g.k, dias: g.dias, n: g.n, p: g.p, pd: ratio(g.dias, T.dias), pn: ratio(g.n, T.n), dpa: ratio(g.dias, g.nd) }));
+  return chartCard('secTab', 'Setores: dias e atestados', {
+    sub: 'Todos os setores, com a participação de cada um no total filtrado', empty: () => !F.length && SEM_SEL,
+    body: () => dataTable('secTab', {
+      sort: 'dias', csv: 'dias-e-atestados-por-setor', rows, any: xAny('sec'), pick: r => ({ sec: r.k }), isSel: r => xHas('sec', r.k),
+      total: { dias: T.dias, n: T.n, p: T.p, pd: T.dias ? 1 : null, pn: T.n ? 1 : null, dpa: ratio(T.dias, T.nd) },
+      cols: [{ key: 'k', label: 'Setor' }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }, { key: 'pd', label: '% dias', num: true, fmt: fPct },
+        { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'pn', label: '% atestados', num: true, fmt: fPct }, { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
+    }),
   });
 }
-const pageDist = () => h('div', { class: 'pg pg-dist' }, cardSexoFaixa(), cardSemana(), cardSetor());
+const pageDist = () => withBar('dist', h('div', { class: 'pg pg-dist' }, cardSetorPie(), cardSexo(), cardSemana(), cardSetorTabela()));
 
 /* ---------- Função ---------- */
 function cardFuncao() {
-  const F = getF(false, ['fun']);
-  const rows = () => groupBy(F, r => r.fun || NI).filter(g => g.n >= U.minN)
-    .map(g => ({ k: g.k, n: g.n, dias: g.dias, p: g.p, porAt: g.dias / g.n, porCol: ratio(g.dias, g.p), atCol: ratio(g.n, g.p) }));
+  const F = getF(false, ['fun']), G = groupBy(F, r => r.fun || NI);
+  const rows = () => G.filter(g => g.n >= U.minN)
+    .map(g => ({ k: g.k, n: g.n, dias: g.dias, p: g.p, porAt: ratio(g.dias, g.nd) || 0, porCol: ratio(g.dias, g.p), atCol: ratio(g.n, g.p) }));
   const key = () => U.funMode === 'at' ? 'porAt' : 'porCol';
-  return chartCard('fun', 'Média de Dias por Função', {
-    ctl: d => [seg([{ v: 'at', t: 'Por atestado' }, { v: 'col', t: 'Por colaborador' }], U.funMode, v => { U.funMode = v; d(); }, 'Base da média'),
-      numberCtl('Mín. atestados', U.minN, 1, 999, v => { U.minN = v; d(); })],
-    sub: () => `${U.funMode === 'at' ? 'Dias perdidos ÷ atestados' : 'Dias perdidos ÷ colaboradores com atestado'} · funções com ao menos ${U.minN} atestado(s)`,
-    empty: () => !F.length ? SEM_SEL : !rows().length && 'Nenhuma função atinge o mínimo de atestados escolhido.',
-    body: () => hbarList('fun', rows().sort((a, b) => b[key()] - a[key()]).map(g => ({
-      key: g.k, label: g.k, sub: `${fInt(g.n)} atestados · ${fInt(g.p)} colaboradores`, v: g[key()], vt: fDec2(g[key()]) + ' dias',
-      tip: [{ v: fDec2(g.porAt), l: 'Dias por atestado' }, { v: fDec2(g.porCol), l: 'Dias por colaborador' }, { v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }],
-    })), { any: xAny('fun'), isSel: k => xHas('fun', k), onPick: pickOne('fun') }),
+  // "Dias iguais": funções com o mesmo total de dias perdidos ficam no mesmo grupo (uma barra por total); o tooltip lista as funções
+  const grupos = () => {
+    const m = new Map();
+    for (const g of G) { const a = m.get(g.dias); if (a) a.push(g); else m.set(g.dias, [g]); }
+    const mx = Math.max(1, ...m.keys());
+    return [...m].sort((a, b) => b[0] - a[0]).map(([d, fs]) => {
+      fs.sort((a, b) => b.n - a.n || a.k.localeCompare(b.k, 'pt-BR'));
+      const names = fs.map(f => f.k), at = fs.reduce((s, f) => s + f.n, 0);
+      return { key: names, label: `${fInt(d)} ${d === 1 ? 'dia perdido' : 'dias perdidos'}`, sub: names.join(' · '), v: d,
+        vt: `${fInt(fs.length)} ${fs.length === 1 ? 'função' : 'funções'}`, color: `color-mix(in srgb, ${C1} ${Math.round(35 + 65 * d / mx)}%, #fff)`,
+        tip: [{ v: `${fInt(fs.length)} ${fs.length === 1 ? 'função' : 'funções'}`, l: `· ${fInt(at)} atestados no grupo` },
+          ...fs.slice(0, 12).map(f => ({ c: C1, v: `${fInt(f.n)} at.`, l: f.k })), fs.length > 12 ? { v: `+${fInt(fs.length - 12)}`, l: 'outras funções' } : null].filter(Boolean) };
+    });
+  };
+  const grp = U.funView !== 'avg';
+  return chartCard('fun', grp ? 'Funções por Dias Perdidos' : 'Média de Dias por Função', {
+    ctl: d => [seg([{ v: 'grp', t: 'Dias iguais' }, { v: 'avg', t: 'Média' }], grp ? 'grp' : 'avg', v => { U.funView = v; refreshBody(); }, 'Visão'),
+      grp ? null : seg([{ v: 'at', t: 'Por atestado' }, { v: 'col', t: 'Por colaborador' }], U.funMode, v => { U.funMode = v; d(); }, 'Base da média'),
+      grp ? null : numberCtl('Mín. atestados', U.minN, 1, 999, v => { U.minN = v; d(); })],
+    sub: () => grp ? `Funções agrupadas pelo total de dias perdidos (mesmo total = mesma barra) · passe o mouse para ver as funções · clique para filtrar`
+      : `${U.funMode === 'at' ? 'Dias perdidos ÷ atestados' : 'Dias perdidos ÷ colaboradores com atestado'} · funções com ao menos ${U.minN} atestado(s)`,
+    empty: () => !F.length ? SEM_SEL : !grp && !rows().length && 'Nenhuma função atinge o mínimo de atestados escolhido.',
+    body: () => grp
+      ? hbarList('funGrp', grupos(), { any: xAny('fun'), isSel: k => xHasAll('fun', k), onPick: (k, add) => xSet('fun', k, add) })
+      : hbarList('fun', rows().sort((a, b) => b[key()] - a[key()]).map(g => ({
+        key: g.k, label: g.k, sub: `${fInt(g.n)} atestados · ${fInt(g.dias)} dias · ${fInt(g.p)} colaboradores`, v: g[key()], vt: fDec2(g[key()]) + ' dias',
+        tip: [{ v: fDec2(g.porAt), l: 'Dias por atestado' }, { v: fDec2(g.porCol), l: 'Dias por colaborador' }, { v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }],
+      })), { any: xAny('fun'), isSel: k => xHas('fun', k), onPick: pickOne('fun') }),
+    note: () => grp ? `${fInt(G.length)} funções em ${fInt(new Set(G.map(g => g.dias)).size)} grupos de dias.` : '',
   });
 }
 function heatScale() {
@@ -2090,8 +2252,10 @@ function heatBox(F) {
           const v = get(f, c), ok = (!anyF || xHas('fun', f)) && (!anyC || xHas('cg', c));
           if (!v) return h('td', { class: 'hc zero' }, '·');
           const col = color(max ? v / max : 0);
-          return h('td', { class: 'hc clk' + (any && ok ? ' on' : '') + (any && !ok ? ' dim' : ''), style: `background:${col.bg};color:${col.fg}`, title: `${f} · ${c}: ${fInt(v)}`,
-            onclick: e => xPick({ fun: f, cg: c }, addKey(e)) }, fInt(v));
+          const tip = [{ c: col.bg, v: fInt(v), l: mName(m).toLowerCase() }, { v: fPct(ratio(v, tot)), l: 'da função' }, { v: fPct(ratio(v, cidTot.get(c))), l: 'do CID' }];
+          return h('td', { class: 'hc clk' + (any && ok ? ' on' : '') + (any && !ok ? ' dim' : ''), style: `background:${col.bg};color:${col.fg}`,
+            onclick: e => xPick({ fun: f, cg: c }, addKey(e)), onpointerenter: e => tipShow(`${f} · ${c}`, cidSub(c) ? tip.concat({ v: '', l: cidSub(c) }) : tip, e.clientX, e.clientY),
+            onpointermove: e => tipMove(e.clientX, e.clientY), onpointerleave: tipHide }, fInt(v));
         }),
         h('td', { class: 'num' }, fInt(sumRest(f))), h('td', { class: 'num' }, fInt(get(f, NC))), h('td', { class: 'num strong' }, fInt(tot))));
       const foot = h('tfoot', null, h('tr', null, h('th', { class: 'rowh' }, 'Total'),
@@ -2114,21 +2278,39 @@ function cardHeat() {
     body: () => heatBox(F),
   });
 }
-const pageFunc = () => h('div', { class: 'pg pg-func' }, cardFuncao(), cardHeat());
+const pageFunc = () => withBar('func', h('div', { class: 'pg pg-func' }, cardFuncao(), cardHeat()));
 
 /* ---------- Médicos ---------- */
-function cardRank(id, title, dim, keyFn, sub) {
-  const F = getF(false, [dim]);
-  return chartCard(id, title, {
-    ctl: d => [metricSeg(id, d)], empty: () => !F.length && SEM_SEL,
+// Entidade (emissor): rosca com as 7 maiores + "Outros"; a legenda traz valor e %
+function cardEntidade() {
+  const F = getF(false, ['ent']), G = groupBy(F, entLabel);
+  return chartCard('ent', 'Emissor · Entidade', {
+    ctl: d => [metricSeg('ent', d)], sub: () => `${fInt(G.length)} entidades · coluna ENTIDADE`, empty: () => !F.length && SEM_SEL,
+    body: () => chartBox((box, W, H) => {
+      const m = mOf('ent');
+      donutChart(box, W, H, {
+        items: topSlices(G, g => mVal(g, m), 8).map(it => ({ ...it, tip: it.g ? grpTip(it.g).slice(2) : [{ v: fInt(it.rest.length), l: 'entidades' }] })),
+        centerLabel: mName(m).toLowerCase(), valName: mName(m).toLowerCase(), aria: `${mName(m)} por entidade`,
+        any: xAny('ent'), isSel: k => xHas('ent', k), onPick: pickOne('ent'),
+      });
+    }),
+  });
+}
+// Médico: barras com a entidade principal de cada médico e o total de dias e atestados
+function cardMedico() {
+  const F = getF(false, ['med']), ents = new Map();
+  for (const r of F) { const k = r.med || NI, e = entLabel(r); let mm = ents.get(k); if (!mm) ents.set(k, mm = new Map()); mm.set(e, (mm.get(e) || 0) + 1); }
+  const mainEnt = k => { const mm = ents.get(k); if (!mm) return ''; const l = [...mm].sort((a, b) => b[1] - a[1]); return l[0][0] + (l.length > 1 ? ` +${l.length - 1}` : ''); };
+  return chartCard('med', 'Médicos', {
+    ctl: d => [metricSeg('med', d)], sub: () => `${fInt(ents.size)} médicos · coluna NOMEMEDICO · barra = ${mName(mOf('med')).toLowerCase()}`, empty: () => !F.length && SEM_SEL,
     body: () => {
-      const m = mOf(id), tot = F.reduce((s, r) => s + (m === 'n' ? 1 : r.dias), 0);
-      return hbarList(id, groupBy(F, keyFn).sort((a, b) => mVal(b, m) - mVal(a, m)).map(g => ({
-        key: g.k, label: g.k, sub: `${fInt(g.p)} colaboradores`, v: mVal(g, m), vt: `${fInt(mVal(g, m))} · ${fPct(ratio(mVal(g, m), tot))}`,
-        tip: [{ v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }, { v: fDec2(ratio(g.dias, g.nd)), l: 'Dias por atestado' }],
-      })), { any: xAny(dim), isSel: k => xHas(dim, k), onPick: pickOne(dim) });
+      const m = mOf('med'), tot = F.reduce((s, r) => s + (m === 'n' ? 1 : r.dias), 0);
+      return hbarList('med', groupBy(F, r => r.med || NI).sort((a, b) => mVal(b, m) - mVal(a, m) || b.n - a.n).map((g, i) => ({
+        key: g.k, label: `${i + 1}. ${g.k}`, sub: `${mainEnt(g.k)} · ${fInt(g.p)} colaboradores`, v: mVal(g, m),
+        vt: `${fInt(g.dias)} d · ${fInt(g.n)} at.`, color: i < 3 ? C1 : `color-mix(in srgb, ${C1} 55%, #fff)`,
+        tip: [{ v: fPct(ratio(mVal(g, m), tot)), l: `dos ${mName(m).toLowerCase()}` }, ...grpTip(g), { v: mainEnt(g.k), l: '' }],
+      })), { any: xAny('med'), isSel: k => xHas('med', k), onPick: pickOne('med') });
     },
-    sub,
   });
 }
 function cardEmisMedTabela() {
@@ -2141,34 +2323,52 @@ function cardEmisMedTabela() {
   }
   const tn = F.length, rows = [...m.values()].map(g => ({ ent: g.ent, doc: g.doc, n: g.n, dias: g.dias, p: g.ppl.size, dpa: ratio(g.dias, g.nd), pn: ratio(g.n, tn) }));
   const anyE = xAny('ent'), anyM = xAny('med');
-  return chartCard('emisTab', 'Emissor × Médico', {
+  return chartCard('emisTab', 'Entidade × Médico', {
     empty: () => !F.length && SEM_SEL,
     body: () => dataTable('emisTab', {
       sort: 'n', csv: 'emissor-e-medico', rows, any: anyE || anyM, pick: r => ({ ent: r.ent, med: r.doc }),
       isSel: r => (!anyE || xHas('ent', r.ent)) && (!anyM || xHas('med', r.doc)),
-      cols: [{ key: 'ent', label: 'Emissor' }, { key: 'doc', label: 'Médico' }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt },
+      cols: [{ key: 'ent', label: 'Entidade' }, { key: 'doc', label: 'Médico' }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt },
         { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'pn', label: '% atestados', num: true, fmt: fPct }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
     }),
   });
 }
-const pageMed = () => h('div', { class: 'pg pg-med' }, cardRank('ent', 'Emissor', 'ent', entLabel, 'NOME_ENTIDADE'), cardRank('med', 'Médico', 'med', r => r.med || NI, 'NOMEDMEDICO'), cardEmisMedTabela());
+function pageMed() {
+  const F = getF(), T = totals(F);
+  const nMed = new Set(F.filter(r => r.med).map(r => r.med)).size, nEnt = new Set(F.map(entLabel).filter(e => e !== NI)).size;
+  return withBar('med', h('div', { class: 'pg pg-med' },
+    h('div', { class: 'kpis fit' }, kpi('Médicos', fInt(nMed), 'com atestado no filtro'), kpi('Entidades', fInt(nEnt), 'emissores distintos'),
+      kpi('Atestados', fInt(T.n), `${fInt(T.p)} colaboradores`), kpi('Dias Perdidos', fInt(T.dias), `${fDec2(ratio(T.dias, T.nd))} dias por atestado`)),
+    cardEntidade(), cardMedico(), cardEmisMedTabela()));
+}
 
 /* ---------- CID ---------- */
+// Top 5: os grupos M (osteomuscular), S e T (lesões) sempre aparecem, mais os 2 CIDs mais ranqueados fora desses grupos
+const FOCO_CID = [['M', 'Osteomuscular'], ['S', 'Lesões e traumatismos'], ['T', 'Lesões, envenenamentos e causas externas']];
 function cardTop5() {
-  const F = getF(false, ['cg']), T = totals(F);
-  return chartCard('top5', 'Top 5 CIDs', {
-    ctl: d => [metricSeg('top5', d)], sub: () => `Agrupado por ${LVL[U.cidLevel]}`,
+  const F = getF(false, ['cg', 'cl']), T = totals(F);
+  return chartCard('top5', 'Top 5 CIDs · foco M, S e T', {
+    ctl: d => [metricSeg('top5', d)], sub: () => `Grupos M, S e T somados + os 2 CIDs mais ranqueados fora deles (agrupados por ${LVL[U.cidLevel]})`,
     empty: () => !F.length ? SEM_SEL : !F.some(r => r.cid) && 'Nenhum atestado com CID informado.',
     body: () => chartBox((box, W, H) => {
-      const m = mOf('top5'), base = m === 'n' ? T.n : T.dias;
-      const g = groupBy(F.filter(r => r.cid), r => r.cg).sort((a, b) => mVal(b, m) - mVal(a, m)).slice(0, 5);
+      const m = mOf('top5'), base = m === 'n' ? T.n : T.dias, withCid = F.filter(r => r.cid);
+      const foco = FOCO_CID.map(([L, nome]) => {
+        const rs = withCid.filter(r => r.cid[0] === L), g = totals(rs);
+        const codes = groupBy(rs, r => r.cg).sort((a, b) => mVal(b, m) - mVal(a, m)).slice(0, 4);
+        return { kind: 'cl', k: L, label: 'Grupo ' + L, sub: nome, v: m === 'n' ? g.n : g.dias,
+          tip: [{ v: fInt(g.p), l: 'colaboradores' }, ...codes.map(c => ({ c: C2, v: fInt(mVal(c, m)), l: c.k }))] };
+      });
+      const outros = groupBy(withCid.filter(r => !'MST'.includes(r.cid[0])), r => r.cg).sort((a, b) => mVal(b, m) - mVal(a, m)).slice(0, 2)
+        .map(g => ({ kind: 'cg', k: g.k, label: g.k, sub: U.cidLevel === 'cap' ? '' : cidSub(g.k), v: mVal(g, m), tip: [{ v: fInt(g.p), l: 'colaboradores' }] }));
+      const all = [...foco, ...outros], isSel = i => xHas(all[i].kind, all[i].k), pick = (i, add) => xPick({ [all[i].kind]: all[i].k }, add);
       colChart(box, W, H, {
-        cats: g.map(x => ({ label: x.k, sub: U.cidLevel === 'cap' ? '' : cidSub(x.k), full: x.k + (cidSub(x.k) ? ' · ' + cidSub(x.k) : '') })), ints: true, valName: mName(m), aria: 'Top 5 CIDs',
-        series: [{ name: mName(m), color: C1, values: g.map(x => mVal(x, m)), fmt: v => `${fInt(v)} · ${fPct(ratio(v, base))}` }],
-        any: xAny('cg'), isSel: i => xHas('cg', g[i].k), onPick: (i, si, add) => xPick({ cg: g[i].k }, add), onCat: (i, add) => xPick({ cg: g[i].k }, add),
+        cats: all.map(x => ({ label: x.label, sub: x.sub, full: x.label + (x.sub ? ' · ' + x.sub : ''), tip: x.tip })), ints: true, valName: mName(m), aria: 'Top 5 CIDs com foco nos grupos M, S e T',
+        series: [{ name: mName(m), color: C1, colors: all.map(x => x.kind === 'cl' ? C1 : C2), values: all.map(x => x.v), fmt: v => `${fInt(v)} · ${fPct(ratio(v, base))}` }],
+        any: xAny('cg') || xAny('cl'), isSel, onPick: (i, si, add) => pick(i, add), onCat: pick,
       });
     }),
-    note: () => { const sem = F.filter(r => !r.cid).length; return sem ? `${fInt(sem)} atestados (${fPct(sem / (T.n || 1))}) sem CID ficam fora do ranking; os percentuais usam todos os atestados.` : ''; },
+    legend: () => legendEl([{ c: C1, t: 'Grupos M, S e T' }, { c: C2, t: 'Outros CIDs mais ranqueados' }]),
+    note: () => { const sem = F.filter(r => !r.cid).length; return (sem ? `${fInt(sem)} atestados sem CID ficam fora. ` : '') + 'Passe o mouse sobre um grupo para ver os CIDs que mais pesam nele.'; },
   });
 }
 function cardRankCid() {
@@ -2183,10 +2383,13 @@ function cardRankCid() {
     }),
   });
 }
-const pageCid = () => h('div', { class: 'pg pg-cid' }, cardTop5(), cardRankCid());
+const pageCid = () => withBar('cid', h('div', { class: 'pg pg-cid' }, cardTop5(), cardRankCid()));
 
 /* ---------- Beneficiários ---------- */
 function colabTable(F) {
+  const st = new Map();
+  for (const x of inssCalc(inssBase()).list) if (x.inss || !st.has(x.pk)) st.set(x.pk, x.status);
+  const stCol = { key: 'st', label: 'Status INSS', fmt: v => v ? h('span', { class: 'st ' + (v === 'Avaliar INSS' ? 'inss' : 'att') }, v) : '' };
   if (U.collab === 'cid') {
     const m = new Map();
     for (const r of F) {
@@ -2199,8 +2402,8 @@ function colabTable(F) {
     return { cols: [
       { key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' }, { key: 'cid', label: 'CID' },
       { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt },
-      { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'last', label: 'Último atestado', fmt: fData }],
-      rows: [...m.values()].map(g => ({ pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, cid: g.cid, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last })),
+      { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'last', label: 'Último atestado', fmt: fData }, stCol],
+      rows: [...m.values()].map(g => ({ pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, cid: g.cid, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last, st: st.get(g.r.pk) || '' })),
       sort: 'dias', csv: 'atestados-por-cid-e-colaborador', pick: r => ({ pk: r.pk, cg: r.cid }),
       isSel: r => (!xAny('pk') || xHas('pk', r.pk)) && (!xAny('cg') || xHas('cg', r.cid)), any: xAny('pk') || xAny('cg') };
   }
@@ -2215,15 +2418,30 @@ function colabTable(F) {
   return { cols: [
     { key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' },
     { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt },
-    { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'cids', label: 'CIDs (qtd.)' }, { key: 'last', label: 'Último atestado', fmt: fData }],
+    { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'cids', label: 'CIDs (qtd.)' }, { key: 'last', label: 'Último atestado', fmt: fData }, stCol],
     rows: [...m.values()].map(g => {
       const l = [...g.cids].sort((a, b) => b[1] - a[1]);
-      return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last,
+      return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last, st: st.get(g.r.pk) || '',
         cids: l.slice(0, 3).map(x => `${x[0]} (${x[1]})`).join(', ') + (l.length > 3 ? ` +${l.length - 3}` : '') };
     }),
     sort: 'dias', csv: 'atestados-por-colaborador', pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk') };
 }
 function cardColab() {
+  if (U.ben60) {
+    const R = inssCalc(inssBase());
+    return chartCard('colab', 'Últimos 60 dias · colaboradores com 10 dias ou mais do mesmo CID', {
+      sub: () => `${fData(R.from)} a ${fData(R.to)} · só atestados do tipo "Atestado" (atestado de horas não entra) · CIDs relacionados: ${REL[U.inssRel]} · acima de 15 dias = Avaliar INSS${U.mask ? ' · nomes ocultos' : ''}`,
+      empty: () => !R.list.length && `Nenhum colaborador somou ${INSS_MIN} dias ou mais do mesmo CID nos últimos 60 dias.`,
+      body: () => dataTable('colab60', {
+        sort: 'dias', csv: 'alerta-inss-ultimos-60-dias', pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk'),
+        rows: R.list.map(x => ({ pk: x.pk, nome: maskName(x.r), chapa: maskChapa(x.r), fun: x.r.fun || NI, grp: x.grp, cids: [...x.cids].join(', '), n: x.n, dias: x.dias,
+          per: fData(x.first) + ' a ' + fData(x.last), first: x.first, status: x.status })),
+        cols: [{ key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' }, { key: 'grp', label: 'Grupo CID' }, { key: 'cids', label: 'CIDs' },
+          { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias somados', num: true, fmt: fInt }, { key: 'per', label: 'Período', sort: r => r.first },
+          { key: 'status', label: 'Status', fmt: v => h('span', { class: 'st ' + (v === 'Avaliar INSS' ? 'inss' : 'att') }, v) }],
+      }),
+    });
+  }
   const F = getF(false, U.collab === 'cid' ? ['pk', 'cg'] : ['pk']);
   return chartCard('colab', 'CID por Colaborador', {
     ctl: d => [seg([{ v: 'cid', t: 'Colaborador × CID' }, { v: 'col', t: 'Só colaborador' }], U.collab, v => { U.collab = v; d(); }, 'Visão da tabela')],
@@ -2233,7 +2451,78 @@ function cardColab() {
 }
 
 /* ---------- Ficha / dossiê de ações do beneficiário (clique no nome, na aba Beneficiários) ---------- */
-const ACAO_TIPOS = ['Encaminhado para Médico do Trabalho', 'Encaminhamento para Fisioterapeuta'];
+const ENC_INSS = 'Encaminhado ao INSS';
+const ACAO_TIPOS = ['Encaminhado para Médico do Trabalho', 'Encaminhamento para Fisioterapeuta', ENC_INSS];
+const ACAO_CURTO = { [ACAO_TIPOS[0]]: 'Médico do Trabalho', [ACAO_TIPOS[1]]: 'Fisioterapia', [ENC_INSS]: 'INSS' };
+
+/* ---------- Alerta INSS: dias do mesmo CID (ou de CIDs relacionados) somados nos últimos 60 dias ---------- */
+// Regra: só registros do tipo "Atestado" (atestado de horas não conta), pela data de início, numa janela de 60 dias que termina na data mais
+// recente da planilha importada. 10 dias ou mais = lista de acompanhamento; mais de 15 dias = "Avaliar INSS".
+const INSS_JAN = 60, INSS_MIN = 10, INSS_LIM = 15;
+const REL = { cat: 'mesma categoria (ex.: M54.2 e M54.5)', cap: 'mesmo capítulo do CID-10 (ex.: M00–M99)' };
+const inssGrp = (cid, rel) => { if (rel === 'cap') { const x = cidChap(cid); if (x) return x[0] + '–' + x[1]; } return cid.slice(0, 3); };
+function inssCalc(rows, rel = U.inssRel) {
+  const ref = S.max;
+  if (!ref) return { list: [], from: '', to: '' };
+  const end = dayN(ref), start = end - INSS_JAN + 1, m = new Map();
+  for (const r of rows) {
+    if (!r.isAt || !r.cid || r.dn < start || r.dn > end) continue;
+    const g = inssGrp(r.cid, rel), k = r.pk + '\u0001' + g;
+    let x = m.get(k);
+    if (!x) m.set(k, x = { pk: r.pk, r, grp: g, cids: new Set(), n: 0, dias: 0, first: r.di, last: r.di });
+    x.n++; x.dias += r.dias; x.cids.add(r.cid);
+    if (r.di < x.first) x.first = r.di;
+    if (r.di >= x.last) { x.last = r.di; x.r = r; }
+  }
+  const list = [...m.values()].filter(x => x.dias >= INSS_MIN).map(x => ({ ...x, inss: x.dias > INSS_LIM, status: x.dias > INSS_LIM ? 'Avaliar INSS' : 'Atenção' }))
+    .sort((a, b) => b.dias - a.dias || a.pk.localeCompare(b.pk));
+  return { list, from: isoN(start), to: ref };
+}
+// base do alerta: ignora o período, a competência e a seleção por clique; respeita coligada, unidade e os demais filtros
+const inssBase = () => getF(true, ALLX, ['ym']);
+function encaminhamentos(pks) { // colaboradores por tipo de encaminhamento registrado no dossiê (cada um conta 1 vez por tipo)
+  const by = new Map(ACAO_TIPOS.map(t => [t, new Set()])), ntep = new Set();
+  for (const pk of Object.keys(S.meta.fichas || {})) {
+    if (pks && !pks.has(pk)) continue;
+    for (const a of getAcoes(pk)) { if (by.has(a.tipo)) by.get(a.tipo).add(pk); if (a.tipo === ENC_INSS && a.ntep) ntep.add(pk); }
+  }
+  return { by, ntep };
+}
+const RED = '#E61E32', AMB = '#FF850A';
+function cardInss() {
+  const Rr = inssCalc(inssBase()), nI = Rr.list.filter(x => x.inss).length, nA = Rr.list.length - nI, enc = encaminhamentos().by.get(ENC_INSS);
+  return chartCard('inss', 'Alerta INSS · últimos 60 dias', {
+    sub: () => Rr.to ? `${fData(Rr.from)} a ${fData(Rr.to)} · dias de "Atestado" somados por colaborador e CID (${REL[U.inssRel]})` : '',
+    legend: () => h('div', { class: 'alert-h' },
+      h('span', { class: 'alert-n inss' }, h('b', null, fInt(nI)), 'Avaliar INSS · mais de 15 dias'),
+      h('span', { class: 'alert-n att' }, h('b', null, fInt(nA)), 'Atenção · 10 a 15 dias')),
+    empty: () => !Rr.list.length && `Nenhum colaborador somou ${INSS_MIN} dias ou mais do mesmo CID nos últimos 60 dias.`,
+    body: () => hbarList('inss', Rr.list.map(x => {
+      const ja = enc.has(x.pk), c = x.inss ? RED : AMB;
+      return { key: x.pk, label: maskName(x.r), badge: ja ? 'Encaminhado' : x.status, badgeCls: ja ? 'ok' : x.inss ? 'inss' : 'att', v: x.dias, vt: `${fInt(x.dias)} d`, color: c,
+        sub: `${x.grp} · ${[...x.cids].join(', ')} · ${fInt(x.n)} atestado(s)`,
+        tip: [{ c, v: `${fInt(x.dias)} dias`, l: x.status }, { v: [...x.cids].join(', '), l: `CIDs (grupo ${x.grp})` }, { v: fInt(x.n), l: 'atestados' },
+          { v: `${fData(x.first)} a ${fData(x.last)}`, l: '' }, { v: x.r.fun || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir o dossiê' }] };
+    }), { max: INSS_LIM + 1, mark: INSS_LIM, onPick: k => abrirFicha(k) }),
+    note: () => 'Linha tracejada = 15 dias. Clique no colaborador para abrir o dossiê e registrar o encaminhamento.',
+  });
+}
+function cardEnc() {
+  const E = encaminhamentos(new Set(inssBase().map(r => r.pk)));
+  const cats = ACAO_TIPOS.map(t => ({ t, label: ACAO_CURTO[t], pks: [...E.by.get(t)] }));
+  const tot = new Set(cats.flatMap(c => c.pks)).size;
+  const pick = (i, add) => { if (cats[i].pks.length) xSet('pk', cats[i].pks, add); };
+  return chartCard('enc', 'Encaminhamentos', {
+    sub: `Colaboradores por tipo de encaminhamento registrado no dossiê · ${fInt(tot)} com algum encaminhamento`,
+    empty: () => !tot && 'Nenhum encaminhamento registrado ainda. Clique no nome do colaborador para abrir o dossiê.',
+    body: () => chartBox((box, W, H) => colChart(box, W, H, {
+      cats: cats.map(c => ({ label: c.label, full: c.t, tip: c.t === ENC_INSS ? [{ c: '#7A0010', v: fInt(E.ntep.size), l: 'com NTEP' }] : [] })), ints: true, valName: 'Colaboradores', aria: 'Colaboradores por tipo de encaminhamento',
+      series: [{ name: 'Colaboradores', color: C1, colors: [C1, '#0E9F8E', RED], values: cats.map(c => c.pks.length) }],
+      any: xAny('pk'), isSel: i => cats[i].pks.length > 0 && xHasAll('pk', cats[i].pks), onPick: (i, si, add) => pick(i, add), onCat: pick,
+    })),
+    note: () => `INSS: ${fInt(E.ntep.size)} com NTEP · clique numa coluna para destacar os colaboradores na tabela.`,
+  });
+}
 function getAcoes(pk) { // lista de ações do colaborador; converte o formato antigo (um item fixo por especialidade)
   const f = S.meta.fichas && S.meta.fichas[pk];
   if (!f) return [];
@@ -2253,26 +2542,31 @@ function nomeFicha(v, r) {
 async function abrirFicha(pk) {
   const recs = S.records.filter(r => r.pk === pk).sort((a, b) => b.di.localeCompare(a.di));
   if (!recs.length) return;
-  const r0 = recs[0], T = totals(recs);
+  const r0 = recs[0], T = totals(recs), alerta = inssCalc(recs).list;
   let acoes = getAcoes(pk).map(x => ({ ...x }));
   const lista = h('div', { class: 'acoes' });
   const drawLista = () => put(lista, acoes.length ? acoes.slice().sort((x, y) => (y.data || y.at || '').localeCompare(x.data || x.at || '')).map(a => h('div', { class: 'acao' + (a.feito ? ' done' : '') },
-    h('div', { class: 'acao-h' }, h('b', null, a.tipo),
+    h('div', { class: 'acao-h' }, h('b', null, a.tipo, a.tipo === ENC_INSS && a.ntep ? h('span', { class: 'st inss' }, 'NTEP') : null),
       h('span', { class: 'muted' }, a.data ? fData(a.data) + (a.hora ? ' às ' + a.hora : '') : 'Sem data agendada')),
     a.medida ? h('p', null, h('span', { class: 'muted' }, 'Medida sugerida: '), a.medida) : null,
     a.obs ? h('p', null, h('span', { class: 'muted' }, 'Anotações: '), a.obs) : null,
     h('div', { class: 'acao-f' },
-      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!a.feito, onchange: e => { a.feito = e.target.checked; drawLista(); } }), 'Realizada'),
+      h('span', { class: 'chk' }, h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!a.feito, onchange: e => { a.feito = e.target.checked; drawLista(); } }), 'Realizada'),
+        a.tipo === ENC_INSS ? h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário' }, h('input', { type: 'checkbox', checked: !!a.ntep, onchange: e => { a.ntep = e.target.checked; drawLista(); } }), 'NTEP') : null),
       h('button', { type: 'button', class: 'linklike', onclick: () => { acoes = acoes.filter(x => x !== a); drawLista(); } }, 'Remover')))
   ) : h('p', { class: 'muted small' }, 'Nenhuma ação registrada ainda.'));
   drawLista();
-  const tipo = h('select', { 'aria-label': 'Tipo de ação' }, ACAO_TIPOS.map(t => h('option', { value: t }, t)));
+  const ntep = h('input', { type: 'checkbox' });
+  const ntepL = h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário', hidden: true }, ntep, 'NTEP (nexo técnico epidemiológico)');
+  const tipo = h('select', { 'aria-label': 'Tipo de ação', onchange: () => { ntepL.hidden = tipo.value !== ENC_INSS; if (ntepL.hidden) ntep.checked = false; } }, ACAO_TIPOS.map(t => h('option', { value: t }, t)));
+  if (alerta.some(x => x.inss)) { tipo.value = ENC_INSS; ntepL.hidden = false; } // quem está em "Avaliar INSS" já abre com o encaminhamento ao INSS escolhido
   const dt = h('input', { type: 'date', 'aria-label': 'Data agendada' }), hr = h('input', { type: 'time', 'aria-label': 'Horário agendado' });
   const md = h('textarea', { rows: 2, placeholder: 'Medida sugerida', 'aria-label': 'Medida sugerida' }), ob = h('textarea', { rows: 2, placeholder: 'Anotações (opcional)', 'aria-label': 'Anotações' });
   const novaAcao = () => {
-    if (!dt.value && !hr.value && !md.value.trim() && !ob.value.trim()) { toast('Preencha ao menos a data, a medida sugerida ou uma anotação.', 'err'); return false; }
-    acoes.push({ id: Date.now().toString(36), tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), feito: false, at: new Date().toISOString() });
-    dt.value = ''; hr.value = ''; md.value = ''; ob.value = ''; drawLista();
+    if (tipo.value !== ENC_INSS && !dt.value && !hr.value && !md.value.trim() && !ob.value.trim()) { toast('Preencha ao menos a data, a medida sugerida ou uma anotação.', 'err'); return false; }
+    acoes.push({ id: Date.now().toString(36), tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), feito: false, at: new Date().toISOString(),
+      ...(tipo.value === ENC_INSS ? { ntep: ntep.checked } : {}) });
+    dt.value = ''; hr.value = ''; md.value = ''; ob.value = ''; ntep.checked = false; drawLista();
     return true;
   };
   const hist = recs.slice(0, 6).map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
@@ -2280,18 +2574,19 @@ async function abrirFicha(pk) {
   const body = h('div', { class: 'ficha' },
     h('p', { class: 'sub' }, [maskName(r0), ' · chapa ', maskChapa(r0), ' · ', r0.fun || NI].join('')),
     h('p', { class: 'sub' }, `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''}`),
+    alerta.length ? h('p', { class: 'warn fichawarn' }, icon('alert', 16), h('span', null, alerta.map(x => `${x.status}: ${fInt(x.dias)} dias do grupo ${x.grp} (${[...x.cids].join(', ')}) entre ${fData(x.first)} e ${fData(x.last)}`).join(' · ') + ' (últimos 60 dias da base).')) : null,
     h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'))), h('tbody', null, hist)),
     recs.length > 6 ? h('p', { class: 'muted small' }, `Mostrando os 6 mais recentes de ${fInt(recs.length)}.`) : null,
     h('h3', { class: 'ficha-t' }, 'Dossiê de ações'), lista,
     h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Adicionar ação'),
-      h('label', { class: 'ficha-md' }, h('span', null, 'Tipo'), tipo),
+      h('label', { class: 'ficha-md' }, h('span', null, 'Tipo'), tipo), ntepL,
       h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data agendada'), dt), h('label', null, h('span', null, 'Horário agendado'), hr)),
       h('label', { class: 'ficha-md' }, h('span', null, 'Medida sugerida'), md),
       h('label', { class: 'ficha-md' }, h('span', null, 'Anotações'), ob),
       h('div', null, h('button', { type: 'button', class: 'btn sm', onclick: novaAcao }, '+ Adicionar ação'))));
   const res = await modal({ title: 'Ficha do colaborador', body, wide: true, actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar', kind: 'primary', value: true }] });
   if (!res) return;
-  if (dt.value || hr.value || md.value.trim() || ob.value.trim()) novaAcao(); // o que ficou digitado e não foi adicionado também é salvo
+  if (dt.value || hr.value || md.value.trim() || ob.value.trim() || ntep.checked) novaAcao(); // o que ficou digitado e não foi adicionado também é salvo
   const prev = S.meta.fichas ? { ...S.meta.fichas } : null;
   S.meta.fichas = { ...(S.meta.fichas || {}) };
   if (!acoes.length) delete S.meta.fichas[pk]; else S.meta.fichas[pk] = { acoes, at: new Date().toISOString() };
@@ -2300,7 +2595,11 @@ async function abrirFicha(pk) {
   catch (e) { S.meta.fichas = prev || {}; busy(); await saveError(e); return; }
   refreshBody();
 }
-const pageBen = () => h('div', { class: 'pg pg-ben' }, cardColab());
+const pageBen = () => withBar('ben', h('div', { class: 'pg pg-ben' }, cardInss(), cardEnc(), cardColab()), () => [
+  h('label', { class: 'chk', title: 'Mostra na tabela só quem somou 10 dias ou mais do mesmo CID (ou de CIDs relacionados) nos últimos 60 dias' },
+    h('input', { type: 'checkbox', checked: U.ben60, onchange: e => { U.ben60 = e.target.checked; refreshBody(); } }), h('b', null, 'Últimos 60 dias'), '(10+ dias do mesmo CID)'),
+  selectCtl('CIDs relacionados', [{ v: 'cat', t: 'Mesma categoria' }, { v: 'cap', t: 'Mesmo capítulo' }], U.inssRel, v => { U.inssRel = v; refreshBody(); }),
+]);
 
 /* ---------- Horas (atestados de horas: TIPO = HORAS) ---------- */
 function pageHoras() {
@@ -2368,9 +2667,8 @@ function pageHoras() {
 /* ---------- Reincidência ---------- */
 const BUCKETS = [['0–1', 0, 1], ['2–7', 2, 7], ['8–15', 8, 15], ['16–30', 16, 30], ['31–60', 31, 60], ['61–90', 61, 90], ['91–180', 91, 180], ['181+', 181, Infinity]];
 function pageReinc() {
-  return widget('pg pg-reinc', redraw => {
+  return withBar('reinc', widget('pg pg-reinc', redraw => {
     const F = getF(), R = recurrence(F, U.inclCont);
-    const Fp = getF(false, ['pk']), Rp = xAny('pk') ? recurrence(Fp, U.inclCont) : R; // a tabela de pessoas mantém todos os colaboradores
     const gaps = R.pairs.map(p => p.gap), avg = mean(gaps), med = median(gaps);
     const reincN = R.pairs.filter(p => p.gap <= U.win).length;
     const same = R.pairs.length ? R.pairs.filter(p => p.same).length / R.pairs.length : null;
@@ -2411,19 +2709,8 @@ function pageReinc() {
         body: () => chartBox((box, W, H) => lineChart(box, W, H, { cats: M.map(m => ({ label: m.ym })), aria: 'Atraso médio na entrega do atestado por mês', series: [{ name: 'Atraso médio (dias)', color: C1, values: M.map(m => dm.has(m.ym) ? mean(dm.get(m.ym)) : null), fmt: fDec }] })),
       });
     }
-    const pessoas = chartCard('people', 'Colaboradores com Atestados Repetidos', {
-      sub: U.mask ? 'Nomes ocultos' : null, empty: () => !Rp.people.length && 'Nenhum colaborador com 2 ou mais atestados no filtro atual.',
-      body: () => dataTable('people', {
-        sort: 'n', csv: 'colaboradores-com-atestados-repetidos', any: xAny('pk'), pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk),
-        cols: [{ key: 'nome', label: 'Colaborador' }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' }, { key: 'n', label: 'Atestados', num: true, fmt: fInt },
-          { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }, { key: 'avg', label: 'Intervalo médio', num: true, fmt: fDec }, { key: 'min', label: 'Menor intervalo', num: true, fmt: fInt },
-          { key: 'cids', label: 'CIDs distintos', num: true, fmt: fInt }, { key: 'last', label: 'Último atestado', fmt: fData }],
-        rows: Rp.people.map(p => { const a = p.a, l = a[a.length - 1];
-          return { pk: l.pk, nome: maskName(l), chapa: maskChapa(l), fun: l.fun || NI, n: a.length, dias: a.reduce((s, x) => s + x.dias, 0), avg: mean(p.gaps), min: p.gaps.length ? Math.min(...p.gaps) : null, cids: new Set(a.map(x => x.cid).filter(Boolean)).size, last: l.di }; }),
-      }),
-    });
-    return [strip, kp, h('div', { class: 'mid' + (entrega ? ' three' : '') }, hist, line, entrega), pessoas];
-  });
+    return [strip, kp, h('div', { class: 'mid' + (entrega ? ' three' : '') }, hist, line, entrega)];
+  }));
 }
 
 /* ---------- Dados ---------- */
@@ -2442,9 +2729,12 @@ function showDefs() {
     h('li', null, h('b', null, 'Dias perdidos: '), 'soma de QTD_DIAS. Se estiver vazia, usa DTFINAL − DTINICIO + 1. Média de Dias = dias perdidos ÷ atestados.'),
     h('li', null, h('b', null, 'Mês: '), 'mês de DTINICIO. O atestado inteiro entra no mês em que começa; o último mês da base pode estar incompleto.'),
     h('li', null, h('b', null, 'Variação (%): '), 'dias perdidos do mês contra o mês anterior (a seta mostra o sentido: para cima, aumentou).'),
-    h('li', null, h('b', null, 'Unidade: '), 'filial (CODFILIAL). Colaborador = CODCOLIGADA + CHAPA.'),
+    h('li', null, h('b', null, 'Unidade: '), 'filial (CODFILIAL). Colaborador = COLIGADA + CHAPA.'),
+    h('li', null, h('b', null, 'Filtros da página: '), 'Coligada, Competência (mês de DTINICIO), Setor, Função, Médico e Entidade ficam no topo de cada página e valem para todas as páginas (são os mesmos do painel de filtros).'),
     h('li', null, h('b', null, 'Média por função: '), 'dias perdidos ÷ atestados da função (ou ÷ colaboradores com atestado, na chave "Por colaborador").'),
-    h('li', null, h('b', null, 'Top 5 CID: '), 'ranking por atestados ou dias, pelo agrupamento escolhido (código, categoria de 3 caracteres ou capítulo do CID-10). Atestados sem CID ficam fora.'),
+    h('li', null, h('b', null, 'Top 5 CID: '), 'os grupos M (osteomuscular), S e T (lesões) somados, mais os 2 CIDs mais ranqueados fora desses grupos, por atestados ou dias. Atestados sem CID ficam fora.'),
+    h('li', null, h('b', null, 'Alerta INSS (60 dias): '), 'soma QTD_DIAS dos registros do tipo "Atestado" (atestado de horas não entra) com DTINICIO nos 60 dias que terminam na data mais recente da planilha, por colaborador e CID (mesma categoria, ex.: M54.2 e M54.5, ou mesmo capítulo). 10 dias ou mais entram na lista; mais de 15 dias = "Avaliar INSS".'),
+    h('li', null, h('b', null, 'Encaminhamentos: '), 'colaboradores com ao menos uma ação de cada tipo no dossiê (Médico do Trabalho, Fisioterapia, INSS); NTEP é marcado na ação de INSS.'),
     h('li', null, h('b', null, 'Dia da semana: '), 'dia de DTINICIO.'),
     h('li', null, h('b', null, 'Intervalo entre atestados: '), 'início do atestado seguinte − fim do anterior, por colaborador, respeitando os filtros. Até 1 dia de diferença é tratado como prorrogação.'),
     h('li', null, h('b', null, 'Tempo de entrega: '), 'exige a coluna opcional DTENTREGA; sem ela o indicador não é calculado.')) });
@@ -2453,7 +2743,8 @@ function pageDados(onlyImport) {
   const cardImport = h('section', { class: 'card ' + (onlyImport ? 's12' : 's8') }, h('h2', { class: 'ct' }, onlyImport ? 'Importe a planilha para começar' : 'Importar Planilha'),
     h('div', { class: 'subrow' }, h('p', { class: 'sub' }, 'Colunas esperadas (os nomes são reconhecidos mesmo com acentos, maiúsculas ou espaços):'),
       h('button', { type: 'button', class: 'btn sm', title: 'Planilha vazia, com os cabeçalhos no padrão e uma aba de instruções', onclick: baixarModelo }, icon('download', 14), 'Baixar planilha modelo')),
-    h('div', { class: 'tags' }, Object.keys(ALIASES).filter(k => k !== 'DTENTREGA' && k !== 'MOTIVO_AFAST').map(k => h('span', { class: 'tag' + (REQUIRED.includes(k) ? ' req' : '') }, k === 'FAIXAETARIA' ? 'FAIXA ETÁRIA' : k === 'TIPO_DOCUMENTO' ? 'TIPO' : k)), h('span', { class: 'tag opt' }, 'DTENTREGA (opcional)'), h('span', { class: 'tag opt' }, 'MOTIVO_AFAST (opcional)')),
+    h('div', { class: 'tags' }, HEADER_STD.map(k => h('span', { class: 'tag' + (REQUIRED.includes(HEADER_FIELD[k] || k) ? ' req' : '') }, k))),
+    h('p', { class: 'note' }, 'Cabeçalho padrão (separado por ;): ' + HEADER_STD.join(';')),
     dropZone(),
     h('p', { class: 'note' }, 'Obrigatórias: CHAPA e DTINICIO. Se QTD_DIAS vier vazia, os dias são calculados por DTFINAL − DTINICIO + 1. Linhas idênticas (mesma coligada, chapa, datas, horas e CID) são contadas uma vez.'));
   if (onlyImport) return h('div', { class: 'pg pg-dados grid' }, cardImport);
