@@ -146,6 +146,7 @@ body.app:not(.free) .side{position:relative;height:100%}
 .dl-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dl-r b{font-variant-numeric:tabular-nums}
 .dl-r small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.dleg.nopct .dl-r{grid-template-columns:11px minmax(0,1fr) auto;gap:6px}
 .dl-r.clk{cursor:pointer}.dl-r:hover{background:var(--brand-soft)}.dl-r.on{background:var(--brand-soft);font-weight:700}.dl-r.dim{opacity:.5}
 .pies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:100%}
 .pies>div{position:relative;min-height:0}
@@ -403,6 +404,46 @@ body.compact:not(.free) .kpi-l{font-size:16px}
 body.compact:not(.free) .kpi-v{font-size:40px}
 body.compact:not(.free) .kpis.fit .kpi{height:74px}
 body.compact:not(.free) .kpis.fit .kpi-v{font-size:27px}
+/* notebook: a altura é o limite, então os espaços encolhem e as páginas usam mais a largura */
+body.compact:not(.free) .bar{display:none}
+body.compact:not(.free) .page{padding:8px 12px 10px}
+body.compact:not(.free) .pgw{gap:7px}
+body.compact:not(.free) .pg{gap:8px}
+body.compact:not(.free) .fbar{min-height:26px;gap:6px}
+body.compact:not(.free) .chip.fchip{padding:2px 9px;font-size:12px}
+body.compact:not(.free) .fbar-x{padding:1px 10px}
+body.compact:not(.free) .card{padding:6px 11px 8px}
+body.compact:not(.free) .ch{min-height:24px}
+body.compact:not(.free) .ct{font-size:15px}
+body.compact:not(.free) .sub,body.compact:not(.free) .note{font-size:11px;margin:0}
+body.compact:not(.free) .kpi{height:80px}
+body.compact:not(.free) .kpi-l{font-size:14.5px}
+body.compact:not(.free) .kpi-v{font-size:32px}
+body.compact:not(.free) .kpi-s{font-size:10.5px}
+body.compact:not(.free) .kpis.fit .kpi{height:64px;padding:5px 8px}
+body.compact:not(.free) .kpis.fit .kpi-l{font-size:13.5px}
+body.compact:not(.free) .kpis.fit .kpi-v{font-size:23px}
+body.compact:not(.free) .tbar{height:30px}
+body.compact:not(.free) thead th{height:26px;font-size:11.5px}
+body.compact:not(.free) table{font-size:12px}
+body.compact:not(.free) .pager{height:26px}
+body.compact:not(.free) .tpg{height:26px}
+body.compact:not(.free) .seg button{padding:2px 10px;font-size:11.5px}
+body.compact:not(.free) .pg-dist{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+body.compact:not(.free) .pg-dist .c-secPie{grid-column:1;grid-row:1}
+body.compact:not(.free) .pg-dist .c-sexo{grid-column:2;grid-row:1}
+body.compact:not(.free) .pg-dist .c-sem{grid-column:3;grid-row:1}
+body.compact:not(.free) .pg-dist .c-secTab{grid-column:1/4;grid-row:2}
+body.compact:not(.free) .pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+body.compact:not(.free) .pg-med .c-ent{grid-column:1;grid-row:2}
+body.compact:not(.free) .pg-med .c-med{grid-column:1;grid-row:3}
+body.compact:not(.free) .pg-med .c-emisTab{grid-column:2;grid-row:2/4}
+body.compact:not(.free) .pg-cid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+body.compact:not(.free) .pg-ben{grid-template-rows:minmax(0,.85fr) minmax(0,1.15fr)}
+body:not(.free) .pg-hor{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
+body.compact:not(.free) .pg-hor{grid-template-columns:minmax(0,.78fr) minmax(0,1.62fr)}
+body.compact:not(.free) .pg-dados .card{padding:6px 12px 8px}
+body:not(.free) .tscroll td{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 /* ---- modo livre (celular ou janela muito pequena): colunas empilhadas, com rolagem ---- */
 body.free .shell{grid-template-columns:minmax(0,1fr);height:auto}
 body.free .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;overflow:visible}
@@ -1523,6 +1564,7 @@ function qualityStats() {
 
 /* ===== componentes: gráficos SVG/HTML, listas, tabelas e filtros (todos medem a própria altura e rotulam todos os dados) ===== */
 const freeMode = () => document.body.classList.contains('free');
+const compactMode = () => document.body.classList.contains('compact') && !freeMode(); // notebook (janela com menos de 780 px de altura)
 const addKey = e => e.ctrlKey || e.metaKey || e.shiftKey; // Ctrl/Shift + clique = soma à seleção
 const fK = v => v >= 1000 ? nfC.format(v) : nf0.format(v); // 1.348 -> "1,3 mil"
 
@@ -1821,7 +1863,8 @@ function donutChart(box, W, H, spec) {
   if (!tot) { box.append(emptyMsg(SEM_SEL)); return; }
   const side = W >= 300 && W > H * 1.2;
   const legH = side ? 0 : Math.min(H * 0.48, items.length * 22 + 4);
-  const size = Math.max(90, Math.min(side ? W * 0.46 : W, H - legH - (spec.title ? 20 : 0)));
+  const size = Math.max(90, Math.min(side ? W * 0.44 : W, H - legH - (spec.title ? 20 : 0)));
+  const narrow = side && W - size - 16 < 235; // legenda estreita: sem a coluna de % (fica no tooltip) e com o nome curto do setor
   const R = size / 2 - 3, r0 = R * 0.58, c = size / 2;
   const svg = sv('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: 'group', 'aria-label': spec.aria || 'Gráfico de rosca' });
   const tipRows = it => [{ c: it.color, v: fm(it.v), l: spec.valName || '' }, { v: fPct(it.v / tot), l: 'do total' }].concat(it.tip || []);
@@ -1840,12 +1883,12 @@ function donutChart(box, W, H, spec) {
     }
     a = a1;
   });
-  svg.append(sv('text', { x: c, y: c + 2, 'text-anchor': 'middle', class: 'dn-v' }, spec.centerFmt ? spec.centerFmt(tot) : fK(tot)),
+  svg.append(sv('text', { x: c, y: c + 2, 'text-anchor': 'middle', class: 'dn-v' }, spec.centerFmt ? spec.centerFmt(tot) : tot < 1e5 ? fInt(tot) : fK(tot)),
     sv('text', { x: c, y: c + 18, 'text-anchor': 'middle', class: 'dn-l' }, spec.centerLabel || 'Total'));
-  const leg = h('div', { class: 'dleg' }, items.map(it => {
+  const leg = h('div', { class: 'dleg' + (narrow ? ' nopct' : '') }, items.map(it => {
     const sel = spec.isSel && it.key != null && spec.isSel(it.key);
     const row = h('div', { class: 'dl-r' + (spec.onPick && it.key != null ? ' clk' : '') + (sel ? ' on' : '') + (spec.any && !sel ? ' dim' : ''), tabindex: it.key != null ? 0 : null, title: it.label },
-      h('i', { style: 'background:' + it.color }), h('span', null, it.label), h('b', null, fm(it.v)), h('small', null, fPct(it.v / tot)));
+      h('i', { style: 'background:' + it.color }), h('span', null, narrow && / - /.test(it.label) ? it.label.split(' - ').slice(1).join(' - ') : it.label), h('b', null, fm(it.v)), narrow ? null : h('small', null, fPct(it.v / tot)));
     row.addEventListener('click', e => pick(it, e));
     row.addEventListener('pointerenter', e => tipShow(it.label, tipRows(it), e.clientX, e.clientY));
     row.addEventListener('pointermove', e => tipMove(e.clientX, e.clientY));
@@ -1876,16 +1919,21 @@ const emptyMsg = (t = 'Nenhum atestado para os filtros selecionados.') => h('p',
 
 /* --- tabela: mostra só as linhas que cabem na altura (resto em páginas), ordena, busca, exporta e filtra ao clicar na linha --- */
 function dataTable(id, o) {
-  const cols = o.cols, plain = !!o.plain, RH = o.rowH || 25;
-  const st = U.t[id] || (U.t[id] = { sk: o.sort || cols[0].key, sd: o.dir || 'desc', q: '', pg: null });
+  const allCols = o.cols, plain = !!o.plain;
+  let cols = allCols;
+  let RH = o.rowH || 25;
+  const st = U.t[id] || (U.t[id] = { sk: o.sort || allCols[0].key, sd: o.dir || 'desc', q: '', pg: null });
   return chartBox((box, W, H) => {
     const free = H === Infinity, hasBar = !plain && (o.search !== false || !!o.csv);
-    const BAR = hasBar ? 36 : 0, HEAD = plain ? 26 : 30, PAG = 32, FOOT = o.total ? RH + 2 : 0;
+    const cm = compactMode(); // notebook: linhas de 22 px e barras mais baixas, para caber mais linhas
+    cols = cm ? allCols.filter(c => !c.lite) : allCols; // colunas secundárias (lite) somem no notebook; o CSV mantém todas
+    RH = cm ? Math.min(o.rowH || 25, 22) : (o.rowH || 25);
+    const BAR = hasBar ? (cm ? 32 : 36) : 0, HEAD = plain ? 26 : (cm ? 26 : 30), PAG = cm ? 28 : 32, FOOT = o.total ? RH + 2 : 0;
     let view = [], tight = false, hs = 0; // janela estreita: 1º compacta a tabela; se ainda não couber, rola na horizontal (hs = altura da barra de rolagem)
     const compute = () => {
       let rows = o.rows;
-      if (st.q) rows = rows.filter(r => cols.some(c => c.search !== false && String(c.text ? c.text(r) : r[c.key] == null ? '' : r[c.key]).toLowerCase().includes(st.q)));
-      const c0 = cols.find(c => c.key === st.sk) || cols[0], gv = c0.sort || (x => x[c0.key]), mult = st.sd === 'asc' ? 1 : -1;
+      if (st.q) rows = rows.filter(r => allCols.some(c => c.search !== false && String(c.text ? c.text(r) : r[c.key] == null ? '' : r[c.key]).toLowerCase().includes(st.q)));
+      const c0 = allCols.find(c => c.key === st.sk) || allCols[0], gv = c0.sort || (x => x[c0.key]), mult = st.sd === 'asc' ? 1 : -1;
       view = rows.slice().sort((a, b) => {
         const va = gv(a), vb = gv(b);
         if (va == null && vb == null) return 0;
@@ -1898,7 +1946,7 @@ function dataTable(id, o) {
     const holder = h('div', { class: 'tscroll' }), pgr = h('div', { class: 'tpg' });
     const search = hasBar && o.search !== false ? h('input', { type: 'search', class: 'tsearch', placeholder: 'Buscar…', value: st.q, 'aria-label': 'Buscar na tabela',
       oninput: debounce(e => { st.q = e.target.value.trim().toLowerCase(); st.pg = 0; paintBody(); }, 150) }) : null;
-    const csvBtn = hasBar && o.csv ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { download(o.csv + '.csv', toCSV(cols, view), 'text/csv;charset=utf-8'); toast('CSV exportado sem criptografia. Guarde em local seguro.'); } }, icon('download', 14), 'CSV') : null;
+    const csvBtn = hasBar && o.csv ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { download(o.csv + '.csv', toCSV(allCols, view), 'text/csv;charset=utf-8'); toast('CSV exportado sem criptografia. Guarde em local seguro.'); } }, icon('download', 14), 'CSV') : null;
     const cls = c => (c.num ? 'num ' : '') + (c.cls || '');
     function paintBody() {
       compute();
@@ -1918,7 +1966,7 @@ function dataTable(id, o) {
       const tbody = h('tbody', null, slice.map(r => {
         const sel = o.any && o.isSel ? !!o.isSel(r) : false; // sem seleção ativa nenhuma linha fica marcada
         const tr = h('tr', { class: (o.pick ? 'clk ' : '') + (sel ? 'on ' : '') + (o.any && !sel ? 'dim' : ''), tabindex: o.pick ? 0 : null, 'aria-selected': o.pick ? String(sel) : null },
-          cols.map(c => h('td', { class: cls(c) }, c.fmt ? c.fmt(r[c.key], r) : r[c.key])));
+          cols.map(c => { const v = c.fmt ? c.fmt(r[c.key], r) : r[c.key]; return h('td', { class: cls(c), title: typeof v === 'string' && v.length > 22 ? v : null }, v); }));
         if (o.pick) {
           tr.addEventListener('click', e => xPick(o.pick(r), addKey(e)));
           tr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); xPick(o.pick(r), addKey(e)); } });
@@ -2330,7 +2378,7 @@ function cardEmisMedTabela() {
       sort: 'n', csv: 'emissor-e-medico', rows, any: anyE || anyM, pick: r => ({ ent: r.ent, med: r.doc }),
       isSel: r => (!anyE || xHas('ent', r.ent)) && (!anyM || xHas('med', r.doc)),
       cols: [{ key: 'ent', label: 'Entidade' }, { key: 'doc', label: 'Médico' }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt },
-        { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'pn', label: '% atestados', num: true, fmt: fPct }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
+        { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2, lite: true }, { key: 'pn', label: '% atestados', num: true, fmt: fPct, lite: true }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
     }),
   });
 }
@@ -2666,8 +2714,8 @@ function pageHoras() {
     sub: 'Soma das horas (HORAFINAL − HORAINICIAL) dos atestados de cada data. Ordenado pelo dia com mais horas.', empty: () => empty,
     body: () => dataTable('horDia', {
       sort: 'min', csv: 'horas-perdidas-por-dia', rows: days,
-      cols: [{ key: 'di', label: 'Data', fmt: fData }, { key: 'wd', label: 'Dia da semana' }, { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'de', label: 'Dias (8h)', num: true, fmt: fDiasEq },
-        { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
+      cols: [{ key: 'di', label: 'Data', fmt: fData }, { key: 'wd', label: 'Dia da semana' }, { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'de', label: 'Dias (8h)', num: true, fmt: fDiasEq, lite: true },
+        { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt, lite: true }],
     }),
   });
   const cSem = chartCard('horSem', 'Atestados de horas por dia da semana', {
@@ -2684,7 +2732,7 @@ function pageHoras() {
     body: () => dataTable('horPes', {
       sort: 'min', csv: 'atestados-de-horas-por-colaborador', rows: pessoas, pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk'),
       cols: [{ key: 'nome', label: 'Colaborador' }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' },
-        { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'de', label: 'Dias (8h)', num: true, fmt: fDiasEq }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dd', label: 'Dias distintos', num: true, fmt: fInt },
+        { key: 'min', label: 'Horas perdidas', num: true, fmt: fHm }, { key: 'de', label: 'Dias (8h)', num: true, fmt: fDiasEq, lite: true }, { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dd', label: 'Dias distintos', num: true, fmt: fInt, lite: true },
         { key: 'avg', label: 'Média/atestado', num: true, fmt: fHm }, { key: 'wdf', label: 'Dia mais frequente' }],
     }),
   });
@@ -2787,7 +2835,7 @@ function pageDados(onlyImport) {
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: showDefs }, 'Como os indicadores são calculados')));
   const qrow = (t, n) => h('li', null, h('span', null, t), h('b', { class: n ? 'warnnum' : '' }, `${fInt(n)} (${fPct(ratio(n, Q.total))})`));
   const qual = h('section', { class: 'card s4' }, h('h2', { class: 'ct' }, 'Qualidade dos Dados'), h('p', { class: 'sub' }, 'Campos vazios afetam os indicadores que dependem deles.'),
-    h('ul', { class: 'kv' }, qrow('Sem CID', Q.semCid), qrow('Sem sexo', Q.semSex), qrow('Sem faixa etária', Q.semFx), qrow('Sem função', Q.semFun), qrow('Sem setor (CODSECAO)', Q.semSec),
+    h('ul', { class: 'kv' }, qrow('Sem CID', Q.semCid), qrow('Sem sexo', Q.semSex), qrow('Sem função', Q.semFun), qrow('Sem setor (CODSECAO)', Q.semSec),
       qrow('Sem médico', Q.semMed), qrow('Sem emissor', Q.semEnt), qrow('Sem data final', Q.semFim), qrow('Data final anterior ao início', Q.fimAntes), qrow('Dias perdidos = 0', Q.diasZero)));
   const backup = h('section', { class: 'card s4' }, h('h2', { class: 'ct' }, 'Backup Criptografado'),
     h('p', { class: 'sub' }, 'Guarda uma cópia dos dados em arquivo .htkbak. Só abre com a senha usada na hora do backup.'),
@@ -3259,7 +3307,7 @@ document.addEventListener('keydown', e => {
   else if (S.view === 'app' && xCount() && !document.querySelector('dialog[open]')) xClear(); // Esc limpa a seleção por clique
 });
 let _wasFree = false;
-addEventListener('resize', debounce(() => { if (S.view !== 'app') return; _wasFree = freeMode(); fit(); if (freeMode() !== _wasFree) refreshBody(); }, 60));
+addEventListener('resize', debounce(() => { if (S.view !== 'app') return; _wasFree = freeMode(); const wasC = compactMode(); fit(); if (freeMode() !== _wasFree || compactMode() !== wasC) refreshBody(); }, 60));
 addEventListener('beforeprint', () => { if (S.view === 'app') { document.body.classList.add('free', 'printing'); if (elStage) elStage.style.cssText = ''; refreshBody(); } });
 addEventListener('afterprint', () => { if (S.view === 'app') { document.body.classList.remove('printing'); fit(); refreshBody(); } });
 addEventListener('dragover', e => e.preventDefault());
