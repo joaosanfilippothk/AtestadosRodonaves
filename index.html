@@ -601,6 +601,18 @@ input[type=text],input[type=email],input[type=password],input[type=search],input
 .ms-panel,.tip{box-shadow:var(--float);border-color:transparent}.ms-panel.inline{box-shadow:none;border-color:var(--border)}
 .dr-h{background:#fff;color:var(--ink);border-bottom:1px solid var(--border)}.dr-h h2{font-size:17px;font-weight:600}
 .dr-h .ib{color:var(--ink2)}.dr-h :focus-visible{outline-color:var(--brand)}.dr-sec h3{color:var(--ink)}
+/* quem está usando */
+.eu{border:1px solid var(--border);border-radius:12px;background:linear-gradient(180deg,var(--brand-soft),#fff 70%);padding:10px;margin-bottom:10px;text-align:left}
+.eu-t{display:flex;align-items:center;gap:10px;min-width:0}
+.eu-n{display:grid;min-width:0;line-height:1.25}
+.eu-n b{font-size:13px;font-weight:600;color:var(--ink)}.eu-n span{font-size:11.5px;color:var(--muted)}
+.side .eu-n b,.side .eu-n span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:13px;font-weight:600;letter-spacing:.02em;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--orange)}
+.usu-l .av{width:30px;height:30px;font-size:11.5px;box-shadow:none;background:var(--brand-light);color:var(--brand)}.usu-l .av.adm{background:var(--brand);color:#fff}
+.eu .sair{margin:10px 0 0;padding:6px 8px;background:#fff;font-size:12.5px}.eu .sair:hover{border-color:var(--brand);color:var(--brand)}
+.upd{padding:10px 10px 12px}.upd-d{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;text-align:left;line-height:1.3}.upd-d .ico{flex:none}.upd-d b{font-weight:600;color:var(--ink2);white-space:nowrap}
+body.compact:not(.free) .upd{padding:6px 6px 8px}body.compact:not(.free) .eu{padding:7px 8px;margin-bottom:6px}body.compact:not(.free) .eu .sair{margin-top:7px;padding:3px 8px}
+body.compact:not(.free) .av{width:30px;height:30px;font-size:11.5px}body.compact:not(.free) .side .eu-n span,body.compact:not(.free) .side .eu-n b{-webkit-line-clamp:1}
 body.free .menu{background:none;border-top:1px solid var(--border)}
 body.free .side{border-right:0;border-bottom:1px solid var(--border)}
 body.free .mi[aria-current=page]::before{left:12px;right:12px;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0}
@@ -3813,7 +3825,10 @@ function sidebarEl() {
     h('div', { class: 'side-logo' }, h('img', { src: LOGO, alt: 'Programa Mais Saúde' })),
     h('nav', { class: 'menu', 'aria-label': 'Páginas' }, paginas().map(([k, t, ic]) =>
       h('button', { type: 'button', class: 'mi', 'data-k': k, 'aria-current': k === U.tab ? 'page' : null, onclick: () => gotoPage(k) }, h('span', null, t), icon(ic, 20)))),
-    h('div', { class: 'upd' }, N.on ? [h('div', { class: 'sair-n', title: N.perfil.email }, N.perfil.nome || N.perfil.email), h('button', { type: 'button', class: 'sair', onclick: () => lock('saiu') }, icon('logout', 16), 'Sair da conta')] : null, h('hr'), h('div', null, 'Atualizado em:'), h('div', null, hasData && last ? fmtDT(last.at).replace(',', '') : '–')));
+    h('div', { class: 'upd' }, N.on ? h('div', { class: 'eu' },
+      h('div', { class: 'eu-t', title: [N.perfil.nome, N.perfil.cargo, N.perfil.email].filter(Boolean).join(' · ') }, avatar(N.perfil), h('div', { class: 'eu-n' }, h('b', null, N.perfil.nome || N.perfil.email), h('span', null, N.perfil.cargo || (N.perfil.admin ? 'Administrador' : N.perfil.email)))),
+      h('button', { type: 'button', class: 'sair', onclick: () => lock('saiu') }, icon('logout', 15), 'Sair da conta')) : null,
+      h('div', { class: 'upd-d' }, icon('clock', 13), h('span', null, hasData && last ? ['Atualizado em ', h('b', null, fmtDT(last.at).replace(',', ''))] : 'Nenhuma planilha importada'))));
 }
 function ibtn(ic, label, fn, extra) {
   return h('button', { type: 'button', class: 'ib', title: label, 'aria-label': label, onclick: fn }, icon(ic, 20), extra || null);
@@ -4659,14 +4674,18 @@ async function trocarSenhaNuvem(obrig) {
 const senhaProv = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; while (s.length < 14) { const v = crypto.getRandomValues(new Uint8Array(1))[0]; if (v < 248) s += (s.length === 4 || s.length === 9 ? '-' : '') + A[v % 31]; } return s; };
 const unidades = () => [...new Set(S.records.map(r => r.col + '|' + r.fil))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
 const uniNome = u => { const i = u.lastIndexOf('|'); return `Filial ${u.slice(i + 1) || '(vazia)'} · ${u.slice(0, i) || 'sem coligada'}`; };
+const iniciais = u => { const p = String(u.nome || u.email || '?').split('@')[0].split(/[\s._-]+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+const avatar = u => h('span', { class: 'av' + (u.admin ? ' adm' : ''), 'aria-hidden': 'true' }, iniciais(u));
+const temCargo = () => !!N.perfil && 'cargo' in N.perfil; // a coluna existe depois de rodar 5-funcao-do-usuario.sql
 function pageUsuarios() {
   const corpo = h('div', { class: 'usu-l' }, h('p', { class: 'muted' }, 'Carregando…'));
   const desenhar = async () => {
     let L;
-    try { L = await (await api('/rest/v1/perfis?select=id,email,nome,admin,ativo,paginas,filiais,editar,importar&order=nome')).json(); }
+    try { L = await (await api('/rest/v1/perfis?select=*&order=nome')).json(); }
     catch (e) { put(corpo, h('p', { class: 'warn' }, icon('alert', 16), msgErro(e))); return; }
-    put(corpo, filtravel(h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, ['Usuário', 'Páginas', 'Filiais', 'Pode', 'Situação', ''].map(t => h('th', null, t)))), h('tbody', null, L.map(u => h('tr', null,
-      h('td', { 'data-f': `${u.nome || ''} (${u.email})`.trim() }, h('b', null, u.nome || u.email), h('br'), h('span', { class: 'muted small' }, u.email)),
+    put(corpo, filtravel(h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, ['Usuário', 'Função', 'Páginas', 'Filiais', 'Pode', 'Situação', ''].map(t => h('th', null, t)))), h('tbody', null, L.map(u => h('tr', null,
+      h('td', { 'data-f': `${u.nome || ''} (${u.email})`.trim() }, h('div', { class: 'eu-t' }, avatar(u), h('div', { class: 'eu-n' }, h('b', null, u.nome || u.email), h('span', null, u.email)))),
+      h('td', null, u.cargo || '–'),
       h('td', null, u.admin ? 'Todas' : PAGES.filter(p => u.paginas.includes(p[0])).map(p => p[1]).join(', ') || 'Nenhuma'),
       h('td', null, u.admin || !u.filiais ? 'Todas' : u.filiais.length ? u.filiais.map(uniNome).join('; ') : 'Nenhuma'),
       h('td', null, u.admin ? 'Tudo (administrador)' : ['Ver', u.editar ? 'editar fichas' : '', u.importar ? 'importar planilha' : ''].filter(Boolean).join(', ')),
@@ -4683,7 +4702,7 @@ function pageUsuarios() {
 }
 async function editarUsuario(u) {
   const novo = !u, senha = senhaProv(), P = PAGES.filter(p => p[0] !== 'usu');
-  const nome = h('input', { type: 'text', value: u ? u.nome : '' }), email = h('input', { type: 'email', value: u ? u.email : '', disabled: !novo, autocomplete: 'off' });
+  const nome = h('input', { type: 'text', maxlength: 120, value: u ? u.nome : '' }), cargo = h('input', { type: 'text', maxlength: 80, value: (u && u.cargo) || '', disabled: !temCargo(), placeholder: temCargo() ? 'Ex.: Analista de RH' : '' }), email = h('input', { type: 'email', value: u ? u.email : '', disabled: !novo, autocomplete: 'off' });
   const ck = (v, t, extra) => { const i = h('input', { type: 'checkbox', checked: !!v, onchange: () => sinc() }); return { i, el: h('label', { class: 'chk' }, i, h('span', null, t, extra ? h('span', { class: 'muted small' }, ' ' + extra) : null)) }; };
   const adm = ck(u && u.admin, 'Administrador', '(acessa tudo e gerencia usuários)'), ativo = ck(!u || u.ativo, 'Usuário ativo'), edi = ck(u && u.editar, 'Editar status, ações e documentos'), imp = ck(u && u.importar, 'Importar planilha');
   const pags = P.map(p => ({ k: p[0], ...ck(u && u.paginas.includes(p[0]), p[1]) }));
@@ -4703,7 +4722,9 @@ async function editarUsuario(u) {
   add(det, [h('h3', { class: 'ficha-t' }, 'Páginas que a pessoa acessa'), h('div', { class: 'usu-ck' }, pags.map(p => p.el)), h('h3', { class: 'ficha-t' }, 'Filiais'), todas.el, filBox, h('h3', { class: 'ficha-t' }, 'O que pode fazer'), edi.el, imp.el, aviso]);
   sinc();
   const fld = (t, el) => h('label', { class: 'fld col' }, h('span', null, t), el);
-  const ok = await modal({ title: novo ? 'Novo usuário' : 'Editar acessos', wide: true, body: [h('div', { class: 'ficha-row' }, fld('Nome', nome), fld('E-mail (usuário)', email)),
+  let semCargo = false;
+  const ok = await modal({ title: novo ? 'Novo usuário' : 'Editar acessos', wide: true, body: [h('div', { class: 'ficha-row' }, fld('Nome', nome), fld('Função', cargo)), fld('E-mail (usuário)', email),
+    temCargo() ? null : h('p', { class: 'muted small' }, 'Para preencher a função, rode antes o arquivo 5-funcao-do-usuario.sql no SQL Editor do Supabase.'),
     novo ? h('p', null, 'Senha provisória: ', h('b', { class: 'usu-s' }, senha), h('span', { class: 'muted small' }, ' · anote e passe para a pessoa; ela troca no primeiro acesso.')) : ativo.el, adm.el, det, err],
   actions: [{ label: 'Cancelar', value: false }, { label: novo ? 'Criar usuário' : 'Salvar', value: true, kind: 'primary', check: async () => {
     const d = { nome: nome.value.trim(), admin: adm.i.checked, paginas: marc(), filiais: todas.i.checked ? null : fils.filter(f => f.i.checked).map(f => f.k), editar: edi.i.checked, importar: imp.i.checked };
@@ -4711,12 +4732,18 @@ async function editarUsuario(u) {
     if (err.textContent) return false;
     busy('Salvando…');
     try {
-      if (novo) await funcaoUsuarios({ acao: 'criar', email: email.value.trim(), senha, ...d });
-      else await api('/rest/v1/perfis?id=eq.' + u.id, { method: 'PATCH', headers: { ...JSONH, Prefer: 'return=minimal' }, body: JSON.stringify({ ...d, ativo: ativo.i.checked }) });
+      const cg = temCargo() ? { cargo: cargo.value.trim() } : {}, salva = (id, x) => api('/rest/v1/perfis?id=eq.' + id, { method: 'PATCH', headers: { ...JSONH, Prefer: 'return=minimal' }, body: JSON.stringify(x) });
+      if (novo) {
+        await funcaoUsuarios({ acao: 'criar', email: email.value.trim(), senha, ...d });
+        if (cg.cargo) try { // o usuário já existe: se só a função falhar, avisa e não repete o cadastro
+          const l = await (await api('/rest/v1/perfis?select=id,email&order=nome')).json();
+          await salva(l.find(x => x.email === email.value.trim().toLowerCase()).id, cg);
+        } catch { semCargo = true; }
+      } else await api('/rest/v1/perfis?id=eq.' + u.id, { method: 'PATCH', headers: { ...JSONH, Prefer: 'return=minimal' }, body: JSON.stringify({ ...d, ...cg, ativo: ativo.i.checked }) });
       return true;
     } catch (e) { err.textContent = msgErro(e); return false; } finally { busy(); }
   } }] });
-  if (ok) toast(novo ? 'Usuário criado.' : 'Acessos salvos.', 'ok');
+  if (ok) toast(semCargo ? 'Usuário criado, mas a função não foi salva. Preencha em Editar acessos.' : novo ? 'Usuário criado.' : 'Acessos salvos.', semCargo ? 'err' : 'ok');
   return ok;
 }
 async function novaSenhaUsuario(u) {
