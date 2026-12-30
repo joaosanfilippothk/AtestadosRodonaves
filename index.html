@@ -73,6 +73,7 @@ body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 .xchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xchip:hover{background:var(--brand-soft)}
 .xmore{font-size:12px;font-weight:700;opacity:.9}
+body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min(260px,100%)}.xclear{white-space:nowrap}
 .xclear{color:#fff!important;font-size:12px}
 .tb-r{flex:0 0 auto;display:flex;align-items:flex-end;gap:10px;margin-left:auto}
 .units{display:flex;gap:8px;margin-right:6px}
@@ -165,8 +166,15 @@ body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 .dl-r small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .dleg.nopct .dl-r{grid-template-columns:11px minmax(0,1fr) auto;gap:6px}
 .dl-r.clk{cursor:pointer}.dl-r:hover{background:var(--brand-soft)}.dl-r.on{background:var(--brand-soft);font-weight:700}.dl-r.dim{opacity:.5}
-.pies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:100%}
-.pies>div{position:relative;min-height:0}
+.sb{display:flex;flex-direction:column}
+.sb-h,.sb-r{display:grid;grid-template-columns:minmax(120px,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:0 8px}
+.sb-h{height:22px;font-size:11.5px;font-weight:600;color:var(--muted)}.sb-h i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.sb-r{border-radius:6px;cursor:pointer}.sb-r:hover,.sb-r:focus-visible{background:var(--brand-soft)}
+.sb-r.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}.sb-r.dim{opacity:.45}
+.sb-l{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:12.5px}.sb-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-l small{flex:none;color:var(--muted);font-size:11px}
+.sb-b{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center}.sb-b b{font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.sb-t{height:12px}.sb-f{height:100%;border-radius:0 4px 4px 0}
+.sb-n{margin:0;padding:6px 8px 0;font-size:11.5px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* barras com limite e selos de status */
 .hb-t{position:relative}
 .hb-m{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink2)}
@@ -178,7 +186,7 @@ body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 .alert-n.inss{background:#FDE2E4;color:#B4121F}.alert-n.att{background:#FFE7CE;color:#7A3E00}
 /* Distribuição, Médicos, Beneficiários */
 .pg-dist{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
-.pg-dist .c-secPie{grid-column:1/3;grid-row:1}.pg-dist .c-sexo{grid-column:3;grid-row:1}.pg-dist .c-sem{grid-column:1;grid-row:2}.pg-dist .c-secTab{grid-column:2/4;grid-row:2}
+.pg-dist .c-setor{grid-column:1/3;grid-row:1}.pg-dist .c-sexo{grid-column:3;grid-row:1}.pg-dist .c-sem{grid-column:1;grid-row:2}.pg-dist .c-secTab{grid-column:2/4;grid-row:2}
 .pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr)}
 .pg-med .kpis{grid-column:1/3}.pg-med .c-emisTab{grid-column:1/3}
 .pg-ben{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
@@ -320,6 +328,8 @@ g.dim{opacity:.4}
 .tscroll{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;border:1px solid var(--grid);border-radius:8px}
 .tscroll.tight table{font-size:11.5px}
 .tscroll.tight th,.tscroll.tight td{padding:0 6px}
+.tscroll.quebra thead th{white-space:normal;height:36px;line-height:1.15;padding:0 4px}.tscroll.quebra thead th button{text-align:inherit}.tscroll.quebra td{padding:0 4px}
+body:not(.free) .c-horPes .tscroll.quebra td:not(.num){max-width:108px}
 .tpg{flex:none;height:30px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
 th,td{padding:0 9px;text-align:left;white-space:nowrap}
@@ -343,7 +353,8 @@ tfoot td,tfoot th{font-weight:700;background:var(--brand-soft)}
 .plain td:first-child{font-weight:700}
 .var{white-space:nowrap}
 .arw{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
-.arw.up{fill:var(--good)}.arw.down{fill:var(--bad)}
+.arw.up{fill:var(--bad)}.arw.down{fill:var(--good)}/* mais ausência é ruim: subiu = vermelho */
+.var-n{display:inline-block;min-width:9ch;text-align:right}/* largura fixa: as setas ficam na mesma linha vertical */
 table.heat th,table.heat td{padding:0 6px}
 .heat thead th{white-space:normal;vertical-align:bottom;min-width:44px;height:44px;padding-bottom:4px}
 .heat thead th.clk{cursor:pointer}
@@ -463,8 +474,9 @@ body.compact:not(.free) table{font-size:12px}
 body.compact:not(.free) .pager{height:26px}
 body.compact:not(.free) .tpg{height:26px}
 body.compact:not(.free) .seg button{padding:2px 10px;font-size:11.5px}
+body.compact:not(.free) .sb-h,body.compact:not(.free) .sb-r{gap:12px}
 body.compact:not(.free) .pg-dist{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-body.compact:not(.free) .pg-dist .c-secPie{grid-column:1;grid-row:1}
+body.compact:not(.free) .pg-dist .c-setor{grid-column:1;grid-row:1}
 body.compact:not(.free) .pg-dist .c-sexo{grid-column:2;grid-row:1}
 body.compact:not(.free) .pg-dist .c-sem{grid-column:3;grid-row:1}
 body.compact:not(.free) .pg-dist .c-secTab{grid-column:1/4;grid-row:2}
@@ -495,7 +507,7 @@ body.free .tb-sub{white-space:normal}
 body.free .page{padding:16px;overflow:visible}
 body.free .pg{display:flex;flex-direction:column}
 body.free .pg>*{min-height:auto}
-body.free .row2,body.free .pg-reinc .mid,body.free .pies{display:flex;flex-direction:column}
+body.free .row2,body.free .pg-reinc .mid{display:flex;flex-direction:column}
 body.free .donut.dside{flex-direction:column}
 body.free .fbar-x{margin-left:0}
 body.free .kpis{flex-wrap:wrap}
@@ -508,6 +520,9 @@ body.free .chartbox.auto{position:relative;inset:auto;height:auto;overflow:visib
 body.free .tbl{height:auto}
 body.free .tscroll{overflow-x:auto}
 body.free .hb-r{grid-template-columns:1fr auto}
+body.free .sb-r{min-height:32px}
+@media (max-width:640px){.sb-h,.sb-r{grid-template-columns:1fr 1fr;gap:4px 14px}.sb-h span:first-child{display:none}.sb-l{grid-column:1/-1}.sb-r{padding:6px 8px}}
+body.free .sb-n{white-space:normal}
 body.free .hb-t{grid-column:1/-1}
 body.free .hb-r{padding:5px 6px;row-gap:4px}
 body.free .pg-dados{display:grid}
@@ -630,6 +645,55 @@ th .cf.on svg{fill:currentColor}
 body td[colspan]{max-width:none!important;white-space:normal}
 .ficha-rol{max-height:300px;overflow:auto}
 .ficha-hist th{white-space:nowrap}
+
+/* ===== respiro: espaços entre e dentro das informações (as alturas de linha têm par no código: dataTable, hbarList, cardSetor) ===== */
+body:not(.free) .page{padding:20px 24px;overflow:hidden auto}
+.pgw{gap:16px}.pg,.row2,.kpis,.pg-reinc .mid,.pg-dados{gap:16px}
+.card,.pg-dados .card{padding:16px 20px 18px}
+.ch{gap:8px 14px}.ch .ctl{gap:10px}
+.sub{font-size:12px;line-height:1.45;margin:4px 0 6px}
+.cb{margin-top:8px}.note{font-size:12px;line-height:1.45;margin-top:10px}
+.legend{gap:18px;margin:4px 0 6px}
+.kpi,.kpis.fit .kpi{padding:14px 20px}.kpi{height:120px}.kpis.fit .kpi{height:104px}.kpi-v,.kpis.fit .kpi-v{margin-top:4px}.kpi-s,.kpis.fit .kpi-s{font-size:11.5px;margin-top:4px}
+.fbar{gap:10px}.chip.fchip{padding:6px 12px}.fbar-x{padding:5px 14px;gap:16px}.seg button{padding:5px 14px}
+th,td{padding:0 12px}thead th,.plain thead th{height:34px}
+.tbar{height:36px;margin-bottom:8px;gap:14px}
+.tscroll.tight th,.tscroll.tight td{padding:0 7px}.tscroll.quebra thead th{height:44px;padding:0 5px}.tscroll.quebra td{padding:0 5px}
+.hb-r{gap:14px;padding:0 8px}.sb-h{height:26px}.sb-n{padding-top:10px}
+/* altura mínima de cada página: se a janela for baixa, o conteúdo rola em vez de espremer */
+body:not(.free) .pgw{flex:1 0 auto}
+body:not(.free) .pg-dist{min-height:800px}body:not(.free) .pg-cid,body:not(.free) .pg-ben{min-height:738px}
+body:not(.free) .pg-med,body:not(.free) .pg-hor{min-height:860px}
+body:not(.free) .pg-var,body:not(.free) .pg-func,body:not(.free) .pg-reinc{min-height:600px}
+/* listas, prontuário, usuários e dados */
+.docs li{padding:10px 0;gap:14px}.docs li>div{gap:3px}
+.pr-list{gap:4px;margin-top:8px}.pr-i{padding:9px 12px;gap:3px}.pg-pront .pr-q{margin:10px 0;padding:9px 12px}
+.pr-det{gap:16px}.pr-det .ct{margin-bottom:8px}.pr-cab{gap:16px 24px;margin-top:10px}.pr-cab>div{gap:3px}
+.usu-l{margin-top:12px}.usu-l td{padding:12px}.usu-det{gap:14px}.usu-ck{gap:10px}.usu-fil{gap:10px}.usu-fl{gap:8px;padding:12px}
+.pg-dados .kv li{padding:7px 0}.pg-dados .checks{gap:10px;margin:12px 0}.pg-dados .row{margin-top:14px}.pg-dados .drop{padding:20px;margin-top:12px}
+/* janelas e ficha do colaborador */
+.dlg h2{padding:24px 28px 0}.dlg-body{padding:16px 28px;gap:14px}.dlg-actions{padding:14px 28px 24px;gap:12px}
+.dlg.wide.xwide{width:min(1160px,96vw)}
+.ficha{gap:24px 36px}.ficha-col{gap:16px}.ficha-hb{gap:10px}.ficha-t{margin:4px 0 -6px}
+.ficha-hist th,.ficha-hist td{padding:7px 10px}.ficha-rol{max-height:340px}
+.ficha-sec{padding:14px 18px 18px;gap:16px;border-radius:10px}.ficha-sec legend{padding:0 6px;font-weight:600}
+.ficha-row{gap:16px}.ficha-row label,.ficha-md{gap:6px}.ficha select{padding:9px 12px}.ficha input[type=date],.ficha input[type=time],.ficha textarea{padding:9px 12px}
+.acoes{gap:12px}.acao{padding:12px 16px}.acao p{margin:6px 0}.acao-f{margin-top:10px}.acao-btns{gap:8px}.alertas{gap:10px}.warn{padding:12px 16px;gap:10px}.ficha-pdf{gap:12px}
+.fld.col{gap:6px}.btn.sm{padding:5px 12px}
+.mi{margin:1px 0}
+/* notebook: um pouco mais contido */
+body.compact:not(.free) .page{padding:14px 18px}
+body.compact:not(.free) .pgw,body.compact:not(.free) .pg{gap:12px}
+body.compact:not(.free) .card,body.compact:not(.free) .pg-dados .card{padding:12px 16px 14px}
+body.compact:not(.free) .sub,body.compact:not(.free) .note{font-size:11.5px;margin:4px 0}
+body.compact:not(.free) .kpi{height:92px;padding:10px 16px}
+body.compact:not(.free) .kpis.fit .kpi{height:82px;padding:9px 14px}
+body.compact:not(.free) .chip.fchip{padding:4px 11px}body.compact:not(.free) .fbar-x{padding:3px 12px}body.compact:not(.free) .fbar{gap:8px}
+body.compact:not(.free) .seg button{padding:3px 11px}
+body.compact:not(.free) .tbar{height:32px;margin-bottom:6px}body.compact:not(.free) thead th{height:30px}body.compact:not(.free) .tscroll.quebra thead th{height:40px}
+body.compact:not(.free) .pg-dist,body.compact:not(.free) .pg-cid,body.compact:not(.free) .pg-ben,body.compact:not(.free) .pg-med,body.compact:not(.free) .pg-hor{min-height:690px}
+body.compact:not(.free) .pg-var,body.compact:not(.free) .pg-func,body.compact:not(.free) .pg-reinc{min-height:520px}
+@media (max-width:640px){.dlg h2{padding:18px 18px 0}.dlg-body{padding:14px 18px}.dlg-actions{padding:12px 18px 18px}.ficha-sec{padding:12px 14px 14px}.card,.pg-dados .card{padding:14px 16px}th,td{padding:0 9px}}
 
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1675,8 +1739,10 @@ function pkRec(pk) {
   return _pkMap.get(pk);
 }
 const pkLabel = pk => { const r = pkRec(pk); return r ? maskName(r) : pk; };
+// o mesmo setor em várias filiais vira um nome só: "OPERACIONAL (5 códigos)"
+const secVals = L => { const m = groupBy(L.map(k => ({ k, dias: 0 })), r => secNome(r.k)); return m.map(g => g.n > 1 ? `${g.k} (${g.n} códigos)` : L.find(k => secNome(k) === g.k)); };
 function xChips() {
-  return ALLX.filter(d => xAny(d)).map(d => ({ dim: d, t: XD[d].t, vals: [...U.x[d]].map(v => d === 'pk' ? pkLabel(v) : v) }));
+  return ALLX.filter(d => xAny(d)).map(d => ({ dim: d, t: XD[d].t, vals: d === 'sec' ? secVals([...U.x[d]]) : [...U.x[d]].map(v => d === 'pk' ? pkLabel(v) : v) }));
 }
 
 // ex = dimensões de seleção a ignorar: o gráfico dessa dimensão continua mostrando todas as categorias (a escolhida fica destacada).
@@ -2053,7 +2119,7 @@ function areaChart(box, W, H, spec) {
 function hbarList(id, items, o = {}) {
   const isSel = o.isSel || (() => false);
   return chartBox((box, W, H) => {
-    const free = H === Infinity, n = items.length, MIN = 26, PAG = 30;
+    const free = H === Infinity, n = items.length, MIN = 30, PAG = 30;
     let per = n;
     if (!free && n * MIN > H) per = Math.max(1, Math.floor((H - PAG) / MIN));
     const pages = Math.max(1, Math.ceil(n / per)), max = Math.max(o.max || 0, ...items.map(i => i.v)) || 1;
@@ -2244,7 +2310,7 @@ function filtravel(tb, o = {}) {
 function dataTable(id, o) {
   const allCols = o.cols, plain = !!o.plain;
   let cols = allCols;
-  let RH = o.rowH || 25;
+  let RH = o.rowH || 30;
   const st = U.t[id] || (U.t[id] = { sk: o.sort || allCols[0].key, sd: o.dir || 'desc', q: '', pg: null });
   st.cf = st.cf || {};
   const txt = (c, r) => { const raw = r[c.key], v = c.fmt ? c.fmt(raw, r) : raw; return v == null ? '' : typeof v === 'string' || typeof v === 'number' ? String(v) : typeof raw === 'string' ? raw : [].concat(v).map(x => x == null ? '' : x.textContent != null ? x.textContent : String(x)).join('').trim(); };
@@ -2254,9 +2320,9 @@ function dataTable(id, o) {
     const free = H === Infinity, hasBar = !plain && (o.search !== false || !!o.csv);
     const cm = compactMode(); // notebook: linhas de 22 px e barras mais baixas, para caber mais linhas
     cols = cm ? allCols.filter(c => !c.lite) : allCols; // colunas secundárias (lite) somem no notebook; o CSV mantém todas
-    RH = cm ? Math.min(o.rowH || 25, 22) : (o.rowH || 25);
-    const BAR = hasBar ? (cm ? 32 : 36) : 0, HEAD = plain ? 26 : (cm ? 26 : 30), PAG = cm ? 28 : 32, FOOT = o.total ? RH + 2 : 0;
-    let view = [], tight = false, hs = 0; // janela estreita: 1º compacta a tabela; se ainda não couber, rola na horizontal (hs = altura da barra de rolagem)
+    RH = cm ? 26 : (o.rowH || 30);
+    const BAR = hasBar ? (cm ? 38 : 44) : 0, HEAD = cm ? 30 : 34, PAG = cm ? 28 : 32, FOOT = o.total ? RH + 2 : 0;
+    let view = [], tight = 0, hs = 0; // janela estreita: 1º compacta a tabela; depois quebra o cabeçalho em 2 linhas; se ainda não couber, rola na horizontal (hs = altura da barra de rolagem)
     const buscadas = () => st.q ? o.rows.filter(r => allCols.some(c => c.search !== false && String(c.text ? c.text(r) : r[c.key] == null ? '' : r[c.key]).toLowerCase().includes(st.q))) : o.rows;
     const compute = () => {
       let rows = buscadas();
@@ -2281,7 +2347,7 @@ function dataTable(id, o) {
       d => { st.sk = c.key; st.sd = d; st.pg = 0; paintBody(); }, f => { if (f) st.cf[c.key] = f; else delete st.cf[c.key]; st.pg = 0; paintBody(); }));
     function paintBody() {
       compute();
-      const room = free ? Infinity : H - BAR - HEAD - FOOT - 6 - hs;
+      const room = free ? Infinity : H - BAR - HEAD - (tight > 1 ? 10 : 0) - FOOT - 6 - hs;
       let per = free ? (o.page || 15) : Math.max(2, Math.floor(room / RH));
       if (view.length > per && !free) per = Math.max(2, Math.floor((room - PAG) / RH));
       const pages = Math.max(1, Math.ceil(view.length / per));
@@ -2306,9 +2372,9 @@ function dataTable(id, o) {
       }));
       const tfoot = o.total ? h('tfoot', null, h('tr', null, cols.map((c, i) => h('td', { class: cls(c) }, i === 0 && o.total[c.key] === undefined ? (st.q || filtrada() ? 'Total sem filtro' : 'Total') : o.total[c.key] === undefined ? '' : (c.fmt ? c.fmt(o.total[c.key], o.total) : o.total[c.key]))))) : null;
       put(holder, view.length || filtrada() ? h('table', { style: `--rh:${RH}px` }, thead, view.length ? tbody : h('tbody', null, h('tr', null, h('td', { colspan: String(cols.length), class: 'muted' }, 'Nenhuma linha com esse filtro. Clique no funil azul para mudar.'))), view.length ? tfoot : null) : emptyMsg(st.q ? 'Nada encontrado para a busca.' : (o.empty || 'Sem dados para os filtros atuais.')));
-      holder.classList.toggle('tight', tight);
+      holder.classList.toggle('tight', tight > 0); holder.classList.toggle('quebra', tight > 1);
       if (!free && view.length && holder.scrollWidth > holder.clientWidth + 1) {
-        if (!tight) { tight = true; return paintBody(); }
+        if (tight < 2) { tight++; return paintBody(); }
         if (!hs) { hs = 17; return paintBody(); }
       }
       info.textContent = filtrada() ? `${fInt(view.length)} de ${fInt(o.rows.length)} linhas` : view.length ? `${fInt(view.length)} ${view.length === 1 ? 'linha' : 'linhas'}` : '';
@@ -2485,9 +2551,9 @@ function pageVar() {
   const det = chartCard('detalhe', 'Detalhamento', {
     cls: 'c-det', empty: () => !M.length && SEM_SEL,
     body: () => dataTable('detalhe', {
-      plain: true, rowH: 24, lastPage: true, sort: 'ym', dir: 'asc', rows, any, pick: r => ({ ym: r.ym }), isSel: r => isSel(r.ym),
+      plain: true, rowH: 30, lastPage: true, sort: 'ym', dir: 'asc', rows, any, pick: r => ({ ym: r.ym }), isSel: r => isSel(r.ym),
       cols: [{ key: 'ym', label: 'Mês' }, { key: 'dias', label: 'Dias', num: true, fmt: fInt }, { key: 'n', label: 'Qntd.', num: true, fmt: fInt },
-        { key: 'v', label: 'Variação (%)', num: true, cls: 'var', fmt: (v, r) => v == null ? '–' : [v !== 0 ? arrow(v > 0) : null, h('span', null, fPct2(v))] }],
+        { key: 'v', label: 'Variação (%)', num: true, cls: 'var', fmt: (v, r) => v == null ? '–' : [v !== 0 ? arrow(v > 0) : null, h('span', { class: 'var-n' }, fPct2(v))] }],
     }),
   });
   return withBar('var', h('div', { class: 'pg pg-var' },
@@ -2500,24 +2566,51 @@ function pageVar() {
 const sexOrder = s => s === 'Masculino' ? 0 : s === 'Feminino' ? 1 : 2;
 const sexColor = s => s === 'Masculino' ? C1 : s === 'Feminino' ? C2 : '#9CA3AF';
 const grpTip = g => [{ v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }, { v: fDec2(ratio(g.dias, g.nd)), l: 'Dias por atestado' }];
-// Setor: duas roscas lado a lado (dias perdidos e atestados), com a mesma cor para o mesmo setor
-function cardSetorPie() {
-  const F = getF(false, ['sec']), G = groupBy(F, r => r.sec || NI), T = totals(F);
-  const colors = new Map(G.slice().sort((a, b) => b.dias - a.dias || b.n - a.n).slice(0, 7).map((g, i) => [g.k, PALETTE[i]]));
-  const top = new Set(colors.keys());
-  const slices = val => { // mesmos 7 setores nas duas roscas (os de mais dias); o restante vira "Outros"
-    const out = G.filter(g => top.has(g.k) && val(g) > 0).sort((a, b) => val(b) - val(a)).map(g => ({ key: g.k, label: g.k, v: val(g), color: colors.get(g.k), tip: [{ v: fInt(g.p), l: 'Colaboradores' }] }));
-    const rest = G.filter(g => !top.has(g.k)), rv = rest.reduce((s, g) => s + val(g), 0);
-    if (rv > 0) out.push({ key: null, label: `${OUTROS} (${rest.length})`, v: rv, color: C_OUT });
-    return out;
-  };
-  const common = { any: xAny('sec'), isSel: k => xHas('sec', k), onPick: pickOne('sec') };
-  return chartCard('secPie', 'Dias Perdidos e Atestados por Setor', {
-    sub: () => `${fInt(G.length)} setores (CODSECAO) · ${fInt(T.dias)} dias perdidos · ${fInt(T.n)} atestados · clique numa fatia para filtrar`,
+// Setor: ranking em barras, com dias perdidos e atestados na mesma linha (cada medida na sua escala)
+const secNome = k => k.replace(/^[\d.]+\s*-\s*/, '').replace(/\s+/g, ' ').trim() || k; // "0001.607.01.02 - ADMINISTRATIVO" -> "ADMINISTRATIVO"
+function cardSetor() {
+  const F = getF(false, ['sec']), T = totals(F), so = U.setV !== 'fil'; // padrão: soma o mesmo setor de todas as filiais
+  const info = new Map(); // grupo -> códigos de setor e filiais
+  const G = groupBy(F, r => {
+    const cod = r.sec || NI, k = so ? secNome(cod) : cod;
+    let x = info.get(k); if (!x) info.set(k, x = { secs: new Set(), fils: new Set() });
+    x.secs.add(cod); if (r.fil) x.fils.add(r.fil);
+    return k;
+  });
+  const val = g => mVal(g, mOf('setor')), out = g => mOf('setor') === 'n' ? g.dias : g.n;
+  const onde = g => { const f = info.get(g.k).fils; return f.size === 1 ? 'Filial ' + [...f][0] : f.size ? fInt(f.size) + ' filiais' : ''; };
+  const isSel = g => [...info.get(g.k).secs].some(v => xHas('sec', v));
+  return chartCard('setor', 'Dias Perdidos e Atestados por Setor', {
+    ctl: d => [seg([{ v: 'fil', t: 'Por filial' }, { v: 'so', t: 'Só setor' }], so ? 'so' : 'fil', v => { U.setV = v; refreshBody(); }, 'Agrupar'), metricSeg('setor', d)],
+    sub: () => `${fInt(G.length)} setores${so ? ', somando todas as filiais' : ''} · maiores em ${mName(mOf('setor')).toLowerCase()} · clique para filtrar`,
     empty: () => !F.length && SEM_SEL,
-    body: () => h('div', { class: 'pies' },
-      h('div', null, chartBox((box, W, H) => donutChart(box, W, H, { ...common, title: 'Dias perdidos', items: slices(g => g.dias), centerLabel: 'dias perdidos', valName: 'dias perdidos', aria: 'Dias perdidos por setor' }))),
-      h('div', null, chartBox((box, W, H) => donutChart(box, W, H, { ...common, title: 'Atestados', items: slices(g => g.n), centerLabel: 'atestados', valName: 'atestados', aria: 'Atestados por setor' })))),
+    body: () => chartBox((box, W, H) => {
+      const free = H === Infinity, L = G.slice().sort((a, b) => val(b) - val(a) || out(b) - out(a) || a.k.localeCompare(b.k, 'pt-BR'));
+      const MIN = 25, HEAD = 26, FOOT = 28, max = 10, cabe = f => Math.max(1, Math.min(max, Math.floor((H - HEAD - f) / MIN)));
+      let per = free ? max : cabe(0); if (!free && L.length > per) per = cabe(FOOT);
+      const top = L.slice(0, per), any = xAny('sec');
+      if (any) { const fora = L.slice(per).filter(isSel).slice(0, 3); if (fora.length && per > fora.length) top.splice(per - fora.length, fora.length, ...fora); } // o que está filtrado sempre aparece
+      const resto = L.length - top.length, rd = T.dias - top.reduce((x, g) => x + g.dias, 0), rn = T.n - top.reduce((x, g) => x + g.n, 0);
+      const mx = { dias: Math.max(1, ...top.map(g => g.dias)), n: Math.max(1, ...top.map(g => g.n)) };
+      const rowH = free ? null : Math.min(34, (H - HEAD - (resto ? FOOT : 0)) / top.length);
+      const barra = (v, m, c) => h('div', { class: 'sb-b' }, h('div', { class: 'sb-t' }, v > 0 ? h('div', { class: 'sb-f', style: `width:${Math.max(1, v / m * 100)}%;background:${c}` }) : null), h('b', null, fInt(v)));
+      const linhas = top.map(g => {
+        const x = info.get(g.k), sel = isSel(g), nome = so ? g.k : secNome(g.k), ond = onde(g), vai = e => xSet('sec', [...x.secs], addKey(e));
+        const tip = [{ c: C1, v: fInt(g.dias), l: `Dias perdidos (${fPct(ratio(g.dias, T.dias) || 0)})` }, { c: C2, v: fInt(g.n), l: `Atestados (${fPct(ratio(g.n, T.n))})` }, { v: fInt(g.p), l: 'Colaboradores' }, { v: x.secs.size === 1 ? [...x.secs][0] : fInt(x.secs.size), l: x.secs.size === 1 ? '' : 'códigos de setor somados' }];
+        const row = h('div', { class: 'sb-r' + (sel ? ' on' : any ? ' dim' : ''), style: rowH ? `height:${rowH}px` : null, tabindex: 0, role: 'button', 'aria-pressed': String(sel), 'aria-label': `${nome}${ond ? ', ' + ond : ''}: ${fInt(g.dias)} dias perdidos, ${fInt(g.n)} atestados`,
+          onclick: vai, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vai(e); } } },
+          h('div', { class: 'sb-l' }, h('span', null, nome), ond ? h('small', null, ond) : null), barra(g.dias, mx.dias, C1), barra(g.n, mx.n, C2));
+        const tit = nome + (ond ? ' · ' + ond : '');
+        row.addEventListener('pointerenter', e => tipShow(tit, tip, e.clientX, e.clientY));
+        row.addEventListener('pointermove', e => tipMove(e.clientX, e.clientY));
+        row.addEventListener('pointerleave', tipHide);
+        row.addEventListener('focus', () => tipAtEl(row, tit, tip));
+        row.addEventListener('blur', tipHide);
+        return row;
+      });
+      put(box, h('div', { class: 'sb' }, h('div', { class: 'sb-h', 'aria-hidden': 'true' }, h('span', null, 'Setor'), h('span', null, h('i', { style: 'background:' + C1 }), 'Dias perdidos'), h('span', null, h('i', { style: 'background:' + C2 }), 'Atestados')), linhas,
+        resto ? h('p', { class: 'sb-n' }, `Mais ${fInt(resto)} ${resto === 1 ? 'setor' : 'setores'}: ${fInt(rd)} dias (${fPct(ratio(rd, T.dias) || 0)}) e ${fInt(rn)} atestados (${fPct(ratio(rn, T.n))}). A lista completa está na tabela abaixo.`) : null));
+    }, { auto: true }),
   });
 }
 function cardSexo() {
@@ -2554,18 +2647,19 @@ function cardSemana() {
 }
 function cardSetorTabela() {
   const F = getF(false, ['sec']), T = totals(F);
+  const fil = new Map(F.map(r => [r.sec || NI, r.fil])), lab = k => (fil.get(k) ? fil.get(k) + ' · ' : '') + secNome(k); // o código completo fica na busca e no CSV
   const rows = groupBy(F, r => r.sec || NI).map(g => ({ k: g.k, dias: g.dias, n: g.n, p: g.p, pd: ratio(g.dias, T.dias), pn: ratio(g.n, T.n), dpa: ratio(g.dias, g.nd) }));
   return chartCard('secTab', 'Setores: dias e atestados', {
     sub: 'Todos os setores, com a participação de cada um no total filtrado', empty: () => !F.length && SEM_SEL,
     body: () => dataTable('secTab', {
       sort: 'dias', csv: 'dias-e-atestados-por-setor', rows, any: xAny('sec'), pick: r => ({ sec: r.k }), isSel: r => xHas('sec', r.k),
       total: { dias: T.dias, n: T.n, p: T.p, pd: T.dias ? 1 : null, pn: T.n ? 1 : null, dpa: ratio(T.dias, T.nd) },
-      cols: [{ key: 'k', label: 'Setor' }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }, { key: 'pd', label: '% dias', num: true, fmt: fPct },
+      cols: [{ key: 'k', label: 'Filial · Setor', fmt: k => k === undefined ? '' : lab(k), sort: r => lab(r.k), text: r => r.k + ' ' + lab(r.k) }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }, { key: 'pd', label: '% dias', num: true, fmt: fPct },
         { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'pn', label: '% atestados', num: true, fmt: fPct }, { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
     }),
   });
 }
-const pageDist = () => withBar('dist', h('div', { class: 'pg pg-dist' }, cardSetorPie(), cardSexo(), cardSemana(), cardSetorTabela()));
+const pageDist = () => withBar('dist', h('div', { class: 'pg pg-dist' }, cardSetor(), cardSexo(), cardSemana(), cardSetorTabela()));
 
 /* ---------- Função ---------- */
 function cardFuncao() {
@@ -2633,7 +2727,7 @@ function heatBox(F) {
     const free = H === Infinity;
     const nCols = Math.max(2, Math.min(14, Math.floor((W - 190 - 3 * 62) / 50)));
     const topC = cids.slice(0, nCols).map(x => x[0]), rest = cids.slice(nCols).map(x => x[0]);
-    const RH = 25, HEAD = 44, FOOT = 27, PAG = 30, SCALE = 24;
+    const RH = 28, HEAD = 44, FOOT = 27, PAG = 30, SCALE = 24;
     const room = free ? Infinity : H - SCALE - HEAD - FOOT - 4;
     let per = free ? 15 : Math.max(2, Math.floor(room / RH));
     if (funs.length > per && !free) per = Math.max(2, Math.floor((room - PAG) / RH));
@@ -3231,7 +3325,7 @@ async function abrirFicha(pk) {
   let acoes = getAcoes(pk).map(x => ({ ...x }));
   const lista = h('div', { class: 'acoes' });
   const drawLista = () => put(lista, acoes.length ? acoes.slice().sort((x, y) => (y.data || y.at || '').localeCompare(x.data || x.at || '')).map(a => h('div', { class: 'acao' + (a.feito ? ' done' : '') },
-    h('div', { class: 'acao-h' }, h('b', null, a.tipo, a.tipo === ENC_INSS && a.ntep ? h('span', { class: 'st inss' }, 'NTEP') : null),
+    h('div', { class: 'acao-h' }, h('b', null, STATUS.find(x => STATUS_TIPO[x] === a.tipo) || a.tipo, a.tipo === ENC_INSS && a.ntep ? h('span', { class: 'st inss' }, 'NTEP') : null),
       h('span', { class: 'muted' }, a.data ? fData(a.data) + (a.hora ? ' às ' + a.hora : '') : 'Sem data agendada')),
     a.medida ? h('p', null, h('span', { class: 'muted' }, 'Medida sugerida: '), a.medida) : null,
     a.obs ? h('p', null, h('span', { class: 'muted' }, 'Anotações: '), a.obs) : null,
@@ -3288,31 +3382,34 @@ async function abrirFicha(pk) {
   drawAlertas(); drawHist();
 
   const ntep = h('input', { type: 'checkbox' });
-  const ntepL = h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário', hidden: true }, ntep, 'NTEP (nexo técnico epidemiológico)');
+  const ntepL = h('label', { class: 'chk', title: 'Nexo Técnico Epidemiológico Previdenciário' }, ntep, 'NTEP (nexo técnico epidemiológico)');
   const dt = h('input', { type: 'date', 'aria-label': 'Data agendada' }), hr = h('input', { type: 'time', 'aria-label': 'Horário agendado' });
   const md = h('textarea', { rows: 2, placeholder: 'Medida sugerida', 'aria-label': 'Medida sugerida' }), ob = h('textarea', { rows: 2, placeholder: 'Anotações (opcional)', 'aria-label': 'Anotações' });
-  // documento do tipo escolhido: ficha em PDF (com o que já foi digitado) ou DUT em Word
+  // o status escolhido define o documento (DUT em Word ou ficha em PDF, com o que já foi digitado) e o tipo do registro no dossiê
+  const stSel = h('select', { 'aria-label': 'Status do colaborador', disabled: ro, onchange: () => syncSt() }, h('option', { value: '' }, 'Sem status'), STATUS.map(t => h('option', { value: t }, t)));
+  const tipoAt = () => STATUS_TIPO[stSel.value] || '';
   const pdfBtn = h('span'), pdfRow = h('div', { class: 'ficha-pdf' },
-    h('button', { type: 'button', class: 'btn sm', onclick: () => gerar({ tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), at: agora() }) },
+    h('button', { type: 'button', class: 'btn sm', onclick: () => gerar({ tipo: tipoAt(), data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), at: agora() }) },
       icon('download', 13), pdfBtn),
     h('span', { class: 'muted small' }, 'Uma cópia fica guardada no prontuário.'));
-  const syncTipo = () => {
-    ntepL.hidden = tipo.value !== ENC_INSS; if (ntepL.hidden) ntep.checked = false;
-    pdfBtn.textContent = tipo.value === ENC_INSS ? 'Gerar DUT (Word)' : 'Baixar ficha (PDF)';
+  const dica = h('p', { class: 'muted small' }, 'Escolha o status acima para agendar ou anotar.');
+  const digitado = () => !!(dt.value || hr.value || md.value.trim() || ob.value.trim() || (ntep.checked && tipoAt() === ENC_INSS));
+  const syncSt = () => {
+    const t = tipoAt();
+    pdfRow.hidden = ro || !t; pdfBtn.textContent = t === ENC_INSS ? 'Gerar DUT (Word)' : 'Baixar ficha (PDF)';
+    ntepL.hidden = t !== ENC_INSS; if (ntepL.hidden) ntep.checked = false;
+    dica.hidden = !!t; addBtn.disabled = !t;
   };
-  const tipo = h('select', { 'aria-label': 'Tipo de ação', onchange: syncTipo }, ACAO_TIPOS.map(t => h('option', { value: t }, t)));
-  if (alerta.some(x => x.inss)) tipo.value = ENC_INSS; // quem está em "Avaliar INSS" já abre com o encaminhamento ao INSS escolhido
-  syncTipo();
   const novaAcao = () => {
-    if (tipo.value !== ENC_INSS && !dt.value && !hr.value && !md.value.trim() && !ob.value.trim()) { toast('Preencha ao menos a data, a medida sugerida ou uma anotação.', 'err'); return false; }
-    acoes.push({ id: novoId(), ...(N.on ? { por: N.perfil.nome || N.perfil.email } : {}), tipo: tipo.value, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), feito: false, at: new Date().toISOString(),
-      ...(tipo.value === ENC_INSS ? { ntep: ntep.checked } : {}) });
+    const tp = tipoAt();
+    if (!tp) { toast('Escolha o status do colaborador antes de registrar.', 'err'); return false; }
+    if (tp !== ENC_INSS && !dt.value && !hr.value && !md.value.trim() && !ob.value.trim()) { toast('Preencha ao menos a data, a medida sugerida ou uma anotação.', 'err'); return false; }
+    acoes.push({ id: novoId(), ...(N.on ? { por: N.perfil.nome || N.perfil.email } : {}), tipo: tp, data: dt.value, hora: hr.value, medida: md.value.trim(), obs: ob.value.trim(), feito: false, at: new Date().toISOString(),
+      ...(tp === ENC_INSS ? { ntep: ntep.checked } : {}) });
     dt.value = ''; hr.value = ''; md.value = ''; ob.value = ''; ntep.checked = false; drawLista();
     return true;
   };
-  const stGer = h('button', { type: 'button', class: 'btn sm', onclick: () => gerar({ tipo: STATUS_TIPO[stSel.value], data: '', hora: '', medida: '', obs: '', at: agora() }) });
-  const syncSt = () => { const t = STATUS_TIPO[stSel.value]; stGer.hidden = ro || !t; if (t) put(stGer, icon('download', 13), docTxt(t)); };
-  const stSel = h('select', { 'aria-label': 'Status do colaborador', disabled: ro, onchange: syncSt }, h('option', { value: '' }, 'Sem status'), STATUS.map(t => h('option', { value: t }, t)));
+  const addBtn = h('button', { type: 'button', class: 'btn sm', onclick: novaAcao }, '+ Adicionar ao dossiê');
   stSel.value = statusDe(pk); syncSt();
   const body = h('div', { class: 'ficha' },
     h('div', { class: 'ficha-col' },
@@ -3323,17 +3420,18 @@ async function abrirFicha(pk) {
       histBox,
       h('div', { class: 'ficha-ht' }, h('b', null, 'Documentos'), ro ? null : h('button', { type: 'button', class: 'btn sm', onclick: () => anexarDoc(pk, drawDocs) }, icon('upload', 13), 'Anexar documento')), docsEl),
     h('div', { class: 'ficha-col' },
-      h('h3', { class: 'ficha-t' }, 'Status do colaborador'), h('div', { class: 'ficha-st' }, stSel, stGer),
-      h('h3', { class: 'ficha-t' }, 'Dossiê de ações'), lista,
-      ro ? null : h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Adicionar ação'),
-        h('label', { class: 'ficha-md' }, h('span', null, 'Tipo'), tipo), ntepL, pdfRow,
+      h('h3', { class: 'ficha-t' }, 'Status do colaborador'), h('div', { class: 'ficha-st' }, stSel), pdfRow,
+      ro ? null : h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Agendamento e anotações'), dica, ntepL,
         h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data agendada'), dt), h('label', null, h('span', null, 'Horário agendado'), hr)),
         h('label', { class: 'ficha-md' }, h('span', null, 'Medida sugerida'), md),
         h('label', { class: 'ficha-md' }, h('span', null, 'Anotações'), ob),
-        h('div', null, h('button', { type: 'button', class: 'btn sm', onclick: novaAcao }, '+ Adicionar ação')))));
-  const res = await modal({ title: 'Ficha do colaborador', body, wide: true, cls: 'xwide', actions: ro ? [{ label: 'Fechar', value: false, kind: 'primary' }] : [{ label: 'Cancelar', value: false }, pode('pag:pront') ? { label: 'Salvar e ver prontuário', value: 'pront' } : null, { label: 'Salvar', kind: 'primary', value: true }].filter(Boolean) });
+        h('div', null, addBtn)),
+      h('h3', { class: 'ficha-t' }, 'Dossiê de ações'), lista));
+  // o que foi digitado sem escolher o status não pode se perder: avisa e mantém a ficha aberta
+  const semStatus = () => { if (tipoAt() || !digitado()) return true; toast('Escolha o status do colaborador para salvar o que foi digitado.', 'err'); stSel.focus(); return false; };
+  const res = await modal({ title: 'Ficha do colaborador', body, wide: true, cls: 'xwide', actions: ro ? [{ label: 'Fechar', value: false, kind: 'primary' }] : [{ label: 'Cancelar', value: false }, pode('pag:pront') ? { label: 'Salvar e ver prontuário', value: 'pront', check: semStatus } : null, { label: 'Salvar', kind: 'primary', value: true, check: semStatus }].filter(Boolean) });
   if (!res) { if (S.view === 'app') refreshBody(); return; } // documentos já gravados aparecem na tabela mesmo ao cancelar
-  if (dt.value || hr.value || md.value.trim() || ob.value.trim() || ntep.checked) novaAcao(); // o que ficou digitado e não foi adicionado também é salvo
+  if (digitado()) novaAcao(); // o que ficou digitado e não foi adicionado também é salvo
   const de = antes.status || '', para = stSel.value, hist = (fichaDe(pk) || {}).hist || [];
   if (!(await gravarFicha(pk, { acoes, status: para, hist: de === para ? hist : [...hist, { at: agora(), de, para, ...(N.on ? { por: N.perfil.nome || N.perfil.email } : {}) }] }, 'Salvando…', { ...antes, hist, acoes: antes.acoes || getAcoes(pk) }))) return;
   toast('Ficha salva.', 'ok');
@@ -3804,7 +3902,7 @@ function fit() {
   if (free) { elStage.style.cssText = ''; document.body.classList.remove('tall'); return; }
   const compact = vh < 780; // notebook: área de desenho mais baixa (letras maiores) e menus mais enxutos
   document.body.classList.toggle('compact', compact);
-  const DH = compact ? 690 : DH0;
+  const DH = compact ? 690 : Math.max(DH0, Math.min(vh, 900)); // janela alta: mais espaço entre as informações, em vez de só ampliar as letras
   let s = Math.min(vh / DH, vw / DW0);
   // Janela baixa (notebook com zoom do Windows em 125%/150%, barra de favoritos etc.): em vez de encolher as letras
   // ou cair no layout de celular, mantém o mesmo layout numa escala legível e deixa rolar um pouco na vertical.
@@ -3863,10 +3961,10 @@ function renderApp() {
   fit(); refreshHeader(); refreshBody();
 }
 function renderChips() {
-  const cs = xChips(), MAXC = 3; // o topo tem altura fixa: mostra até 3 etiquetas e resume o resto em "+N"
+  const cs = xChips(), MAXC = !freeMode() && elSel.clientWidth < 300 ? 1 : 3; // o topo tem altura fixa: mostra até 3 etiquetas e resume o resto em "+N"
   put(elSel, cs.length ? [
     h('span', { class: 'sel-l' }, 'Seleção:'),
-    cs.slice(0, MAXC).map(c => h('button', { type: 'button', class: 'xchip', title: 'Remover esta seleção', 'aria-label': 'Remover seleção de ' + c.t,
+    cs.slice(0, MAXC).map(c => h('button', { type: 'button', class: 'xchip', title: c.t + ': ' + c.vals.slice(0, 12).join(', ') + ' · clique para remover', 'aria-label': 'Remover seleção de ' + c.t,
       onclick: () => xClear([c.dim]) }, h('span', null, c.t + ': ' + c.vals.slice(0, 2).join(', ') + (c.vals.length > 2 ? ` +${c.vals.length - 2}` : '')), icon('x', 12))),
     cs.length > MAXC ? h('span', { class: 'xmore', title: cs.slice(MAXC).map(c => c.t).join(', ') }, `+${cs.length - MAXC}`) : null,
     h('button', { type: 'button', class: 'linklike xclear', onclick: () => xClear() }, 'Limpar tudo'),
