@@ -76,9 +76,6 @@ body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min(260px,100%)}.xclear{white-space:nowrap}
 .xclear{color:#fff!important;font-size:12px}
 .tb-r{flex:0 0 auto;display:flex;align-items:flex-end;gap:10px;margin-left:auto}
-.units{display:flex;gap:8px;margin-right:6px}
-.unit{display:flex;flex-direction:column;gap:3px}
-.unit-l{font-weight:700;font-size:14px}
 .ib{position:relative;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:8px;color:#fff;padding:0}
 .ib:hover{background:rgba(255,255,255,.18)}
 .ib-badge{position:absolute;top:-7px;right:-7px;background:var(--orange);color:var(--ink);border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
@@ -167,11 +164,11 @@ body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min
 .dleg.nopct .dl-r{grid-template-columns:11px minmax(0,1fr) auto;gap:6px}
 .dl-r.clk{cursor:pointer}.dl-r:hover{background:var(--brand-soft)}.dl-r.on{background:var(--brand-soft);font-weight:700}.dl-r.dim{opacity:.5}
 .sb{display:flex;flex-direction:column}
-.sb-h,.sb-r{display:grid;grid-template-columns:minmax(120px,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:0 8px}
+.sb-h,.sb-r{display:grid;grid-template-columns:minmax(150px,1.25fr) 90px minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding:0 8px}
 .sb-h{height:22px;font-size:11.5px;font-weight:600;color:var(--muted)}.sb-h i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .sb-r{border-radius:6px;cursor:pointer}.sb-r:hover,.sb-r:focus-visible{background:var(--brand-soft)}
 .sb-r.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}.sb-r.dim{opacity:.45}
-.sb-l{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:12.5px}.sb-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-l small{flex:none;color:var(--muted);font-size:11px}
+.sb-l{min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-o{color:var(--muted);font-size:12px;white-space:nowrap}
 .sb-b{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center}.sb-b b{font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
 .sb-t{height:12px}.sb-f{height:100%;border-radius:0 4px 4px 0}
 .sb-n{margin:0;padding:6px 8px 0;font-size:11.5px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -185,20 +182,24 @@ body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min
 .alert-n b{font-size:18px}
 .alert-n.inss{background:#FDE2E4;color:#B4121F}.alert-n.att{background:#FFE7CE;color:#7A3E00}
 /* Distribuição, Médicos, Beneficiários */
-.pg-dist{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
-.pg-dist .c-setor{grid-column:1/3;grid-row:1}.pg-dist .c-sexo{grid-column:3;grid-row:1}.pg-dist .c-sem{grid-column:1;grid-row:2}.pg-dist .c-secTab{grid-column:2/4;grid-row:2}
+.pg-dist{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1.17fr) minmax(0,1fr) minmax(0,1.3fr)}
+.pg-dist .c-setor,.pg-dist .c-secTab{grid-column:1/-1}
 .pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr)}
 .pg-med .kpis{grid-column:1/3}.pg-med .c-emisTab{grid-column:1/3}
-.pg-ben{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-.pg-ben .c-colab{grid-column:1/3}
+.pg-ben{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.pg-ben .c-colab{grid-column:1/-1}
+.c-inssA .hb-r,.c-inssB .hb-r{grid-template-columns:minmax(120px,48%) minmax(0,1fr) auto}.c-inssA .hb-v,.c-inssB .hb-v{min-width:40px}
 /* status, documentos e prontuário */
 .st.s0{margin-left:0}.st.med{background:#E3EDF8;color:#06428E}.st.fis{background:#D9F2EE;color:#0B5F55}
 .docs{list-style:none;margin:0;padding:0}.docs li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--grid)}.docs li:last-child{border-bottom:0}
 .docs li>div{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}.docs li>span{flex:none}
 .dut-l{margin:4px 0 0;padding-left:18px;font-size:12.5px}
-.pg-pront{grid-template-columns:300px minmax(0,1fr)}
-.pg-pront .pr-q{width:100%;margin:8px 0;padding:8px 10px;font-size:14px}.pg-pront .fld select{flex:1}
-.pr-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.pg-pront{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.pg-pront.aberto{grid-template-columns:270px minmax(0,1fr)}
+.pr-top{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px 16px;align-items:end}
+.pr-c{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--ink2);min-width:0}.pr-c input,.pr-c select{width:100%;height:38px;padding:0 12px!important;margin:0!important;border:1px solid var(--field);border-radius:8px;background:#fff;font-weight:400;font-size:13.5px}
+.pr-inf{grid-column:1/-1;display:flex;gap:14px;align-items:baseline}
+.pg-pront .pr-q{width:100%;margin:8px 0;padding:8px 10px;font-size:14px}
+.pr-list{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));align-content:start;gap:2px}.aberto .pr-list{grid-template-columns:minmax(0,1fr)}
 .pr-i{display:grid;justify-items:start;gap:1px;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;font-size:12.5px;flex:none}.pr-i:hover,.pr-i.on{background:var(--brand-soft)}.pr-i.on{box-shadow:inset 3px 0 0 var(--brand)}
 .pr-det{overflow:auto;display:flex;flex-direction:column;gap:12px;padding:0 6px 8px 0}.pr-det .card{flex:none;overflow:visible}.pr-det .ct{text-align:left;margin-bottom:4px}
 .pr-cab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;margin-top:6px}.pr-cab>div{display:grid;align-content:start;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
@@ -206,7 +207,8 @@ body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min
 .usu-det{display:grid;gap:8px}.usu-ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.usu-fil{display:grid;gap:6px}.usu-fl{max-height:150px;overflow:auto;display:grid;gap:4px;border:1px solid var(--grid);border-radius:8px;padding:8px}
 .usu-s{font-family:ui-monospace,Consolas,monospace;font-size:15px;user-select:all}[hidden]{display:none!important}
 .pr-tab{overflow-x:auto}.pr-tab td{white-space:normal}
-body.free .pr-list{max-height:320px}
+body.free .pr-list{max-height:60vh}body.free .aberto .pr-list{max-height:170px}
+@media (max-width:640px){.pr-top{grid-template-columns:1fr 1fr}.pr-top .pr-c:nth-child(-n+2){grid-column:1/-1}}
 .fichawarn{margin:0}
 .btn.del{border-color:var(--bad);color:var(--bad);background:#fff}.btn.del:hover{background:#FDE2E4}
 .pg-reinc{grid-template-rows:auto auto minmax(0,1fr)}
@@ -267,8 +269,6 @@ input.big{padding:12px;font-size:15px;width:100%}
 .ms-all{font-weight:700;border-bottom:1px solid var(--border);border-radius:6px 6px 0 0;margin-bottom:2px}
 .ms-more{padding:6px;font-size:12px}
 .ms-foot{display:flex;justify-content:space-between}
-.unit-btn{width:clamp(120px,12vw,210px);height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--ink2);border:0;border-radius:4px;padding:0 10px;font-size:13px}
-.unit-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---- painel de filtros ---- */
 .drawer{position:absolute;inset:0;z-index:150}
@@ -474,18 +474,13 @@ body.compact:not(.free) table{font-size:12px}
 body.compact:not(.free) .pager{height:26px}
 body.compact:not(.free) .tpg{height:26px}
 body.compact:not(.free) .seg button{padding:2px 10px;font-size:11.5px}
-body.compact:not(.free) .sb-h,body.compact:not(.free) .sb-r{gap:12px}
-body.compact:not(.free) .pg-dist{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-body.compact:not(.free) .pg-dist .c-setor{grid-column:1;grid-row:1}
-body.compact:not(.free) .pg-dist .c-sexo{grid-column:2;grid-row:1}
-body.compact:not(.free) .pg-dist .c-sem{grid-column:3;grid-row:1}
-body.compact:not(.free) .pg-dist .c-secTab{grid-column:1/4;grid-row:2}
+body.compact:not(.free) .sb-h,body.compact:not(.free) .sb-r{gap:20px}
 body.compact:not(.free) .pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
 body.compact:not(.free) .pg-med .c-ent{grid-column:1;grid-row:2}
 body.compact:not(.free) .pg-med .c-med{grid-column:1;grid-row:3}
 body.compact:not(.free) .pg-med .c-emisTab{grid-column:2;grid-row:2/4}
 body.compact:not(.free) .pg-cid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
-body.compact:not(.free) .pg-ben{grid-template-rows:minmax(0,.85fr) minmax(0,1.15fr)}
+body.compact:not(.free) .pg-ben{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 body:not(.free) .pg-hor{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
 body.compact:not(.free) .pg-hor{grid-template-columns:minmax(0,.78fr) minmax(0,1.62fr)}
 body.compact:not(.free) .pg-dados .card{padding:6px 12px 8px}
@@ -520,7 +515,7 @@ body.free .tbl{height:auto}
 body.free .tscroll{overflow-x:auto}
 body.free .hb-r{grid-template-columns:1fr auto}
 body.free .sb-r{min-height:32px}
-@media (max-width:640px){.sb-h,.sb-r{grid-template-columns:1fr 1fr;gap:4px 14px}.sb-h span:first-child{display:none}.sb-l{grid-column:1/-1}.sb-r{padding:6px 8px}}
+@media (max-width:640px){.sb-h,.sb-r{grid-template-columns:1fr 1fr;gap:4px 14px}.sb-h .sb-x{display:none}.sb-o{text-align:right}.sb-r{padding:6px 8px}}
 body.free .sb-n{white-space:normal}
 body.free .hb-t{grid-column:1/-1}
 body.free .hb-r{padding:5px 6px;row-gap:4px}
@@ -556,8 +551,6 @@ body.free .s4,body.free .s8{grid-column:span 12}
 .tb-sub .linklike,.xclear{color:var(--brand)!important}
 .sel-l,.xmore{color:var(--muted);font-weight:600;opacity:1}
 .xchip{background:var(--brand-soft)}.xchip:hover{background:var(--brand-light)}
-.unit-l{font-size:11.5px;font-weight:600;color:var(--muted)}
-.unit-btn{border:1px solid var(--field);border-radius:8px}.unit-btn:hover{border-color:var(--brand)}
 .ib{border-color:var(--field);color:var(--ink2)}.ib:hover{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 .bar{display:none}
 /* cartões e números */
@@ -654,6 +647,7 @@ body:not(.free) .page{padding:20px 24px;overflow:hidden auto}
 .cb{margin-top:8px}.note{font-size:12px;line-height:1.45;margin-top:10px}
 .legend{gap:18px;margin:4px 0 6px}
 .kpi,.kpis.fit .kpi{padding:14px 20px}.kpi{height:120px}.kpis.fit .kpi{height:104px}.kpi-v,.kpis.fit .kpi-v{margin-top:4px}.kpi-s,.kpis.fit .kpi-s{font-size:11.5px;margin-top:4px}
+.fchip b{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar{gap:10px}.chip.fchip{padding:6px 12px}.fbar-x{padding:5px 14px;gap:16px}.seg button{padding:5px 14px}
 th,td{padding:0 12px}thead th,.plain thead th{height:34px}
 .tbar{height:36px;margin-bottom:8px;gap:14px}
@@ -661,12 +655,12 @@ th,td{padding:0 12px}thead th,.plain thead th{height:34px}
 .hb-r{gap:14px;padding:0 8px}.sb-h{height:26px}.sb-n{padding-top:10px}
 /* altura mínima de cada página: se a janela for baixa, o conteúdo rola em vez de espremer */
 body:not(.free) .pgw{flex:1 0 auto}
-body:not(.free) .pg-dist{min-height:800px}body:not(.free) .pg-cid,body:not(.free) .pg-ben{min-height:738px}
+body:not(.free) .pg-dist{min-height:1240px}body:not(.free) .pg-cid{min-height:738px}body:not(.free) .pg-ben{min-height:960px}
 body:not(.free) .pg-med,body:not(.free) .pg-hor{min-height:860px}
 body:not(.free) .pg-var,body:not(.free) .pg-func,body:not(.free) .pg-reinc{min-height:600px}
 /* listas, prontuário, usuários e dados */
 .docs li{padding:10px 0;gap:14px}.docs li>div{gap:3px}
-.pr-list{gap:4px;margin-top:8px}.pr-i{padding:9px 12px;gap:3px}.pg-pront .pr-q{margin:10px 0;padding:9px 12px}
+.pr-list{gap:6px 12px}.aberto .pr-list{gap:4px}.pr-lc{padding:12px!important}.pr-i{padding:9px 12px;gap:3px}.pg-pront .pr-q{margin:10px 0;padding:9px 12px}
 .pr-det{gap:16px}.pr-det .ct{margin-bottom:8px}.pr-cab{gap:16px 24px;margin-top:10px}.pr-cab>div{gap:3px}
 .usu-l{margin-top:12px}.usu-l td{padding:12px}.usu-det{gap:14px}.usu-ck{gap:10px}.usu-fil{gap:10px}.usu-fl{gap:8px;padding:12px}
 .pg-dados .kv li{padding:7px 0}.pg-dados .checks{gap:10px;margin:12px 0}.pg-dados .row{margin-top:14px}.pg-dados .drop{padding:20px;margin-top:12px}
@@ -690,7 +684,8 @@ body.compact:not(.free) .kpis.fit .kpi{height:82px;padding:9px 14px}
 body.compact:not(.free) .chip.fchip{padding:4px 11px}body.compact:not(.free) .fbar-x{padding:3px 12px}body.compact:not(.free) .fbar{gap:8px}
 body.compact:not(.free) .seg button{padding:3px 11px}
 body.compact:not(.free) .tbar{height:32px;margin-bottom:6px}body.compact:not(.free) thead th{height:30px}body.compact:not(.free) .tscroll.quebra thead th{height:40px}
-body.compact:not(.free) .pg-dist,body.compact:not(.free) .pg-cid,body.compact:not(.free) .pg-ben,body.compact:not(.free) .pg-med,body.compact:not(.free) .pg-hor{min-height:690px}
+body.compact:not(.free) .pg-dist{min-height:1130px}body.compact:not(.free) .pg-ben{min-height:840px}
+body.compact:not(.free) .pg-cid,body.compact:not(.free) .pg-med,body.compact:not(.free) .pg-hor{min-height:690px}
 body.compact:not(.free) .pg-var,body.compact:not(.free) .pg-func,body.compact:not(.free) .pg-reinc{min-height:520px}
 @media (max-width:640px){.dlg h2{padding:18px 18px 0}.dlg-body{padding:14px 18px}.dlg-actions{padding:12px 18px 18px}.ficha-sec{padding:12px 14px 14px}.card,.pg-dados .card{padding:14px 16px}th,td{padding:0 9px}}
 
@@ -703,6 +698,7 @@ body.compact:not(.free) .pg-var,body.compact:not(.free) .pg-func,body.compact:no
   .tb-sub{color:var(--muted)}
   .tb-sub .linklike{display:none}
   .page{padding:0}
+  .pr-top,.aberto .pr-lc,.pr-det .ctl{display:none!important}
   .tsearch{display:none!important}
   /* no papel não há rolagem: a tabela ocupa a largura da folha e os textos quebram linha */
   .tscroll,body.free .tscroll{overflow:visible}
@@ -1601,8 +1597,19 @@ function savePrefs() {
 }
 
 /* --- derivados (não persistidos) --- */
+// "0001.607.01.02 - ADMINISTRATIVO" -> "ADMINISTRATIVO"; vale para setor, função e médico. O texto original continua em r.sec, r.fun e r.med.
+const _nome = new Map();
+function soNome(t) {
+  if (!t) return '';
+  let v = _nome.get(t);
+  if (v === undefined) { v = t.replace(/^(?=\S*\d)[\w./]+\s*-\s*(?=\S)/, '').replace(/\s+/g, ' ').trim() || t; if (_nome.size > 50000) _nome.clear(); _nome.set(t, v); }
+  return v;
+}
+const SEP_FIL = ' · Filial ';
 function prepareRec(r) {
   r.pk = r.col + '|' + r.chapa;
+  r.secN = soNome(r.sec); r.funN = soNome(r.fun); r.medN = soNome(r.med);
+  r.sf = (r.secN || NI) + (r.fil ? SEP_FIL + r.fil : ''); // setor de uma filial
   r.dn = dayN(r.di);
   r.en = r.df && r.df >= r.di ? dayN(r.df) : r.dn + Math.max(0, Math.ceil(r.dias) - 1);
   r.ym = r.di.slice(0, 7);
@@ -1643,16 +1650,14 @@ function setCidLevel(l) {
 }
 
 /* --- período e filtros (painel de filtros e filtros do topo) --- */
-const HEAD_DIMS = ['col', 'fil']; // Coligada e Filial ficam no topo, valem para todas as páginas
 const DIMS = [
   { k: 'col', t: 'Coligada' }, { k: 'fil', t: 'Filial' }, { k: 'sec', t: 'Setor' }, { k: 'fun', t: 'Função' },
   { k: 'sex', t: 'Sexo' }, { k: 'fx', t: 'Faixa etária' }, { k: 'mot', t: 'Motivo do afastamento' }, { k: 'csub', t: 'Subgrupo do CID' }, { k: 'cid', t: 'CID' }, { k: 'sit', t: 'Situação' },
   { k: 'ym', t: 'Competência' }, { k: 'med', t: 'Médico' }, { k: 'ent', t: 'Entidade' },
 ];
 const DIM = k => DIMS.find(d => d.k === k);
-const DRAWER_DIMS = DIMS.filter(d => !HEAD_DIMS.includes(d.k));
 // subgrupo do CID = agrupamento do CID-10 (ex.: M54.2 e M51.1 → M50–M54 · Outras dorsopatias)
-const dimVal = (r, k) => k === 'ent' ? entLabel(r) : k === 'csub' ? cidAgr(r.cid) : r[k] || (k === 'cid' ? NC : NI);
+const dimVal = (r, k) => k === 'ent' ? entLabel(r) : k === 'csub' ? cidAgr(r.cid) : k === 'sec' ? r.secN || NI : k === 'fun' ? r.funN || NI : k === 'med' ? r.medN || NI : r[k] || (k === 'cid' ? NC : NI);
 const fxKey = s => { const m = /\d+/.exec(s || ''); return m ? +m[0] : 1e6; };
 const prevYm = ym => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
 
@@ -1706,15 +1711,15 @@ const XD = {
   wd: { t: 'Dia da semana', get: r => DSEM_L[r.wd] },
   sex: { t: 'Sexo', get: r => r.sex || NI },
   fx: { t: 'Faixa etária', get: r => r.fx || NI },
-  sec: { t: 'Setor', get: r => r.sec || NI },
-  fun: { t: 'Função', get: r => r.fun || NI },
+  sec: { t: 'Setor', get: r => r.sf },
+  fun: { t: 'Função', get: r => r.funN || NI },
   cg: { t: 'CID', get: r => r.cg },
   cl: { t: 'Grupo de CID', get: r => r.cid ? r.cid[0] : NC },
   hr: { t: 'Hora de início', get: r => r.isH && r.hs != null ? String(r.hs).padStart(2, '0') + 'h' : NI },
   ent: { t: 'Entidade', get: entLabel },
   mt: { t: 'Motivo', get: motDe },
   tel: { t: 'Tipo', get: r => isTele(r) ? TELE_S : 'Demais entidades' },
-  med: { t: 'Médico', get: r => r.med || NI },
+  med: { t: 'Médico', get: r => r.medN || NI },
   pk: { t: 'Colaborador', get: r => r.pk },
 };
 const ALLX = Object.keys(XD);
@@ -1745,8 +1750,9 @@ function pkRec(pk) {
   return _pkMap.get(pk);
 }
 const pkLabel = pk => { const r = pkRec(pk); return r ? maskName(r) : pk; };
-// o mesmo setor em várias filiais vira um nome só: "OPERACIONAL (5 códigos)"
-const secVals = L => { const m = groupBy(L.map(k => ({ k, dias: 0 })), r => secNome(r.k)); return m.map(g => g.n > 1 ? `${g.k} (${g.n} códigos)` : L.find(k => secNome(k) === g.k)); };
+// o mesmo setor em várias filiais vira um nome só: "OPERACIONAL (5 filiais)"
+const secBase = k => k.split(SEP_FIL)[0];
+const secVals = L => { const m = new Map(); for (const k of L) { const b = secBase(k); m.set(b, [...(m.get(b) || []), k]); } return [...m].map(([b, l]) => l.length > 1 ? `${b} (${fInt(l.length)} filiais)` : l[0]); };
 function xChips() {
   return ALLX.filter(d => xAny(d)).map(d => ({ dim: d, t: XD[d].t, vals: d === 'sec' ? secVals([...U.x[d]]) : [...U.x[d]].map(v => d === 'pk' ? pkLabel(v) : v) }));
 }
@@ -2410,7 +2416,7 @@ function msMatch(k, v, q) {
 }
 function multiSelect(dim, onChange, o = {}) {
   const sel = () => (U.f[dim.k] = U.f[dim.k] || new Set());
-  const btn = h('button', { type: 'button', class: o.unit ? 'unit-btn' : 'chip' + (o.compact ? ' fchip' : ''), 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+  const btn = h('button', { type: 'button', class: 'chip' + (o.compact ? ' fchip' : ''), 'aria-haspopup': 'true', 'aria-expanded': 'false' });
   const list = h('div', { class: 'ms-list' });
   let q = '';
   const search = h('input', { type: 'search', placeholder: 'Buscar…', 'aria-label': 'Buscar em ' + dim.t, oninput: e => { q = e.target.value.toLowerCase(); fill(); } });
@@ -2420,8 +2426,8 @@ function multiSelect(dim, onChange, o = {}) {
       o.inline ? null : h('button', { type: 'button', class: 'btn ghost sm', onclick: closeMs }, 'Fechar')));
   const label = () => {
     const n = sel().size;
-    if (o.unit) put(btn, h('span', { class: 'unit-t' }, n === 0 ? 'Todos' : n === 1 ? [...sel()][0] : n + ' selecionadas'), icon('chev', 16));
-    else put(btn, h('span', null, dim.t), h('b', null, n ? String(n) : 'Todos'), icon('chev', 14));
+    const um = n === 1 ? [...sel()][0] : ''; // uma escolha: mostra qual é ("Filial 1" não pode parecer quantidade)
+    put(btn, h('span', null, dim.t), h('b', { title: um || null }, um || (n ? fInt(n) + ' selecionados' : 'Todos')), icon('chev', 14));
     btn.classList.toggle('on', n > 0);
   };
   function fill() {
@@ -2459,7 +2465,7 @@ function multiSelect(dim, onChange, o = {}) {
   });
   panel.addEventListener('click', e => e.stopPropagation());
   label();
-  const wrap = h('div', { class: 'ms' + (o.unit ? ' unit-ms' : '') + (o.inline ? ' inl' : ''), 'data-dim': dim.k }, btn, panel);
+  const wrap = h('div', { class: 'ms' + (o.inline ? ' inl' : ''), 'data-dim': dim.k }, btn, panel);
   wrap._sync = label; // atualiza o rótulo quando o filtro muda por outro caminho
   return wrap;
 }
@@ -2512,14 +2518,14 @@ function xSet(dim, vals, add) {
 const xHasAll = (dim, vals) => xAny(dim) && vals.every(v => U.x[dim].has(v));
 
 /* --- filtros no topo de cada página: são os mesmos do painel de filtros (valem para todas as páginas) --- */
-const PAGE_FILTERS = { var: ['ym', 'sec'], dist: ['ym', 'sec'], func: ['ym', 'sec', 'fun'], med: ['ym', 'sec', 'med', 'ent'], cid: ['ym', 'sec', 'csub', 'cid'], ben: ['ym', 'sec'], reinc: ['ym', 'sec'], hor: ['ym', 'sec'] }; // Coligada e Filial ficam no topo
+const PAGE_FILTERS = { var: ['col', 'fil', 'ym', 'sec'], dist: ['col', 'fil', 'ym', 'sec'], func: ['col', 'fil', 'ym', 'sec', 'fun'], med: ['col', 'fil', 'ym', 'sec', 'med', 'ent'], cid: ['col', 'fil', 'ym', 'sec', 'csub', 'cid'], ben: ['col', 'fil', 'ym', 'sec'], reinc: ['col', 'fil', 'ym', 'sec'], hor: ['col', 'fil', 'ym', 'sec'] };
 const _fbar = {};
 function pageFilterBar(tab, extra) {
   let c = _fbar[tab];
   if (!c || c.key !== S.dv) { // a barra é criada uma vez por base: assim o menu aberto não fecha a cada clique
     const dims = (PAGE_FILTERS[tab] || []).map(DIM).filter(Boolean);
     const ms = dims.map(d => multiSelect(d, onFilterChange, { compact: true }));
-    const clr = h('button', { type: 'button', class: 'linklike small', onclick: () => { for (const d of dims) delete U.f[d.k]; onFilterChange(); } }, 'Limpar filtros da página');
+    const clr = h('button', { type: 'button', class: 'linklike small', onclick: () => { for (const d of dims) delete U.f[d.k]; onFilterChange(); } }, 'Limpar filtros');
     const el = h('div', { class: 'fbar noprint' }, h('span', { class: 'fbar-l' }, icon('sliders', 14), 'Filtros'), ms, clr, extra ? h('span', { class: 'fbar-x' }, extra()) : null);
     c = _fbar[tab] = { key: S.dv, el, ms, clr, dims };
   } else c.ms.forEach(m => m._sync());
@@ -2573,12 +2579,11 @@ const sexOrder = s => s === 'Masculino' ? 0 : s === 'Feminino' ? 1 : 2;
 const sexColor = s => s === 'Masculino' ? C1 : s === 'Feminino' ? C2 : '#9CA3AF';
 const grpTip = g => [{ v: fInt(g.n), l: 'Atestados' }, { v: fInt(g.dias), l: 'Dias perdidos' }, { v: fInt(g.p), l: 'Colaboradores' }, { v: fDec2(ratio(g.dias, g.nd)), l: 'Dias por atestado' }];
 // Setor: ranking em barras, com dias perdidos e atestados na mesma linha (cada medida na sua escala)
-const secNome = k => k.replace(/^[\d.]+\s*-\s*/, '').replace(/\s+/g, ' ').trim() || k; // "0001.607.01.02 - ADMINISTRATIVO" -> "ADMINISTRATIVO"
 function cardSetor() {
   const F = getF(false, ['sec']), T = totals(F), so = U.setV !== 'fil'; // padrão: soma o mesmo setor de todas as filiais
-  const info = new Map(); // grupo -> códigos de setor e filiais
+  const info = new Map(); // grupo -> setores (setor + filial) e filiais
   const G = groupBy(F, r => {
-    const cod = r.sec || NI, k = so ? secNome(cod) : cod;
+    const cod = r.sf, k = so ? secBase(cod) : cod;
     let x = info.get(k); if (!x) info.set(k, x = { secs: new Set(), fils: new Set() });
     x.secs.add(cod); if (r.fil) x.fils.add(r.fil);
     return k;
@@ -2601,11 +2606,11 @@ function cardSetor() {
       const rowH = free ? null : Math.min(34, (H - HEAD - (resto ? FOOT : 0)) / top.length);
       const barra = (v, m, c) => h('div', { class: 'sb-b' }, h('div', { class: 'sb-t' }, v > 0 ? h('div', { class: 'sb-f', style: `width:${Math.max(1, v / m * 100)}%;background:${c}` }) : null), h('b', null, fInt(v)));
       const linhas = top.map(g => {
-        const x = info.get(g.k), sel = isSel(g), nome = so ? g.k : secNome(g.k), ond = onde(g), vai = e => xSet('sec', [...x.secs], addKey(e));
-        const tip = [{ c: C1, v: fInt(g.dias), l: `Dias perdidos (${fPct(ratio(g.dias, T.dias) || 0)})` }, { c: C2, v: fInt(g.n), l: `Atestados (${fPct(ratio(g.n, T.n))})` }, { v: fInt(g.p), l: 'Colaboradores' }, { v: x.secs.size === 1 ? [...x.secs][0] : fInt(x.secs.size), l: x.secs.size === 1 ? '' : 'códigos de setor somados' }];
+        const x = info.get(g.k), sel = isSel(g), nome = secBase(g.k), ond = onde(g), vai = e => xSet('sec', [...x.secs], addKey(e));
+        const tip = [{ c: C1, v: fInt(g.dias), l: `Dias perdidos (${fPct(ratio(g.dias, T.dias) || 0)})` }, { c: C2, v: fInt(g.n), l: `Atestados (${fPct(ratio(g.n, T.n))})` }, { v: fInt(g.p), l: 'Colaboradores' }];
         const row = h('div', { class: 'sb-r' + (sel ? ' on' : any ? ' dim' : ''), style: rowH ? `height:${rowH}px` : null, tabindex: 0, role: 'button', 'aria-pressed': String(sel), 'aria-label': `${nome}${ond ? ', ' + ond : ''}: ${fInt(g.dias)} dias perdidos, ${fInt(g.n)} atestados`,
           onclick: vai, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vai(e); } } },
-          h('div', { class: 'sb-l' }, h('span', null, nome), ond ? h('small', null, ond) : null), barra(g.dias, mx.dias, C1), barra(g.n, mx.n, C2));
+          h('div', { class: 'sb-l', title: nome }, nome), h('div', { class: 'sb-o' }, ond || '–'), barra(g.dias, mx.dias, C1), barra(g.n, mx.n, C2));
         const tit = nome + (ond ? ' · ' + ond : '');
         row.addEventListener('pointerenter', e => tipShow(tit, tip, e.clientX, e.clientY));
         row.addEventListener('pointermove', e => tipMove(e.clientX, e.clientY));
@@ -2614,7 +2619,7 @@ function cardSetor() {
         row.addEventListener('blur', tipHide);
         return row;
       });
-      put(box, h('div', { class: 'sb' }, h('div', { class: 'sb-h', 'aria-hidden': 'true' }, h('span', null, 'Setor'), h('span', null, h('i', { style: 'background:' + C1 }), 'Dias perdidos'), h('span', null, h('i', { style: 'background:' + C2 }), 'Atestados')), linhas,
+      put(box, h('div', { class: 'sb' }, h('div', { class: 'sb-h', 'aria-hidden': 'true' }, h('span', { class: 'sb-x' }, 'Setor'), h('span', { class: 'sb-x' }, so ? 'Filiais' : 'Filial'), h('span', null, h('i', { style: 'background:' + C1 }), 'Dias perdidos'), h('span', null, h('i', { style: 'background:' + C2 }), 'Atestados')), linhas,
         resto ? h('p', { class: 'sb-n' }, `Mais ${fInt(resto)} ${resto === 1 ? 'setor' : 'setores'}: ${fInt(rd)} dias (${fPct(ratio(rd, T.dias) || 0)}) e ${fInt(rn)} atestados (${fPct(ratio(rn, T.n))}). A lista completa está na tabela abaixo.`) : null));
     }, { auto: true }),
   });
@@ -2653,23 +2658,23 @@ function cardSemana() {
 }
 function cardSetorTabela() {
   const F = getF(false, ['sec']), T = totals(F);
-  const fil = new Map(F.map(r => [r.sec || NI, r.fil])), lab = k => (fil.get(k) ? fil.get(k) + ' · ' : '') + secNome(k); // o código completo fica na busca e no CSV
-  const rows = groupBy(F, r => r.sec || NI).map(g => ({ k: g.k, dias: g.dias, n: g.n, p: g.p, pd: ratio(g.dias, T.dias), pn: ratio(g.n, T.n), dpa: ratio(g.dias, g.nd) }));
+  const fil = new Map(F.map(r => [r.sf, r.fil]));
+  const rows = groupBy(F, r => r.sf).map(g => ({ k: g.k, set: secBase(g.k), fil: fil.get(g.k) || '', dias: g.dias, n: g.n, p: g.p, pd: ratio(g.dias, T.dias), pn: ratio(g.n, T.n), dpa: ratio(g.dias, g.nd) }));
   return chartCard('secTab', 'Setores: dias e atestados', {
     sub: 'Todos os setores, com a participação de cada um no total filtrado', empty: () => !F.length && SEM_SEL,
     body: () => dataTable('secTab', {
       sort: 'dias', csv: 'dias-e-atestados-por-setor', rows, any: xAny('sec'), pick: r => ({ sec: r.k }), isSel: r => xHas('sec', r.k),
       total: { dias: T.dias, n: T.n, p: T.p, pd: T.dias ? 1 : null, pn: T.n ? 1 : null, dpa: ratio(T.dias, T.nd) },
-      cols: [{ key: 'k', label: 'Filial · Setor', fmt: k => k === undefined ? '' : lab(k), sort: r => lab(r.k), text: r => r.k + ' ' + lab(r.k) }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }, { key: 'pd', label: '% dias', num: true, fmt: fPct },
+      cols: [{ key: 'set', label: 'Setor' }, { key: 'fil', label: 'Filial', sort: r => +r.fil || r.fil }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }, { key: 'pd', label: '% dias', num: true, fmt: fPct },
         { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'pn', label: '% atestados', num: true, fmt: fPct }, { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'p', label: 'Colaboradores', num: true, fmt: fInt }],
     }),
   });
 }
-const pageDist = () => withBar('dist', h('div', { class: 'pg pg-dist' }, cardSetor(), cardSexo(), cardSemana(), cardSetorTabela()));
+const pageDist = () => withBar('dist', h('div', { class: 'pg pg-dist' }, cardSetor(), cardSemana(), cardSexo(), cardSetorTabela()));
 
 /* ---------- Função ---------- */
 function cardFuncao() {
-  const F = getF(false, ['fun']), G = groupBy(F, r => r.fun || NI);
+  const F = getF(false, ['fun']), G = groupBy(F, r => r.funN || NI);
   const rows = () => G.filter(g => g.n >= U.minN)
     .map(g => ({ k: g.k, n: g.n, dias: g.dias, p: g.p, porAt: ratio(g.dias, g.nd) || 0, porCol: ratio(g.dias, g.p), atCol: ratio(g.n, g.p) }));
   const key = () => U.funMode === 'at' ? 'porAt' : 'porCol';
@@ -2719,7 +2724,7 @@ function heatBox(F) {
   const m = mOf('heat'), val = r => m === 'n' ? 1 : r.dias;
   const cidTot = new Map(), funTot = new Map(), cell = new Map();
   for (const r of F) {
-    const f = r.fun || NI, v = val(r), c = r.cid ? r.cg : NC;
+    const f = r.funN || NI, v = val(r), c = r.cid ? r.cg : NC;
     funTot.set(f, (funTot.get(f) || 0) + v);
     if (r.cid) cidTot.set(c, (cidTot.get(c) || 0) + v);
     const k = f + '\u0001' + c;
@@ -2810,13 +2815,13 @@ function cardEntidade() {
 // Médico: barras com a entidade principal de cada médico e o total de dias e atestados
 function cardMedico() {
   const F = getF(false, ['med']), ents = new Map();
-  for (const r of F) { const k = r.med || NI, e = entLabel(r); let mm = ents.get(k); if (!mm) ents.set(k, mm = new Map()); mm.set(e, (mm.get(e) || 0) + 1); }
+  for (const r of F) { const k = r.medN || NI, e = entLabel(r); let mm = ents.get(k); if (!mm) ents.set(k, mm = new Map()); mm.set(e, (mm.get(e) || 0) + 1); }
   const mainEnt = k => { const mm = ents.get(k); if (!mm) return ''; const l = [...mm].sort((a, b) => b[1] - a[1]); return l[0][0] + (l.length > 1 ? ` +${l.length - 1}` : ''); };
   return chartCard('med', 'Médicos', {
     ctl: d => [metricSeg('med', d)], sub: () => `${fInt(ents.size)} médicos · coluna NOMEMEDICO · barra = ${mName(mOf('med')).toLowerCase()}`, empty: () => !F.length && SEM_SEL,
     body: () => {
       const m = mOf('med'), tot = F.reduce((s, r) => s + (m === 'n' ? 1 : r.dias), 0);
-      return hbarList('med', groupBy(F, r => r.med || NI).sort((a, b) => mVal(b, m) - mVal(a, m) || b.n - a.n).map((g, i) => ({
+      return hbarList('med', groupBy(F, r => r.medN || NI).sort((a, b) => mVal(b, m) - mVal(a, m) || b.n - a.n).map((g, i) => ({
         key: g.k, label: `${i + 1}. ${g.k}`, sub: `${mainEnt(g.k)} · ${fInt(g.p)} colaboradores`, v: mVal(g, m),
         vt: `${fInt(g.dias)} d · ${fInt(g.n)} at.`, color: i < 3 ? C1 : `color-mix(in srgb, ${C1} 55%, #fff)`,
         tip: [{ v: fPct(ratio(mVal(g, m), tot)), l: `dos ${mName(m).toLowerCase()}` }, ...grpTip(g), { v: mainEnt(g.k), l: '' }],
@@ -2827,7 +2832,7 @@ function cardMedico() {
 function cardEmisMedTabela() {
   const F = getF(false, ['ent', 'med']), m = new Map();
   for (const r of F) {
-    const e = entLabel(r), d = r.med || NI, k = e + '\u0001' + d;
+    const e = entLabel(r), d = r.medN || NI, k = e + '\u0001' + d;
     let g = m.get(k);
     if (!g) m.set(k, g = { ent: e, doc: d, n: 0, nd: 0, dias: 0, ppl: new Set() });
     g.n++; if (!r.isH) g.nd++; g.dias += r.dias; g.ppl.add(r.pk);
@@ -2852,7 +2857,7 @@ function kpiTele() { // clicar filtra o painel só pelas teleconsultas; o númer
 }
 function pageMed() {
   const F = getF(), T = totals(F);
-  const nMed = new Set(F.filter(r => r.med).map(r => r.med)).size, nEnt = new Set(F.map(entLabel).filter(e => e !== NI)).size;
+  const nMed = new Set(F.filter(r => r.medN).map(r => r.medN)).size, nEnt = new Set(F.map(entLabel).filter(e => e !== NI)).size;
   return withBar('med', h('div', { class: 'pg pg-med' },
     h('div', { class: 'kpis fit' }, kpi('Médicos', fInt(nMed), 'com atestado no filtro'), kpi('Entidades', fInt(nEnt), 'emissores distintos'),
       kpi('Atestados', fInt(T.n), `${fInt(T.p)} colaboradores`), kpi('Dias Perdidos', fInt(T.dias), `${fDec2(ratio(T.dias, T.nd))} dias por atestado`), kpiTele()),
@@ -2935,7 +2940,7 @@ function colabTable(F) {
       { key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' }, { key: 'cid', label: 'CID' },
       { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt },
       { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'last', label: 'Último atestado', fmt: fData }, stCol, stEnc],
-      rows: [...m.values()].map(g => ({ pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, cid: g.cid, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last, st: st.get(g.r.pk) || '', enc: statusDe(g.r.pk) })),
+      rows: [...m.values()].map(g => ({ pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.funN || NI, cid: g.cid, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last, st: st.get(g.r.pk) || '', enc: statusDe(g.r.pk) })),
       sort: 'dias', csv: 'atestados-por-cid-e-colaborador', pick: r => ({ pk: r.pk, cg: r.cid }),
       isSel: r => (!xAny('pk') || xHas('pk', r.pk)) && (!xAny('cg') || xHas('cg', r.cid)), any: xAny('pk') || xAny('cg') };
   }
@@ -2953,7 +2958,7 @@ function colabTable(F) {
     { key: 'dpa', label: 'Dias/atestado', num: true, fmt: fDec2 }, { key: 'cids', label: 'CIDs (qtd.)' }, { key: 'last', label: 'Último atestado', fmt: fData }, stCol, stEnc],
     rows: [...m.values()].map(g => {
       const l = [...g.cids].sort((a, b) => b[1] - a[1]);
-      return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last, st: st.get(g.r.pk) || '', enc: statusDe(g.r.pk),
+      return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.funN || NI, n: g.n, dias: g.dias, dpa: ratio(g.dias, g.nd), last: g.last, st: st.get(g.r.pk) || '', enc: statusDe(g.r.pk),
         cids: l.slice(0, 3).map(x => `${x[0]} (${x[1]})`).join(', ') + (l.length > 3 ? ` +${l.length - 3}` : '') };
     }),
     sort: 'dias', csv: 'atestados-por-colaborador', pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk') };
@@ -2966,7 +2971,7 @@ function cardColab() {
       empty: () => !R.list.length && `Nenhum colaborador somou ${INSS_MIN} dias ou mais do mesmo CID nos últimos 60 dias.`,
       body: () => dataTable('colab60', {
         sort: 'dias', csv: 'alerta-inss-ultimos-60-dias', pick: r => ({ pk: r.pk }), isSel: r => xHas('pk', r.pk), any: xAny('pk'),
-        rows: R.list.map(x => ({ pk: x.pk, nome: maskName(x.r), chapa: maskChapa(x.r), fun: x.r.fun || NI, grp: x.grp, cids: [...x.cids].join(', '), n: x.n, dias: x.dias,
+        rows: R.list.map(x => ({ pk: x.pk, nome: maskName(x.r), chapa: maskChapa(x.r), fun: x.r.funN || NI, grp: x.grp, cids: [...x.cids].join(', '), n: x.n, dias: x.dias,
           per: fData(x.first) + ' a ' + fData(x.last), first: x.first, status: x.status, enc: statusDe(x.pk), det: x.detTxt })),
         cols: [{ key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'fun', label: 'Função' }, { key: 'grp', label: 'Grupo CID' }, { key: 'cids', label: 'CIDs' },
           { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'dias', label: 'Dias na janela', num: true, fmt: fInt }, { key: 'per', label: 'Dias contados', sort: r => r.first },
@@ -3036,22 +3041,21 @@ function encaminhamentos(pks) { // colaboradores por tipo de encaminhamento regi
   return { by, ntep };
 }
 const RED = '#E61E32', AMB = '#FF850A';
-function cardInss() {
-  const Rr = inssCalc(inssBase()), nI = Rr.list.filter(x => x.inss).length, nA = Rr.list.length - nI, enc = encaminhamentos().by.get(ENC_INSS);
-  return chartCard('inss', 'Alerta INSS · últimos 60 dias', {
-    sub: () => Rr.to ? `${fData(Rr.from)} a ${fData(Rr.to)} · dias de "Atestado" dentro da janela, por colaborador e CID (${REL[U.inssRel]})` : '',
-    legend: () => h('div', { class: 'alert-h' },
-      h('span', { class: 'alert-n inss' }, h('b', null, fInt(nI)), 'Avaliar INSS · mais de 15 dias'),
-      h('span', { class: 'alert-n att' }, h('b', null, fInt(nA)), 'Atenção · 10 a 15 dias')),
-    empty: () => !Rr.list.length && `Nenhum colaborador somou ${INSS_MIN} dias ou mais do mesmo CID nos últimos 60 dias.`,
-    body: () => hbarList('inss', Rr.list.map(x => {
-      const ja = enc.has(x.pk), c = x.inss ? RED : AMB;
-      return { key: x.pk, label: maskName(x.r), badge: ja ? 'Encaminhado' : x.status, badgeCls: ja ? 'ok' : x.inss ? 'inss' : 'att', v: x.dias, vt: `${fInt(x.dias)} d`, color: c,
-        sub: `${x.grp} · ${[...x.cids].join(', ')} · ${fInt(x.n)} atestado(s)${x.cat ? ' · ' + x.cat : ''}`,
+function cardInss(alto) { // alto = 16 dias ou mais (Avaliar INSS); senão, de 10 a 15 dias (Atenção)
+  const Rr = inssCalc(inssBase()), L = Rr.list.filter(x => x.inss === alto), enc = encaminhamentos().by.get(ENC_INSS), c = alto ? RED : AMB;
+  const np = new Set(L.map(x => x.pk)).size, faixa = alto ? `${INSS_LIM + 1} dias ou mais` : `${INSS_MIN} a ${INSS_LIM} dias`, id = alto ? 'inssB' : 'inssA';
+  return chartCard(id, alto ? `Avaliar INSS · ${faixa}` : `Atenção · ${faixa}`, {
+    sub: () => Rr.to ? `Soma de ${fData(Rr.from)} a ${fData(Rr.to)} · ${REL[U.inssRel]}` : '',
+    legend: () => h('div', { class: 'alert-h' }, h('span', { class: 'alert-n ' + (alto ? 'inss' : 'att') }, h('b', null, fInt(np)), np === 1 ? 'colaborador' : 'colaboradores')),
+    empty: () => !L.length && `Nenhum colaborador com ${faixa} do mesmo CID nos últimos ${INSS_JAN} dias.`,
+    body: () => hbarList(id, L.map(x => {
+      const ja = enc.has(x.pk);
+      return { key: x.pk, label: maskName(x.r), badge: ja ? 'Encaminhado' : '', badgeCls: 'ok', v: x.dias, vt: `${fInt(x.dias)} d`, color: c,
+        sub: `${[...x.cids].join(', ')} · ${fInt(x.n)} atestado(s)${x.cat ? ' · ' + x.cat : ''}`,
         tip: [{ c, v: `${fInt(x.dias)} dias`, l: x.status }, { v: [...x.cids].join(', '), l: `CIDs (grupo ${x.grp})` }, { v: fInt(x.n), l: 'atestados' },
-          ...x.det.map(d => ({ v: d.naJan === d.tot ? `${fInt(d.tot)} d` : `${fInt(d.naJan)} de ${fInt(d.tot)} d`, l: `${fData(d.di)} · ${d.cid}${d.cat ? ' · ' + d.mot : ''}` })), { v: x.r.fun || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir o dossiê' }] };
-    }), { max: INSS_LIM + 1, mark: INSS_LIM, onPick: k => abrirFicha(k) }),
-    note: () => 'Linha tracejada = 15 dias. Clique no colaborador para abrir o dossiê e registrar o encaminhamento.',
+          ...x.det.map(d => ({ v: d.naJan === d.tot ? `${fInt(d.tot)} d` : `${fInt(d.naJan)} de ${fInt(d.tot)} d`, l: `${fData(d.di)} · ${d.cid}${d.cat ? ' · ' + d.mot : ''}` })), { v: x.r.funN || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir a ficha' }] };
+    }), { max: alto ? 0 : INSS_LIM, onPick: k => abrirFicha(k) }),
+    note: () => 'Clique no colaborador para abrir a ficha.',
   });
 }
 function cardEnc() {
@@ -3256,7 +3260,7 @@ function fichaPdf(recs, AL, a, r0) {
   sec('Identificação do colaborador');
   fields([['Nome', r0.nome, 1]]);
   fields([['Chapa', r0.chapa, .2], ['Coligada', r0.col, .2], ['Filial', r0.fil, .2], ['Sexo', r0.sex, .2], ['Situação', r0.sit, .2]]);
-  fields([['Setor', r0.sec, .5], ['Função', r0.fun, .5]]);
+  fields([['Setor', soNome(r0.sec), .5], ['Função', soNome(r0.fun), .5]]);
 
   sec('Encaminhamento');
   const reg = a.at ? new Date(a.at) : new Date();
@@ -3277,7 +3281,7 @@ function fichaPdf(recs, AL, a, r0) {
   hHead();
   for (const r of lst) {
     if (y + 14 > BOT) { newPage(); hHead(); }
-    const v = [fData(r.di), fData(r.df), r.isH ? 'Horas' : 'Atestado', r.isH ? fHm(r.hm) : fInt(r.dias) + ' d', r.cid || '–', motCurto(r), r.med || '', entLabel(r)];
+    const v = [fData(r.di), fData(r.df), r.isH ? 'Horas' : 'Atestado', r.isH ? fHm(r.hm) : fInt(r.dias) + ' d', r.cid || '–', motCurto(r), r.medN || '', entLabel(r)];
     let x = M;
     v.forEach((t, i) => { P.text(x + 4, y + 10, t, { size: 8, maxW: W * hc[i][1] - 8 }); x += W * hc[i][1]; });
     y += 14;
@@ -3419,7 +3423,7 @@ async function abrirFicha(pk) {
   stSel.value = statusDe(pk); syncSt();
   const body = h('div', { class: 'ficha' },
     h('div', { class: 'ficha-col' },
-      h('p', { class: 'sub' }, [maskName(r0), ' · chapa ', maskChapa(r0), ' · ', r0.fun || NI].join('')),
+      h('p', { class: 'sub' }, [maskName(r0), ' · chapa ', maskChapa(r0), ' · ', soNome(r0.fun) || NI].join('')),
       h('p', { class: 'sub' }, `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''}`),
       alerta.length ? alertasEl : null,
       alerta.length ? h('p', { class: 'muted small' }, `Alerta INSS: últimos 60 dias da base (${fData(AL.from)} a ${fData(AL.to)}). Clique no alerta para ver os atestados que entram na soma.`) : null,
@@ -3639,25 +3643,30 @@ async function gerarDocumento(pk, recs, AL, a) {
 }
 
 /* ===== Prontuário: busca o colaborador e reúne tudo o que está ligado a ele ===== */
-const PR = { q: '', st: '', pk: null };
+const PR = { q: '', st: '', col: '', fil: '', pk: null };
 function abrirProntuario(pk) { if (!pode('pag:pront')) return refreshBody(); PR.pk = pk; gotoPage('pront'); }
 function pagePront() {
   const base = pessoasBase(), nq = s => normTxt(s).toLowerCase();
   const pks = new Set([...base.keys(), ...Object.keys(S.meta.fichas || {})]);
   const todos = [...pks].map(pk => { const r = pessoaDe(pk), f = fichaDe(pk); return { pk, r, f, n: (base.get(pk) || { n: 0 }).n, reg: getAcoes(pk).length + docsDe(pk).length, busca: nq(r.nome) + ' ' + nq(r.chapa) }; });
-  const lista = h('div', { class: 'pr-list' }), det = h('div', { class: 'pr-det' }), info = h('p', { class: 'sub' });
+  const lista = h('div', { class: 'pr-list' }), det = h('div', { class: 'pr-det' }), info = h('span', { class: 'muted small', role: 'status' }), pg = h('div', { class: 'pg pg-pront' }), MAXL = 150;
+  const limpar = h('button', { type: 'button', class: 'linklike small', onclick: () => { PR.q = ''; PR.st = ''; PR.col = ''; PR.fil = ''; refreshBody(); } }, 'Limpar filtros');
+  const abre = pk => { PR.pk = pk; drawLista(); drawDet(); };
   const drawLista = () => {
     const ts = nq(PR.q).split(/\s+/).filter(Boolean);
-    const L = todos.filter(x => (!PR.st || statusDe(x.pk) === PR.st) && ts.every(t => x.busca.includes(t)))
-      .sort((a, b) => (b.f ? 1 : 0) - (a.f ? 1 : 0) || a.r.nome.localeCompare(b.r.nome, 'pt-BR'));
-    info.textContent = `${fInt(L.length)} colaborador(es)${L.length > 80 ? ' · mostrando 80, refine a busca' : ''} · com registros primeiro`;
-    put(lista, L.length ? L.slice(0, 80).map(x => h('button', { type: 'button', class: 'pr-i' + (x.pk === PR.pk ? ' on' : ''), onclick: () => { PR.pk = x.pk; drawLista(); drawDet(); } },
-      h('b', null, maskName(x.r)), h('span', { class: 'muted small' }, `Chapa ${maskChapa(x.r)} · ${fInt(x.n)} atestado(s)${x.reg ? ` · ${fInt(x.reg)} registro(s)` : ''}`), stChip(statusDe(x.pk))))
+    const L = todos.filter(x => (!PR.st || statusDe(x.pk) === PR.st) && (!PR.col || x.r.col === PR.col) && (!PR.fil || x.r.fil === PR.fil) && ts.every(t => x.busca.includes(t)))
+      .sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'pt-BR') || a.pk.localeCompare(b.pk));
+    info.textContent = `${fInt(L.length)} ${L.length === 1 ? 'colaborador' : 'colaboradores'}${L.length > MAXL ? ` · mostrando os ${MAXL} primeiros, use os filtros` : ''}`;
+    limpar.hidden = !(PR.q || PR.st || PR.col || PR.fil);
+    put(lista, L.length ? L.slice(0, MAXL).map(x => h('button', { type: 'button', class: 'pr-i' + (x.pk === PR.pk ? ' on' : ''), 'aria-pressed': String(x.pk === PR.pk), onclick: () => abre(x.pk) },
+      h('b', null, maskName(x.r)), h('span', { class: 'muted small' }, `Chapa ${maskChapa(x.r)}`)))
       : emptyMsg('Nenhum colaborador encontrado.'));
   };
   const drawDet = () => {
     const pk = PR.pk;
-    if (!pk || !pks.has(pk)) { put(det, h('section', { class: 'card' }, emptyMsg('Busque pelo nome ou pela chapa e escolha um colaborador para ver o histórico completo.'))); return; }
+    const aberto = !!pk && pks.has(pk);
+    pg.classList.toggle('aberto', aberto); det.hidden = !aberto; // sem ninguém escolhido, a lista ocupa a página toda
+    if (!aberto) { put(det); return; }
     const r = pessoaDe(pk), f = fichaDe(pk) || {}, recs = S.records.filter(x => x.pk === pk).sort((a, b) => b.di.localeCompare(a.di)), T = totals(recs), AL = inssCalc(recs);
     const redraw = () => { if (S.view === 'app' && U.tab === 'pront') refreshBody(); };
     const cab = (t, v) => h('div', null, h('span', { class: 'muted small' }, t), h('b', null, v || '–'));
@@ -3669,9 +3678,10 @@ function pagePront() {
       h('section', { class: 'card' },
         h('div', { class: 'ch' }, h('h2', { class: 'ct pr-n' }, maskName(r), ' ', stChip(f.status)), h('div', { class: 'ctl' },
           !pode('editar') ? null : h('button', { type: 'button', class: 'btn sm', onclick: () => anexarDoc(pk, redraw) }, icon('upload', 13), 'Anexar documento'),
-          h('button', { type: 'button', class: 'btn sm primary', onclick: () => abrirFicha(pk) }, 'Abrir ficha'))),
+          h('button', { type: 'button', class: 'btn sm primary', onclick: () => abrirFicha(pk) }, 'Abrir ficha'),
+          h('button', { type: 'button', class: 'btn sm', title: 'Fechar e voltar para a lista', onclick: () => abre(null) }, icon('x', 13), 'Fechar'))),
         r.fora ? h('p', { class: 'warn' }, icon('alert', 16), 'Este colaborador não está na planilha importada mais recente. Os registros dele continuam guardados.') : null,
-        h('div', { class: 'pr-cab' }, cab('Chapa', maskChapa(r)), cab('Coligada', r.col), cab('Filial', r.fil), cab('Situação', r.sit), cab('Setor', r.sec), cab('Função', r.fun),
+        h('div', { class: 'pr-cab' }, cab('Chapa', maskChapa(r)), cab('Coligada', r.col), cab('Filial', r.fil), cab('Situação', r.sit), cab('Setor', soNome(r.sec)), cab('Função', soNome(r.fun)),
           cab('Atestados', fInt(T.n)), cab('Dias perdidos', fInt(T.dias)), cab('Atestados de horas', T.nh ? `${fInt(T.nh)} (${fHm(T.hm)})` : '0'),
           recs.some(x => x.mot) ? cab('Por motivo', motResumo(recs)) : null,
           AL.list.length ? cab('Alerta INSS (60 dias)', AL.list.map(x => `${x.status}: ${fInt(x.dias)} d, ${x.grp}${x.cat ? ' (' + x.cat + ')' : ''}`).join(' · ')) : null)),
@@ -3682,18 +3692,21 @@ function pagePront() {
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, `Atestados na base (${fInt(recs.length)})`), recs.length ? h('div', { class: 'pr-tab' }, filtravel(h('table', { class: 'ficha-hist' },
         h('thead', null, h('tr', null, ['Início', 'Fim', 'Tipo', 'Perda', 'CID', 'Motivo', 'Médico', 'Entidade'].map(t => h('th', null, t)))),
         h('tbody', null, recs.map(x => h('tr', null, h('td', null, fData(x.di)), h('td', null, fData(x.df) || '–'), h('td', null, x.isH ? 'Horas' : 'Atestado'), h('td', null, x.isH ? fHm(x.hm) : fInt(x.dias) + ' d'),
-          h('td', { title: cidSub(x.cid) || null }, x.cid || NC), h('td', { class: ehCat(x) ? 'ficha-cat' : '' }, motCurto(x)), h('td', null, x.med || '–'), h('td', null, entLabel(x)))))))) : h('p', { class: 'muted small' }, 'Nenhum atestado na base atual.')));
+          h('td', { title: cidSub(x.cid) || null }, x.cid || NC), h('td', { class: ehCat(x) ? 'ficha-cat' : '' }, motCurto(x)), h('td', null, x.medN || '–'), h('td', null, entLabel(x)))))))) : h('p', { class: 'muted small' }, 'Nenhum atestado na base atual.')));
     det.scrollTop = 0;
   };
+  const ops = (k, pre) => [{ v: '', t: 'Todas' }, ...[...new Set(todos.map(x => x.r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map(v => ({ v, t: pre + v }))];
+  const campo = (t, el) => h('label', { class: 'pr-c' }, h('span', null, t), el), sel = (k, l) => { const e = h('select', { onchange: ev => { PR[k] = ev.target.value; drawLista(); } }, l.map(o => h('option', { value: o.v }, o.t))); e.value = PR[k]; if (e.selectedIndex < 0) { PR[k] = ''; e.value = ''; } return e; };
+  const filtros = h('section', { class: 'card pr-top' },
+    campo('Colaborador', h('input', { type: 'search', class: 'pr-q', placeholder: 'Nome ou chapa', value: PR.q, oninput: debounce(e => { PR.q = e.target.value; drawLista(); }, 150) })),
+    campo('Status', sel('st', [{ v: '', t: 'Todos' }, ...STATUS.map(v => ({ v, t: v }))])), campo('Coligada', sel('col', ops('col', ''))), campo('Filial', sel('fil', ops('fil', ''))),
+    h('div', { class: 'pr-inf' }, info, limpar));
   drawLista(); drawDet();
-  return h('div', { class: 'pg pg-pront' },
-    h('section', { class: 'card' }, h('h2', { class: 'ct' }, 'Buscar colaborador'),
-      h('input', { type: 'search', class: 'pr-q', placeholder: 'Nome ou chapa', 'aria-label': 'Buscar por nome ou chapa', value: PR.q, oninput: debounce(e => { PR.q = e.target.value; drawLista(); }, 150) }),
-      selectCtl('Status', [{ v: '', t: 'Todos' }, ...STATUS.map(v => ({ v, t: v }))], PR.st, v => { PR.st = v; drawLista(); }), info, lista),
-    det);
+  add(pg, [filtros, h('section', { class: 'card pr-lc' }, lista), det]);
+  return pg;
 }
 
-const pageBen = () => withBar('ben', h('div', { class: 'pg pg-ben' }, cardInss(), cardEnc(), cardColab()), () => [
+const pageBen = () => withBar('ben', h('div', { class: 'pg pg-ben' }, cardInss(false), cardInss(true), cardEnc(), cardColab()), () => [
   h('label', { class: 'chk', title: 'Mostra na tabela só quem somou 10 dias ou mais do mesmo CID (ou de CIDs relacionados) nos últimos 60 dias' },
     h('input', { type: 'checkbox', checked: U.ben60, onchange: e => { U.ben60 = e.target.checked; refreshBody(); } }), h('b', null, 'Últimos 60 dias'), '(10+ dias do mesmo CID)'),
   selectCtl('CIDs relacionados', [{ v: 'full', t: 'Mesmo CID' }, { v: 'cat', t: 'Mesma categoria' }, { v: 'cap', t: 'Mesmo capítulo' }], U.inssRel, v => { U.inssRel = v; refreshBody(); }),
@@ -3726,7 +3739,7 @@ function pageHoras() {
   }
   const pessoas = [...pm.values()].map(g => {
     const w = g.wd.reduce((b, x, i) => x > g.wd[b] ? i : b, 0);
-    return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.fun || NI, n: g.n, dd: g.days.size, min: g.min, de: g.min, avg: g.min / g.n, wdf: DSEM_L[w] + ' (' + g.wd[w] + ')' };
+    return { pk: g.r.pk, nome: maskName(g.r), chapa: maskChapa(g.r), fun: g.r.funN || NI, n: g.n, dd: g.days.size, min: g.min, de: g.min, avg: g.min / g.n, wdf: DSEM_L[w] + ' (' + g.wd[w] + ')' };
   });
   const semHora = F.filter(r => !r.hm).length;
   const empty = !F.length && 'Nenhum atestado de horas na seleção atual (coluna TIPO = HORAS).';
@@ -3889,7 +3902,7 @@ function pageDados(onlyImport) {
 }
 
 /* ===== casca (barra lateral, topo, filtros), tela única, senha e bloqueio ===== */
-let elTitle, elSub, elUnit, elSel, elBody, elSide, elFBadge, elDrawer, elStage, gateTimer = null, lastAct = Date.now();
+let elTitle, elSub, elSel, elBody, elSide, elFBadge, elDrawer, elStage, gateTimer = null, lastAct = Date.now();
 const touch = () => { lastAct = Date.now(); };
 const PAGES = [
   ['var', 'Indicadores de absenteísmo', 'calfx'], ['dist', 'Distribuição', 'pie'], ['func', 'Função', 'briefcase'], ['med', 'Médicos', 'steth'],
@@ -3943,12 +3956,10 @@ function topbarEl() {
   elSub = h('p', { class: 'tb-sub' });
   elSel = h('div', { class: 'tb-sel noprint', 'aria-label': 'Seleção por clique' });
   elFBadge = h('b', { class: 'ib-badge', hidden: true });
-  elUnit = h('div', { class: 'units' });
   return h('header', { class: 'topbar' },
     h('div', { class: 'tb-l' }, elTitle, elSub),
     elSel,
     h('div', { class: 'tb-r noprint' },
-      elUnit,
       pode('importar') ? ibtn('upload', 'Importar planilha', pickFile) : null,
       hasData ? ibtn(U.mask ? 'eyeoff' : 'eye', U.mask ? 'Mostrar nomes' : 'Ocultar nomes', () => { U.mask = !U.mask; savePrefs(); renderApp(); }) : null,
       hasData ? ibtn('print', 'Imprimir', () => window.print()) : null,
@@ -3993,12 +4004,6 @@ function refreshHeader() {
   const n = hasData ? activeDims().length + (periodChanged() ? 1 : 0) : 0;
   if (elFBadge) { elFBadge.textContent = String(n); elFBadge.hidden = !n; }
   renderChips();
-  // Coligada e Filial no topo. Não são recriados a cada clique, para o menu aberto não fechar sozinho.
-  if (!hasData) { put(elUnit); elUnit._key = null; }
-  else if (elUnit._key !== S.dv) {
-    elUnit._key = S.dv;
-    put(elUnit, HEAD_DIMS.map(k => h('div', { class: 'unit' }, h('span', { class: 'unit-l' }, DIM(k).t), multiSelect(DIM(k), onFilterChange, { unit: true }))));
-  } else elUnit.querySelectorAll('.ms').forEach(m => m._sync && m._sync()); // rótulo desatualizado quando o filtro foi limpo por outro caminho
 }
 function gotoPage(k) { if (!paginas().some(p => p[0] === k)) return; U.tab = k; refreshHeader(); refreshBody(); if (elBody) elBody.scrollTop = 0; const rt = $('#root'); if (rt) rt.scrollTop = 0; window.scrollTo(0, 0); }
 function refreshBody() {
@@ -4011,8 +4016,8 @@ function refreshBody() {
   else if (!hasData) content = pageDados(true);
   else if (U.tab === 'dados') content = pageDados();
   else if (U.tab === 'pront') content = pagePront(); // busca em toda a base, sem os filtros do painel
-  else if (!getF(false, ALLX).length) content = h('div', { class: 'pg pg-msg' }, h('section', { class: 'card' }, emptyMsg('Nenhum atestado para os filtros selecionados.'),
-    h('p', { class: 'c' }, h('button', { type: 'button', class: 'btn primary', onclick: () => { clearFilters(); onFilterChange(); } }, 'Limpar filtros'))));
+  else if (!getF(false, ALLX).length) content = withBar(U.tab, h('div', { class: 'pg pg-msg' }, h('section', { class: 'card' }, emptyMsg('Nenhum atestado para os filtros selecionados.'),
+    h('p', { class: 'c' }, h('button', { type: 'button', class: 'btn primary', onclick: () => { clearFilters(); onFilterChange(); } }, 'Limpar todos os filtros')))));
   else content = PAGE_FN[U.tab]();
   put(elBody, content);
 }
@@ -4056,7 +4061,7 @@ function renderDrawer() {
             h('label', { class: 'fld' }, h('span', null, 'De'), h('input', { type: 'date', value: U.from, onchange: e => setRange(e.target.value, U.to, 'custom') })),
             h('label', { class: 'fld' }, h('span', null, 'Até'), h('input', { type: 'date', value: U.to, onchange: e => setRange(U.from, e.target.value, 'custom') })))),
         h('div', { class: 'dr-sec' }, h('h3', null, 'Dimensões'),
-          DRAWER_DIMS.filter(d => pode('cid') || !['cid', 'csub', 'mot'].includes(d.k)).filter(d => dimOptions(d.k).length > 1).map(d => multiSelect(d, onFilterChange, { inline: true }))),
+          DIMS.filter(d => pode('cid') || !['cid', 'csub', 'mot'].includes(d.k)).filter(d => dimOptions(d.k).length > 1).map(d => multiSelect(d, onFilterChange, { inline: true }))),
         h('div', { class: 'dr-sec' }, h('h3', null, 'CID'), selectCtl('Agrupar por', Object.entries(LVL).map(([v, t]) => ({ v, t })), U.cidLevel, v => { setCidLevel(v); onFilterChange(); }))),
       h('div', { class: 'dr-f' }, h('span', { class: 'dr-count' }),
         h('button', { type: 'button', class: 'btn dr-clear', onclick: () => { clearFilters(); onFilterChange(); renderDrawer(); } }, icon('x', 14), 'Limpar filtros'))));
@@ -4070,7 +4075,7 @@ function lock(reason) {
   document.querySelectorAll('dialog').forEach(d => d.dispatchEvent(new Event('cancel', { cancelable: true })));
   S.key = null; S.salt = null; S.records = []; S.meta = { imports: [] }; S.min = ''; S.max = ''; S.dv++;
   U.f = {}; U.fv++; U.x = {}; U.xv++; U.pg = {}; U.t = {}; dropFilterCache();
-  PR.q = ''; PR.st = ''; PR.pk = null;
+  PR.q = ''; PR.st = ''; PR.col = ''; PR.fil = ''; PR.pk = null;
   S.view = 'login';
   renderGate();
   const porque = { saiu: 'Você saiu da conta.', idle: N.on ? 'Você saiu por inatividade.' : 'Bloqueado por inatividade.', sessao: 'Sua sessão terminou. Entre de novo.', acesso: 'Seu acesso foi suspenso pelo administrador.' }[reason];
