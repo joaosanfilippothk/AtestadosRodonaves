@@ -508,7 +508,6 @@ body.free .page{padding:16px;overflow:visible}
 body.free .pg{display:flex;flex-direction:column}
 body.free .pg>*{min-height:auto}
 body.free .row2,body.free .pg-reinc .mid{display:flex;flex-direction:column}
-body.free .donut.dside{flex-direction:column}
 body.free .fbar-x{margin-left:0}
 body.free .kpis{flex-wrap:wrap}
 body.free .kpi,body.free .kpis.fit .kpi{flex:1 1 100%;height:auto;min-height:90px}
@@ -704,6 +703,13 @@ body.compact:not(.free) .pg-var,body.compact:not(.free) .pg-func,body.compact:no
   .tb-sub{color:var(--muted)}
   .tb-sub .linklike{display:none}
   .page{padding:0}
+  .tsearch{display:none!important}
+  /* no papel não há rolagem: a tabela ocupa a largura da folha e os textos quebram linha */
+  .tscroll,body.free .tscroll{overflow:visible}
+  .tscroll table{font-size:10px!important;table-layout:auto}
+  .tscroll th,.tscroll td{white-space:normal!important;max-width:none!important;padding:3px 4px!important;overflow-wrap:break-word}
+  .tscroll th,.tscroll .num{overflow-wrap:normal}.tscroll thead th{height:auto!important;font-size:10px!important;line-height:1.2}
+  .tscroll th button{font-size:10px;text-align:inherit}.tscroll .st{font-size:9px;white-space:normal}
   .card,.kpi{box-shadow:none;border:1px solid var(--border);break-inside:avoid}
 }
 
