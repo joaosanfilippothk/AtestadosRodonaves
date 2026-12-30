@@ -110,6 +110,7 @@ body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 /* ---- KPIs ---- */
 .kpis{display:flex;flex-wrap:nowrap;gap:12px;flex:none}
 .kpi{flex:0 0 250px;height:132px;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:12px 12px;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.kpi-b{border:0;font:inherit;cursor:pointer}.kpi-b:hover{box-shadow:0 0 0 2px var(--accent,#AFC55D),var(--shadow)}.kpi-b[aria-pressed=true]{box-shadow:0 0 0 3px var(--brand),var(--shadow)}
 .kpi-l{color:var(--brand);font-size:19px;font-weight:700;line-height:1.15}
 .kpi-v{color:var(--brand);font-size:52px;font-weight:700;line-height:1.1;margin-top:2px}
 .kpi-s{color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.25}
@@ -122,7 +123,8 @@ body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 .pg-var{grid-template-rows:auto minmax(0,1fr)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;min-height:0}
 .pg-func{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.pg-cid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pg-cid{grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.pg-cid .c-rankCid{grid-column:2;grid-row:1/3}.pg-cid .c-motivo{grid-column:1;grid-row:2}
+.ficha-cat{font-weight:700;color:#B4121F}
 .pg-hor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
 .pg-hor .kpis{grid-column:1/3}.pg-hor .c-horSem{grid-column:1;grid-row:2}.pg-hor .c-horDia{grid-column:1;grid-row:3}.pg-hor .c-horPes{grid-column:2;grid-row:2/4}
 .fichalink{font-weight:600;text-align:left}.fichatag{margin-left:6px;padding:1px 7px;border-radius:9px;background:#FFE7CE;color:#7A3E00;font-size:11px;font-weight:600}
@@ -697,7 +699,7 @@ const MODELO_COLS = [ // [cabeçalho, obrigatória, como preencher, exemplo, lar
   ['QTD_DIAS', 'Não', 'Dias de afastamento. Se ficar vazia, o painel calcula DTFINAL − DTINICIO + 1.', '3', 10],
   ['CID', 'Não', 'Código do CID-10, com ou sem ponto (M545 e M54.5 valem igual).', 'M54.5', 9, 't'],
   ['NOMEMEDICO', 'Não', 'Médico que emitiu o atestado.', 'DR. CARLOS SOUZA', 24],
-  ['MOTIVO_AFAST', 'Não', 'Motivo do afastamento.', 'DOENÇA', 16],
+  ['MOTIVO_AFAST', 'Não', 'Atestado médico, CAT típico ou CAT trajeto.', 'ATESTADO MÉDICO', 16],
   ['SEXO', 'Não', 'M ou F (também vale Masculino ou Feminino).', 'F', 8],
   ['ENTIDADE', 'Não', 'Emissor do atestado (hospital, clínica, UPA).', 'CLÍNICA VIDA E SAÚDE', 26],
 ];
@@ -1152,7 +1154,7 @@ const ALIASES = {
   QTD_DIAS: ['qtddias', 'qtdedias', 'quantidadedias', 'diasafastamento', 'dias'],
   CID: ['cid', 'cid10', 'codcid'],
   NOMEDMEDICO: ['nomedmedico', 'nomemedico', 'nomedomedico', 'medico'],
-  MOTIVO_AFAST: ['motivoafast', 'motivoafastamento', 'motivo'],
+  MOTIVO_AFAST: ['motivoafast', 'motivoafastamento', 'motivodoafastamento', 'motivoatestado', 'motivodoatestado', 'motivo'],
   COD_ENTIDADE: ['codentidade'],
   NOME_ENTIDADE: ['entidade', 'nomeentidade', 'emissor'],
   SEXO: ['sexo', 'genero'],
@@ -1482,6 +1484,33 @@ function applyDefaultPeriod() { const d = defaultPeriod(); U.from = d.from; U.to
 const periodChanged = () => { const d = defaultPeriod(); return U.from !== d.from || U.to !== d.to; };
 
 /* --- seleção por clique: cada gráfico/tabela filtra os demais, como no Power BI --- */
+// Teleconsulta: reconhecida pelo nome na coluna ENTIDADE. Aceita maiúsculas, acentos, hífen e espaços diferentes ("Tele-consulta", "CUIDAR+ON", "Cuidar Mais On").
+// "On" precisa ser palavra inteira, para "Cuidar Oncologia" não contar. Para incluir outra plataforma, acrescente aqui.
+const TELE_RE = /TELE[\W_]*(CONSULTA|MEDICINA)|\bCUIDAR[\W_]*(MAIS[\W_]*)?ON([\W_]*LINE)?\b|\bHELP[\W_]*GLOBAL[\W_]*BRA[SZ]IL\b|\bCLICOU[\W_]*CONSULTA|\bMEMED\b/;
+const _tele = new Map();
+function isTele(r) {
+  let v = _tele.get(r.ent);
+  if (v === undefined) _tele.set(r.ent, v = !!r.ent && TELE_RE.test(normTxt(r.ent).toUpperCase()));
+  return v;
+}
+const TELE_S = 'Teleconsulta';
+// Motivo do afastamento (coluna MOTIVO_AFAST), agrupado; aceita "CAT Típico", "C.A.T. - TIPICO", "Acidente de trajeto"...
+const MOT = { at: 'Atestado médico', tip: 'CAT típico', tra: 'CAT trajeto', cat: 'CAT sem tipo', out: 'Outros motivos' }, _mot = new Map();
+function motDe(r) {
+  let v = _mot.get(r.mot);
+  if (v === undefined) {
+    const t = normTxt(r.mot).toUpperCase();
+    _mot.set(r.mot, v = !t ? NI : /\bTRAJETO\b/.test(t) ? MOT.tra : /\bTIPIC[OA]\b/.test(t) ? MOT.tip : /\bC\.?A\.?T\b|ACIDENTE[\W_]*(DE|DO|NO)[\W_]*TRABALHO/.test(t) ? MOT.cat : /ATESTADO/.test(t) ? MOT.at : MOT.out);
+  }
+  return v;
+}
+const ehCat = r => { const m = motDe(r); return m === MOT.tip || m === MOT.tra || m === MOT.cat; };
+const motCurto = r => r.mot ? (motDe(r) === MOT.out ? r.mot : motDe(r)) : '–';
+// resumo por motivo de uma lista de atestados: "CAT típico: 2 (15 d) · Atestado médico: 5 (12 d)"; as CATs vêm primeiro
+function motResumo(recs) {
+  const ord = [MOT.tip, MOT.tra, MOT.cat, MOT.at, MOT.out, NI];
+  return groupBy(recs, motDe).sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k)).map(g => `${g.k}: ${fInt(g.n)} (${fInt(g.dias)} d)`).join(' · ');
+}
 const entLabel = r => r.ent || (r.ce ? 'Código ' + r.ce : NI);
 const XD = {
   ym: { t: 'Mês', get: r => r.ym },
@@ -1494,6 +1523,8 @@ const XD = {
   cl: { t: 'Grupo de CID', get: r => r.cid ? r.cid[0] : NC },
   hr: { t: 'Hora de início', get: r => r.isH && r.hs != null ? String(r.hs).padStart(2, '0') + 'h' : NI },
   ent: { t: 'Entidade', get: entLabel },
+  mt: { t: 'Motivo', get: motDe },
+  tel: { t: 'Tipo', get: r => isTele(r) ? TELE_S : 'Demais entidades' },
   med: { t: 'Médico', get: r => r.med || NI },
   pk: { t: 'Colaborador', get: r => r.pk },
 };
@@ -2154,7 +2185,7 @@ function multiSelect(dim, onChange, o = {}) {
 
 /* ===== páginas: cada uma cabe inteira em uma tela; clicar em barras, colunas, linhas e células filtra as demais ===== */
 const C1 = '#0A55A2', C2 = '#7F9A2E'; // azul e verde da marca; nos gráficos o verde é mais escuro que o do logotipo (#B1C55F) para ter contraste
-const mOf = id => U.m[id] || 'dias';
+const mOf = id => U.m[id] || (id === 'motivo' ? 'n' : 'dias');
 const mName = m => m === 'n' ? 'Atestados' : 'Dias perdidos';
 const mVal = (g, m) => m === 'n' ? g.n : g.dias;
 const metricSeg = (id, redraw) => seg([{ v: 'dias', t: 'Dias' }, { v: 'n', t: 'Atestados' }], mOf(id), v => { U.m[id] = v; redraw(); }, 'Métrica');
@@ -2495,12 +2526,18 @@ function cardEmisMedTabela() {
     }),
   });
 }
+function kpiTele() { // clicar filtra o painel só pelas teleconsultas; o número não muda com o próprio filtro
+  const F = getF(false, ['tel']), L = F.filter(isTele), sem = F.length > 0 && !F.some(r => r.ent), on = xHas('tel', TELE_S);
+  const k = kpi('Teleconsulta', sem ? '–' : fInt(L.length), sem ? 'coluna ENTIDADE vazia na planilha' : `${fPct(ratio(L.length, F.length))} dos atestados · ${fInt(L.reduce((s, r) => s + r.dias, 0))} dias`);
+  if (!L.length && !on) return k;
+  return h('button', { type: 'button', class: 'kpi kpi-b', 'aria-pressed': String(on), title: on ? 'Mostrar todos os atestados' : 'Filtrar só as teleconsultas', onclick: () => xPick({ tel: TELE_S }) }, [...k.childNodes]);
+}
 function pageMed() {
   const F = getF(), T = totals(F);
   const nMed = new Set(F.filter(r => r.med).map(r => r.med)).size, nEnt = new Set(F.map(entLabel).filter(e => e !== NI)).size;
   return withBar('med', h('div', { class: 'pg pg-med' },
     h('div', { class: 'kpis fit' }, kpi('Médicos', fInt(nMed), 'com atestado no filtro'), kpi('Entidades', fInt(nEnt), 'emissores distintos'),
-      kpi('Atestados', fInt(T.n), `${fInt(T.p)} colaboradores`), kpi('Dias Perdidos', fInt(T.dias), `${fDec2(ratio(T.dias, T.nd))} dias por atestado`)),
+      kpi('Atestados', fInt(T.n), `${fInt(T.p)} colaboradores`), kpi('Dias Perdidos', fInt(T.dias), `${fDec2(ratio(T.dias, T.nd))} dias por atestado`), kpiTele()),
     cardEntidade(), cardMedico(), cardEmisMedTabela()));
 }
 
@@ -2542,7 +2579,24 @@ function cardRankCid() {
     }),
   });
 }
-const pageCid = () => withBar('cid', h('div', { class: 'pg pg-cid' }, cardTop5(), cardRankCid()));
+function cardMotivo() {
+  const F = getF(false, ['mt']), T = totals(F), G = new Map(groupBy(F, motDe).map(g => [g.k, g])), C = F.filter(ehCat), z = { n: 0, dias: 0, p: 0 };
+  const L = [[MOT.at, C1], [MOT.tip, RED], [MOT.tra, AMB], [MOT.cat, '#7A0010'], [MOT.out, '#0E9F8E'], [NI, '#9CA3AF']].filter(([k], i) => i < 3 || G.has(k)).map(([k, c]) => ({ k, c, g: G.get(k) || z }));
+  return chartCard('motivo', 'Motivo do afastamento', {
+    ctl: d => [metricSeg('motivo', d)],
+    sub: () => F.some(r => r.mot) ? `Com CAT: ${fInt(C.length)} atestados (${fPct(ratio(C.length, T.n))}) · ${fInt(C.reduce((t, r) => t + r.dias, 0))} dias · ${fInt(new Set(C.map(r => r.pk)).size)} colaboradores` : '',
+    empty: () => !F.length ? SEM_SEL : !F.some(r => r.mot) && 'A planilha importada está sem a coluna de motivo (MOTIVO_AFAST) ou ela está vazia.',
+    body: () => chartBox((box, W, H) => {
+      const m = mOf('motivo'), base = m === 'n' ? T.n : T.dias;
+      colChart(box, W, H, {
+        cats: L.map(x => ({ label: x.k === NI ? 'Sem' : x.k.split(' ')[0], sub: x.k === NI ? 'motivo' : x.k.split(' ').slice(1).join(' '), full: x.k === NI ? 'Sem motivo informado' : x.k, tip: [{ v: fInt(x.g.n), l: 'atestados' }, { v: fInt(x.g.dias), l: 'dias perdidos' }, { v: fInt(x.g.p), l: 'colaboradores' }] })), ints: true, valName: mName(m), aria: 'Atestados por motivo do afastamento',
+        series: [{ name: mName(m), color: C1, colors: L.map(x => x.c), values: L.map(x => mVal(x.g, m)), fmt: v => `${fInt(v)} · ${fPct(ratio(v, base))}` }],
+        any: xAny('mt'), isSel: i => xHas('mt', L[i].k), onPick: (i, si, add) => xPick({ mt: L[i].k }, add), onCat: (i, add) => xPick({ mt: L[i].k }, add),
+      });
+    }),
+  });
+}
+const pageCid = () => withBar('cid', h('div', { class: 'pg pg-cid' }, cardTop5(), cardRankCid(), cardMotivo()));
 
 /* ---------- Beneficiários ---------- */
 function colabTable(F) {
@@ -2639,12 +2693,13 @@ function inssCalc(rows, rel = U.inssRel) {
     if (isoN(a) < x.first) x.first = isoN(a);
     if (isoN(b) > x.last) x.last = isoN(b);
     if (r.di >= x.r.di) x.r = r;
-    x.det.push({ di: r.di, fim: isoN(r.en), cid: r.cid, tot: r.en - r.dn + 1, naJan: b - a + 1 });
+    x.det.push({ di: r.di, fim: isoN(r.en), cid: r.cid, tot: r.en - r.dn + 1, naJan: b - a + 1, mot: motCurto(r), cat: ehCat(r) });
   }
   const list = [...m.values()].map(x => {
     x.dias = x.days.size;
     x.det.sort((p, q) => p.di.localeCompare(q.di));
-    x.detTxt = x.det.map(d => `${fData(d.di)} ${d.cid}: ${d.naJan === d.tot ? fInt(d.tot) + ' d' : fInt(d.naJan) + ' de ' + fInt(d.tot) + ' d'}`).join(' · ')
+    x.cat = [...new Set(x.det.filter(d => d.cat).map(d => d.mot))].join(' e '); x.nCat = x.det.filter(d => d.cat).length;
+    x.detTxt = x.det.map(d => `${fData(d.di)} ${d.cid}: ${d.naJan === d.tot ? fInt(d.tot) + ' d' : fInt(d.naJan) + ' de ' + fInt(d.tot) + ' d'}${d.cat ? ' (' + d.mot + ')' : ''}`).join(' · ')
       + (x.det.reduce((t, d) => t + d.naJan, 0) > x.days.size ? ' (dias sobrepostos contados uma vez)' : '');
     return x;
   }).filter(x => x.dias >= INSS_MIN).map(x => ({ ...x, inss: x.dias > INSS_LIM, status: x.dias > INSS_LIM ? 'Avaliar INSS' : 'Atenção' }))
@@ -2674,9 +2729,9 @@ function cardInss() {
     body: () => hbarList('inss', Rr.list.map(x => {
       const ja = enc.has(x.pk), c = x.inss ? RED : AMB;
       return { key: x.pk, label: maskName(x.r), badge: ja ? 'Encaminhado' : x.status, badgeCls: ja ? 'ok' : x.inss ? 'inss' : 'att', v: x.dias, vt: `${fInt(x.dias)} d`, color: c,
-        sub: `${x.grp} · ${[...x.cids].join(', ')} · ${fInt(x.n)} atestado(s)`,
+        sub: `${x.grp} · ${[...x.cids].join(', ')} · ${fInt(x.n)} atestado(s)${x.cat ? ' · ' + x.cat : ''}`,
         tip: [{ c, v: `${fInt(x.dias)} dias`, l: x.status }, { v: [...x.cids].join(', '), l: `CIDs (grupo ${x.grp})` }, { v: fInt(x.n), l: 'atestados' },
-          ...x.det.map(d => ({ v: d.naJan === d.tot ? `${fInt(d.tot)} d` : `${fInt(d.naJan)} de ${fInt(d.tot)} d`, l: `${fData(d.di)} · ${d.cid}` })), { v: x.r.fun || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir o dossiê' }] };
+          ...x.det.map(d => ({ v: d.naJan === d.tot ? `${fInt(d.tot)} d` : `${fInt(d.naJan)} de ${fInt(d.tot)} d`, l: `${fData(d.di)} · ${d.cid}${d.cat ? ' · ' + d.mot : ''}` })), { v: x.r.fun || NI, l: '' }, { v: ja ? 'Já encaminhado ao INSS' : 'Clique', l: ja ? '' : 'para abrir o dossiê' }] };
     }), { max: INSS_LIM + 1, mark: INSS_LIM, onPick: k => abrirFicha(k) }),
     note: () => 'Linha tracejada = 15 dias. Clique no colaborador para abrir o dossiê e registrar o encaminhamento.',
   });
@@ -2697,6 +2752,8 @@ function cardEnc() {
     note: () => `INSS: ${fInt(E.ntep.size)} com NTEP · clique numa coluna para destacar os colaboradores na tabela.`,
   });
 }
+// o que a análise precisa saber quando há CAT na soma do alerta
+const catAviso = x => x.cat ? `${fInt(x.nCat)} de ${fInt(x.n)} atestado(s) com ${x.cat}: avaliar se o encaminhamento é acidentário (relacionado ao trabalho).` : '';
 function getAcoes(pk) { // lista de ações do colaborador; converte o formato antigo (um item fixo por especialidade)
   const f = S.meta.fichas && S.meta.fichas[pk];
   if (!f) return [];
@@ -2893,15 +2950,16 @@ function fichaPdf(recs, AL, a, r0) {
   sec('Histórico de afastamentos (planilha importada)');
   const T = totals(recs);
   para('Totais', `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''} · dados até ${fData(S.max)}`);
-  for (const x of AL.list) para(`Alerta INSS (${x.status}) · últimos 60 dias (${fData(AL.from)} a ${fData(AL.to)})`, `${fInt(x.dias)} dias do grupo ${x.grp} (${[...x.cids].join(', ')}): ${x.detTxt}`);
-  const lst = recs.slice(0, 10), hc = [['Início', .11], ['Fim', .11], ['Tipo', .1], ['Perda', .09], ['CID', .09], ['Médico', .27], ['Entidade', .23]];
+  if (recs.some(r => r.mot)) para('Por motivo do afastamento', motResumo(recs));
+  for (const x of AL.list) para(`Alerta INSS (${x.status}) · últimos 60 dias (${fData(AL.from)} a ${fData(AL.to)})`, `${fInt(x.dias)} dias do grupo ${x.grp} (${[...x.cids].join(', ')}): ${x.detTxt}${x.cat ? '. ' + catAviso(x) : ''}`);
+  const lst = recs.slice(0, 10), hc = [['Início', .105], ['Fim', .105], ['Tipo', .09], ['Perda', .08], ['CID', .075], ['Motivo', .155], ['Médico', .21], ['Entidade', .18]];
   const hHead = table(hc, 14);
   need(13 + 15 + 14);
   P.text(M, y + 8, `Últimos atestados (${lst.length} de ${fInt(recs.length)})`, { size: 8.5, bold: true }); y += 13;
   hHead();
   for (const r of lst) {
     if (y + 14 > BOT) { newPage(); hHead(); }
-    const v = [fData(r.di), fData(r.df), r.isH ? 'Horas' : 'Atestado', r.isH ? fHm(r.hm) : fInt(r.dias) + ' d', r.cid || '–', r.med || '', entLabel(r)];
+    const v = [fData(r.di), fData(r.df), r.isH ? 'Horas' : 'Atestado', r.isH ? fHm(r.hm) : fInt(r.dias) + ' d', r.cid || '–', motCurto(r), r.med || '', entLabel(r)];
     let x = M;
     v.forEach((t, i) => { P.text(x + 4, y + 10, t, { size: 8, maxW: W * hc[i][1] - 8 }); x += W * hc[i][1]; });
     y += 14;
@@ -2984,7 +3042,7 @@ async function abrirFicha(pk) {
   const drawAlertas = () => put(alertasEl, alerta.map(x => h('button', { type: 'button', class: 'warn fichawarn alerta-b' + (alSel === x ? ' on' : ''), 'aria-pressed': String(alSel === x),
     title: 'Clique para ver só os atestados que entram nesta soma', onclick: () => { alSel = alSel === x ? null : x; drawAlertas(); drawHist(); } },
     icon('alert', 16), h('span', null, h('b', null, `${x.status}: ${fInt(x.dias)} dias`), ` do grupo ${x.grp} (${[...x.cids].join(', ')}) entre ${fData(x.first)} e ${fData(x.last)}. `,
-      h('u', null, alSel === x ? 'Ver histórico completo' : 'Ver atestados contabilizados')))));
+      x.cat ? h('b', null, catAviso(x) + ' ') : null, h('u', null, alSel === x ? 'Ver histórico completo' : 'Ver atestados contabilizados')))));
   const drawHist = () => {
     if (alSel) {
       const soma = alSel.det.reduce((t, d) => t + d.naJan, 0);
@@ -2992,8 +3050,8 @@ async function abrirFicha(pk) {
         h('div', { class: 'ficha-ht' }, h('b', null, `Atestados contabilizados no alerta · grupo ${alSel.grp}`),
           h('button', { type: 'button', class: 'linklike small', onclick: () => { alSel = null; drawAlertas(); drawHist(); } }, 'Ver histórico completo')),
         h('table', { class: 'ficha-hist' },
-          h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Fim'), h('th', null, 'CID'), h('th', { class: 'num' }, 'Dias do atestado'), h('th', { class: 'num' }, 'Contados'))),
-          h('tbody', null, alSel.det.map(d => h('tr', null, h('td', null, fData(d.di)), h('td', null, fData(d.fim)), h('td', null, d.cid),
+          h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Fim'), h('th', null, 'CID'), h('th', null, 'Motivo'), h('th', { class: 'num' }, 'Dias do atestado'), h('th', { class: 'num' }, 'Contados'))),
+          h('tbody', null, alSel.det.map(d => h('tr', null, h('td', null, fData(d.di)), h('td', null, fData(d.fim)), h('td', null, d.cid), h('td', { class: d.cat ? 'ficha-cat' : '' }, d.mot),
             h('td', { class: 'num' }, fInt(d.tot) + ' d'), h('td', { class: 'num' }, fInt(d.naJan) + ' d'))))),
         h('p', { class: 'muted small' }, `Soma na janela de 60 dias (${fData(AL.from)} a ${fData(AL.to)}): ${fInt(alSel.dias)} dias`
           + (soma > alSel.dias ? ' (dias sobrepostos contados uma vez)' : '') + '. Só contam atestados do tipo "Atestado" (atestado de horas não entra).'));
@@ -3002,9 +3060,10 @@ async function abrirFicha(pk) {
     put(histBox,
       h('div', { class: 'ficha-ht' }, h('b', null, 'Histórico de atestados')),
       h('table', { class: 'ficha-hist' },
-        h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'))),
+        h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'), h('th', null, 'Motivo'))),
         h('tbody', null, recs.slice(0, 8).map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
-          h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC))))),
+          h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC), h('td', { class: ehCat(r) ? 'ficha-cat' : '' }, motCurto(r)))))),
+      recs.some(r => r.mot) ? h('p', { class: 'small' }, h('b', null, 'Por motivo: '), motResumo(recs)) : null,
       recs.length > 8 ? h('p', { class: 'muted small' }, `Mostrando os 8 mais recentes de ${fInt(recs.length)}.`) : null);
   };
   drawAlertas(); drawHist();
@@ -3291,15 +3350,16 @@ function pagePront() {
         r.fora ? h('p', { class: 'warn' }, icon('alert', 16), 'Este colaborador não está na planilha importada mais recente. Os registros dele continuam guardados.') : null,
         h('div', { class: 'pr-cab' }, cab('Chapa', maskChapa(r)), cab('Coligada', r.col), cab('Filial', r.fil), cab('Situação', r.sit), cab('Setor', r.sec), cab('Função', r.fun),
           cab('Atestados', fInt(T.n)), cab('Dias perdidos', fInt(T.dias)), cab('Atestados de horas', T.nh ? `${fInt(T.nh)} (${fHm(T.hm)})` : '0'),
-          AL.list.length ? cab('Alerta INSS (60 dias)', AL.list.map(x => `${x.status}: ${fInt(x.dias)} d, ${x.grp}`).join(' · ')) : null)),
+          recs.some(x => x.mot) ? cab('Por motivo', motResumo(recs)) : null,
+          AL.list.length ? cab('Alerta INSS (60 dias)', AL.list.map(x => `${x.status}: ${fInt(x.dias)} d, ${x.grp}${x.cat ? ' (' + x.cat + ')' : ''}`).join(' · ')) : null)),
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, `Documentos (${fInt(docsDe(pk).length)})`), listaDocs(pk, redraw)),
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, 'Status e ações'), linha.length ? h('ul', { class: 'docs' }, linha.map(x => h('li', null, h('div', null, h('b', null, x.t, x.st ? h('span', { class: 'st ok' }, x.st) : null),
         x.x.filter(Boolean).map(t => h('span', { class: 'small' }, t))), h('span', { class: 'muted small' }, (x.at || '').length > 10 ? fmtDT(x.at) : fData(x.at)))))
         : h('p', { class: 'muted small' }, 'Nenhum status ou ação registrados ainda.')),
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, `Atestados na base (${fInt(recs.length)})`), recs.length ? h('div', { class: 'pr-tab' }, h('table', { class: 'ficha-hist' },
-        h('thead', null, h('tr', null, ['Início', 'Fim', 'Tipo', 'Perda', 'CID', 'Médico', 'Entidade'].map(t => h('th', null, t)))),
+        h('thead', null, h('tr', null, ['Início', 'Fim', 'Tipo', 'Perda', 'CID', 'Motivo', 'Médico', 'Entidade'].map(t => h('th', null, t)))),
         h('tbody', null, recs.map(x => h('tr', null, h('td', null, fData(x.di)), h('td', null, fData(x.df) || '–'), h('td', null, x.isH ? 'Horas' : 'Atestado'), h('td', null, x.isH ? fHm(x.hm) : fInt(x.dias) + ' d'),
-          h('td', { title: cidSub(x.cid) || null }, x.cid || NC), h('td', null, x.med || '–'), h('td', null, entLabel(x))))))) : h('p', { class: 'muted small' }, 'Nenhum atestado na base atual.')));
+          h('td', { title: cidSub(x.cid) || null }, x.cid || NC), h('td', { class: ehCat(x) ? 'ficha-cat' : '' }, motCurto(x)), h('td', null, x.med || '–'), h('td', null, entLabel(x))))))) : h('p', { class: 'muted small' }, 'Nenhum atestado na base atual.')));
     det.scrollTop = 0;
   };
   drawLista(); drawDet();
@@ -3450,6 +3510,8 @@ function showDefs() {
     h('li', null, h('b', null, 'Top 4 CID: '), 'os grupos M (osteomuscular), S e T (lesões) e F (transtornos mentais) somados, por atestados ou dias. Os demais CIDs aparecem no ranking ao lado.'),
     h('li', null, h('b', null, 'Alerta INSS (60 dias): '), 'conta os dias de calendário dos registros do tipo "Atestado" (atestado de horas não entra) que caem nos 60 dias que terminam na data mais recente da planilha (dias fora da janela e dias repetidos não contam), por colaborador e CID (mesma categoria, ex.: M54.2 e M54.5, ou mesmo capítulo). 10 dias ou mais entram na lista; mais de 15 dias = "Avaliar INSS".'),
     h('li', null, h('b', null, 'Encaminhamentos: '), 'colaboradores com o status ou ao menos uma ação de cada tipo na ficha (Médico do Trabalho, Fisioterapia, INSS); NTEP é marcado na ação de INSS.'),
+    h('li', null, h('b', null, 'Motivo do afastamento: '), 'coluna MOTIVO_AFAST, agrupada em Atestado médico, CAT típico e CAT trajeto (página CID). O motivo não muda a soma do Alerta INSS; quando há CAT na soma, a ficha avisa.'),
+    h('li', null, h('b', null, 'Teleconsulta: '), 'atestados cuja ENTIDADE contém teleconsulta, telemedicina, Cuidar+On, Help Global Brazil, Clicou Consulta ou Memed (página Médicos). Vale para atestados de dia inteiro e de horas.'),
     h('li', null, h('b', null, 'Dia da semana: '), 'dia de DTINICIO.'),
     h('li', null, h('b', null, 'Intervalo entre atestados: '), 'início do atestado seguinte − fim do anterior, por colaborador, respeitando os filtros. Até 1 dia de diferença é tratado como prorrogação.'),
     h('li', null, h('b', null, 'Tempo de entrega: '), 'exige a coluna opcional DTENTREGA; sem ela o indicador não é calculado.')) });
