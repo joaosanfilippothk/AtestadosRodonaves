@@ -690,6 +690,16 @@ body.compact:not(.free) .pg-var,body.compact:not(.free) .pg-func,body.compact:no
 body.compact:not(.free) .fbar{padding:9px 18px 8px}body.compact:not(.free) .fbar:not([hidden])+.page{padding-top:2px}body.compact:not(.free) .fbar .fbtn{padding:6px 14px;font-size:13.5px}body.compact:not(.free) .fbar .xchip{padding:5px 9px;font-size:12px}
 body.compact:not(.free) .ib.tbt{width:auto;height:32px;padding:0 10px;font-size:12px;gap:6px}
 body.free .fbar{padding:14px 16px 0}body.free .tb-div{display:none}body.free .ib.tbt{padding:0 11px}
+.pg-restr{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.pg-restr .c-rsTab{grid-column:1/3}
+.mi-n{margin-left:auto;min-width:22px;padding:0 6px;border-radius:11px;background:#B4121F;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.rs-al{height:100%;overflow:auto;display:grid;gap:10px;align-content:start}body.free .rs-al{height:auto;overflow:visible}
+.rs-i{display:grid;gap:3px;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.rs-i:hover{border-color:var(--brand)}
+.rs-i.fim{background:#FFF8F0}.rs-i.venc{background:#FEF3F4}.rs-h{display:flex;justify-content:space-between;gap:10px;align-items:center}.rs-sem{color:#B4121F}
+.rs-f .ficha-row label.chk,.rs-f .chk{display:inline-flex;gap:8px;align-items:center;justify-self:start}.rs-f input[type=number],.rs-f input[type=text],.rs-f input[type=search]{width:100%;box-sizing:border-box;font:inherit;padding:9px 12px;min-height:38px}
+@media print{.c-rsTab table{font-size:9px!important}}
+.fbar .fbar-x:has(>.btn){background:none;border:0;padding:0;box-shadow:none}
+.dlg.wide.rs-dlg{width:min(820px,96vw)}.ficha.rs-f{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.ficha-row.rs-3{grid-template-columns:repeat(3,minmax(0,1fr))}.rs-ach{display:grid;gap:4px}
+@media (max-width:640px){.rs-f .ficha-row{grid-template-columns:minmax(0,1fr)}}
 /* impressão: folha A4 em pé; os gráficos já são desenhados na largura da folha */
 @page{size:A4 portrait;margin:12mm}
 body.printing #root{width:700px}body.printing .page{padding:0}
@@ -786,6 +796,7 @@ function sv(tag, attrs, ...kids) {
 }
 
 const ICONS = {
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   rank: '<path d="M4 6h16M4 12h11M4 18h6"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   upload: '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>',
@@ -3517,6 +3528,7 @@ async function abrirFicha(pk) {
     h('div', { class: 'ficha-col' },
       h('p', { class: 'sub' }, [maskName(r0), ' · chapa ', maskChapa(r0), ' · ', soNome(r0.fun) || NI].join('')),
       h('p', { class: 'sub' }, `${fInt(T.n)} atestados · ${fInt(T.dias)} dias perdidos${T.nh ? ' · ' + fHm(T.hm) + ' em atestados de horas' : ''}`),
+      restrDe(pk).filter(x => x.st !== 'enc' && x.st !== 'prog').map(x => h('p', { class: 'warn' }, icon('alert', 16), h('span', null, h('b', null, 'Restrição de função '), `até ${fData(x.fim)} (${rsPrazo(x)}): ${x.ativ}`))),
       alerta.length ? alertasEl : null,
       alerta.length ? h('p', { class: 'muted small' }, `Alerta INSS: últimos 60 dias da base (${fData(AL.from)} a ${fData(AL.to)}). Clique no alerta para ver os atestados que entram na soma.`) : null,
       histBox,
@@ -3586,9 +3598,9 @@ function pessoaDe(pk) { // dados cadastrais; se a pessoa saiu da planilha, usa a
 async function gravarFicha(pk, patch, msg = 'Salvando…', antes) { // antes: a ficha como estava quando a tela abriu
   if (N.on) return gravarFichaNuvem(pk, patch, msg, antes);
   const prev = S.meta.fichas, cur = fichaDe(pk) || {}, p = pessoasBase().get(pk);
-  const f = { acoes: getAcoes(pk), docs: cur.docs || [], status: cur.status || '', hist: cur.hist || [], id: p ? snapDe(p.r) : cur.id, ...patch, at: agora() };
+  const f = { acoes: getAcoes(pk), docs: cur.docs || [], status: cur.status || '', hist: cur.hist || [], restr: cur.restr || [], id: p ? snapDe(p.r) : cur.id, ...patch, at: agora() };
   S.meta.fichas = { ...(prev || {}), [pk]: f };
-  if (!f.acoes.length && !f.docs.length && !f.status && !f.hist.length) delete S.meta.fichas[pk];
+  if (!f.acoes.length && !f.docs.length && !f.status && !f.hist.length && !f.restr.length) delete S.meta.fichas[pk];
   busy(msg);
   try { await saveVault(); busy(); return true; }
   catch (e) { S.meta.fichas = prev; busy(); await saveError(e); return false; }
@@ -3605,7 +3617,7 @@ function religarFichas(fichas) {
   const out = {};
   const junta = (pk, f) => {
     const t = out[pk];
-    out[pk] = t ? { ...t, acoes: [...(t.acoes || []), ...(f.acoes || [])], docs: [...(t.docs || []), ...(f.docs || [])], hist: [...(t.hist || []), ...(f.hist || [])], status: t.status || f.status || '' } : f;
+    out[pk] = t ? { ...t, acoes: [...(t.acoes || []), ...(f.acoes || [])], docs: [...(t.docs || []), ...(f.docs || [])], hist: [...(t.hist || []), ...(f.hist || [])], restr: [...(t.restr || []), ...(f.restr || [])], status: t.status || f.status || '' } : f;
   };
   for (const [pk, f] of Object.entries(fichas)) {
     let novo = !base.has(pk) && f.id ? idx.get(chave(f.id)) : null;
@@ -3751,6 +3763,161 @@ async function gerarDocumento(pk, recs, AL, a) {
   if (await addDoc(pk, f.nome, 'application/pdf', f.bytes, 'Ficha gerada')) toast('Ficha baixada em PDF e guardada no prontuário.', 'ok');
 }
 
+/* ===== Restritos: restrição de função por um período, conforme a avaliação do médico (guardada na ficha do colaborador) ===== */
+const RS_AVISO = 5; // dias antes do fim em que o alerta aparece
+const RS_ST = { ativa: 'Em restrição', fim: 'Terminando', venc: 'Prazo vencido', prog: 'Programada', enc: 'Encerrada' }, RS_CLS = { ativa: 'med', fim: 'att', venc: 'inss', prog: 'fis', enc: 'ok' };
+const RS_AV = [['mt', 'Médico do trabalho'], ['ma', 'Médico assistente']];
+const rsFalta = x => dayN(x.fim) - dayN(hojeIso());
+const rsSit = x => x.enc ? 'enc' : x.ini > hojeIso() ? 'prog' : rsFalta(x) < 0 ? 'venc' : rsFalta(x) <= RS_AVISO ? 'fim' : 'ativa';
+const rsAtiva = x => x.st === 'ativa' || x.st === 'fim';
+const rsChip = st => h('span', { class: 'st s0 ' + RS_CLS[st] }, RS_ST[st]);
+const rsDias = n => `${fInt(n)} ${n === 1 ? 'dia' : 'dias'}`;
+const rsPrazo = x => { const d = rsFalta(x); return x.st === 'enc' ? `encerrada em ${fData(x.enc)}` : x.st === 'prog' ? `começa em ${fData(x.ini)}` : d < 0 ? `venceu há ${rsDias(-d)}` : d === 0 ? 'termina hoje' : `${d === 1 ? 'falta' : 'faltam'} ${rsDias(d)}`; };
+const rsAval = v => !v || (!v.na && !v.data) ? 'Sem agendamento' : v.na ? 'Não aplicado' : fData(v.data) + (v.hora ? ' às ' + v.hora : '');
+const rsSemAg = v => !v || (!v.na && !v.data);
+const restrDe = pk => ((fichaDe(pk) || {}).restr || []).map(x => ({ ...x, pk, st: rsSit(x) }));
+const restrTodas = () => Object.keys(S.meta.fichas || {}).flatMap(restrDe).map(x => ({ ...x, r: pessoaDe(x.pk) }));
+// Alerta: faltam 5 dias ou menos, ou já venceu e ninguém encerrou nem prorrogou
+function restrAlertas(L) {
+  const ult = new Map();
+  for (const x of L) if (!x.enc && (!ult.has(x.pk) || x.fim > ult.get(x.pk))) ult.set(x.pk, x.fim);
+  return L.filter(x => (x.st === 'fim' || x.st === 'venc') && ult.get(x.pk) === x.fim).sort((a, b) => a.fim.localeCompare(b.fim) || a.r.nome.localeCompare(b.r.nome, 'pt-BR'));
+}
+const RS_PES = ['col', 'fil', 'sec', 'fun', 'sex', 'fx', 'sit']; // filtros do cadastro; os demais (CID, médico…) valem pelos atestados da pessoa
+const rsVal = (r, k) => k === 'sec' ? r.secN || soNome(r.sec) || NI : k === 'fun' ? r.funN || soNome(r.fun) || NI : r[k] || NI;
+function restrFiltradas(sem) {
+  const act = DIMS.filter(d => d.k !== sem && U.f[d.k] && U.f[d.k].size), pes = act.filter(d => RS_PES.includes(d.k)), ats = act.filter(d => !RS_PES.includes(d.k) && d.k !== 'ym'), xa = ALLX.filter(xAny), ym = act.some(d => d.k === 'ym') ? [...U.f.ym] : null;
+  const pks = ats.length || xa.length ? new Set(S.records.filter(r => ats.every(d => U.f[d.k].has(dimVal(r, d.k))) && xa.every(d => U.x[d].has(XD[d].get(r)))).map(r => r.pk)) : null;
+  const per = periodChanged();
+  return restrTodas().filter(x => {
+    const fim = x.enc && x.enc < x.fim ? x.enc : x.fim;
+    return pes.every(d => U.f[d.k].has(rsVal(x.r, d.k))) && (!pks || pks.has(x.pk)) && (!per || ((!U.from || fim >= U.from) && (!U.to || x.ini <= U.to))) && (!ym || ym.some(m => x.ini.slice(0, 7) <= m && fim.slice(0, 7) >= m));
+  });
+}
+const rsPessoas = L => new Set(L.map(x => x.pk)).size;
+const RS_VIS = { sec: 'Setor', fun: 'Função', fil: 'Filial', mes: 'Mês' };
+function cardRsGraf() {
+  const v = U.rsVis || 'sec', L = restrFiltradas(v === 'mes' ? null : v), at = L.filter(rsAtiva);
+  return chartCard('rsGraf', 'Colaboradores Restritos', {
+    ctl: () => [seg(Object.entries(RS_VIS).map(([k, t]) => ({ v: k, t })), v, x => { U.rsVis = x; refreshBody(); }, 'Ver por')],
+    sub: v === 'mes' ? 'Colaboradores com restrição em cada mês, nos últimos 12 meses' : `Quem está em restrição hoje, por ${RS_VIS[v].toLowerCase()} · clique para filtrar`,
+    empty: () => (v === 'mes' ? !L.length : !at.length) && 'Nenhum colaborador em restrição nesta seleção.',
+    body: () => {
+      if (v === 'mes') {
+        const ms = []; let m = hojeIso().slice(0, 7); for (let i = 0; i < 12; i++) { ms.unshift(m); m = prevYm(m); }
+        const n = ms.map(m => rsPessoas(L.filter(x => { const f = x.enc && x.enc < x.fim ? x.enc : x.fim; return x.ini.slice(0, 7) <= m && f.slice(0, 7) >= m && x.ini <= hojeIso(); })));
+        return chartBox((box, W, H) => colChart(box, W, H, { cats: ms.map(m => ({ label: m.slice(5) + '/' + m.slice(2, 4), full: m })), ints: true, valName: 'Colaboradores', aria: 'Colaboradores em restrição por mês', series: [{ name: 'Colaboradores', color: C1, values: n }], isSel: () => false }));
+      }
+      const g = new Map(); for (const x of at) { const k = rsVal(x.r, v); if (!g.has(k)) g.set(k, new Set()); g.get(k).add(x.pk); }
+      const f = U.f[v], any = !!(f && f.size);
+      return hbarList('rsGraf', [...g].map(([k, q]) => ({ key: k, label: v === 'fil' ? 'Filial ' + k : k, v: q.size, vt: fInt(q.size), color: C1, tip: [{ v: fInt(q.size), l: q.size === 1 ? 'colaborador em restrição' : 'colaboradores em restrição' }] })).sort((a, b) => b.v - a.v || a.label.localeCompare(b.label, 'pt-BR', { numeric: true })), {
+        livre: 30, any, isSel: k => any && f.has(k),
+        onPick: (k, add) => { const n = new Set(add && f ? f : []); if (add ? n.has(k) : any && f.size === 1 && f.has(k)) n.delete(k); else n.add(k); if (n.size) U.f[v] = n; else delete U.f[v]; onFilterChange(); },
+      });
+    },
+  });
+}
+function cardRsAlerta(L) {
+  const A = restrAlertas(L);
+  return chartCard('rsAl', 'Restrições Terminando', {
+    sub: `Faltam ${RS_AVISO} dias ou menos, ou o prazo já venceu · clique para agendar a próxima avaliação, prorrogar ou encerrar`,
+    empty: () => !A.length && `Nenhuma restrição termina nos próximos ${RS_AVISO} dias.`,
+    body: () => h('div', { class: 'rs-al' }, A.map(x => h('button', { type: 'button', class: 'rs-i ' + x.st, onclick: () => abrirRestr(x.pk, x.id) },
+      h('span', { class: 'rs-h' }, h('b', null, maskName(x.r)), h('span', { class: 'st s0 ' + RS_CLS[x.st] }, rsPrazo(x))),
+      h('span', { class: 'muted small' }, `Chapa ${maskChapa(x.r)} · fim em ${fData(x.fim)}`),
+      RS_AV.map(([k, t]) => h('span', { class: 'small' }, t + ': ', h('b', { class: rsSemAg(x[k]) ? 'rs-sem' : '' }, rsAval(x[k])))), x.obs ? h('span', { class: 'small' }, 'Anotações: ' + x.obs) : null))),
+  });
+}
+function cardRsTabela(L) {
+  const pap = document.body.classList.contains('printing'); // no papel as anotações vão junto das atividades, para a tabela caber na folha
+  const v = U.rsTab || 'ab', T = L.filter(x => v === 'todas' || (v === 'enc') === (x.st === 'enc'));
+  return chartCard('rsTab', 'Restrições Registradas', {
+    ctl: () => [seg([{ v: 'ab', t: 'Em aberto' }, { v: 'enc', t: 'Encerradas' }, { v: 'todas', t: 'Todas' }], v, x => { U.rsTab = x; refreshBody(); }, 'Mostrar')],
+    sub: `Clique no nome para ver ou editar${U.mask ? ' · nomes ocultos' : ''}`,
+    empty: () => !T.length && (restrTodas().length ? 'Nenhuma restrição nesta seleção.' : pode('editar') ? 'Nenhuma restrição registrada ainda. Clique em "Nova restrição" para começar.' : 'Nenhuma restrição registrada ainda.'),
+    body: () => dataTable('rsTab', {
+      sort: 'fim', dir: 'asc', csv: 'colaboradores-restritos',
+      rows: T.map(x => ({ pk: x.pk, id: x.id, nome: maskName(x.r), chapa: maskChapa(x.r), fil: x.r.fil || NI, diag: x.diag, ativ: pap && x.obs ? `${x.ativ} · Anotações: ${x.obs}` : x.ativ, obs: x.obs || '–', ini: x.ini, fim: x.fim, prazo: rsPrazo(x), ord: x.fim, mt: rsAval(x.mt), ma: rsAval(x.ma), func: x.func || '–', st: x.st })),
+      cols: [{ key: 'nome', label: 'Colaborador', fmt: (t, r) => h('button', { type: 'button', class: 'linklike fichalink', title: 'Ver ou editar a restrição', onclick: e => { e.stopPropagation(); abrirRestr(r.pk, r.id); } }, t) }, { key: 'chapa', label: 'Chapa', lite: true }, { key: 'fil', label: 'Filial', lite: true, sort: r => +r.fil || r.fil },
+        { key: 'diag', label: 'Diagnóstico' }, { key: 'ativ', label: 'Atividades restritas' }, { key: 'ini', label: 'Início', fmt: fData, sort: r => r.ini, lite: true }, { key: 'fim', label: 'Fim', fmt: fData, sort: r => r.fim }, { key: 'prazo', label: 'Prazo', sort: r => r.ord },
+        { key: 'mt', label: 'Aval. méd. trabalho' }, { key: 'ma', label: 'Aval. méd. assistente' }, { key: 'func', label: 'Função no período' }, { key: 'obs', label: 'Anotações', lite: true }, { key: 'st', label: 'Situação', fmt: v => rsChip(v) }].filter(c => !pap || !['prazo', 'obs'].includes(c.key)),
+    }),
+  });
+}
+function pageRestr() {
+  const L = restrFiltradas(), at = L.filter(rsAtiva), n = st => rsPessoas(L.filter(x => x.st === st)), sem = rsPessoas(L.filter(x => (rsAtiva(x) || x.st === 'venc') && RS_AV.some(([k]) => rsSemAg(x[k]))));
+  return withBar('restr', h('div', { class: 'pg pg-med com-tab pg-restr' },
+    h('div', { class: 'kpis fit' }, kpi('Restritos Hoje', fInt(rsPessoas(at)), 'colaboradores em restrição'), kpi('Terminando', fInt(n('fim')), `faltam ${RS_AVISO} dias ou menos`),
+      kpi('Prazo Vencido', fInt(n('venc')), 'sem encerrar ou prorrogar'), kpi('Sem Agendamento', fInt(sem), 'falta alguma avaliação médica'), kpi('Programadas', fInt(n('prog')), 'ainda vão começar')),
+    cardRsGraf(), cardRsAlerta(L), cardRsTabela(L)), pode('editar') ? () => h('button', { type: 'button', class: 'btn primary', onclick: () => abrirRestr(null) }, '+ Nova restrição') : null);
+}
+// Cadastro: pk vazio = escolher o colaborador; id vazio = restrição nova
+async function abrirRestr(pk, id) {
+  if (!pode('fichas')) return;
+  const ro = !pode('editar'), x = id ? ((fichaDe(pk) || {}).restr || []).find(i => i.id === id) : null, novo = !x;
+  if (id && !x) { toast('Esta restrição não existe mais.', 'err'); refreshBody(); return; }
+  let quem = pk || null, antes = pk ? fichaDe(pk) || {} : null;
+  const inp = (type, v, o = {}) => h('input', { type, value: v || '', disabled: ro, ...o }), area = (v, ph) => { const t = h('textarea', { rows: 2, maxlength: 2000, disabled: ro, placeholder: ph }); t.value = v || ''; return t; };
+  const fld = (t, el) => h('label', { class: 'ficha-md' }, h('span', null, t), el), err = h('p', { class: 'form-err', role: 'alert' });
+  // colaborador
+  const nq = t => normTxt(t).toLowerCase(), achou = h('div', { class: 'rs-ach' }), quemEl = h('div', { class: 'rs-q' });
+  const busca = h('input', { type: 'search', placeholder: 'Digite o nome ou a chapa', 'aria-label': 'Buscar colaborador', oninput: debounce(() => {
+    const ts = nq(busca.value).split(/\s+/).filter(Boolean);
+    if (!ts.length) { put(achou); return; }
+    const L = [...new Set([...pessoasBase().keys(), ...Object.keys(S.meta.fichas || {})])].map(k => ({ k, r: pessoaDe(k) })).filter(p => { const b = nq(p.r.nome) + ' ' + nq(p.r.chapa); return ts.every(t => b.includes(t)); }).sort((a, b) => a.r.nome.localeCompare(b.r.nome, 'pt-BR')).slice(0, 6);
+    put(achou, L.length ? L.map(p => h('button', { type: 'button', class: 'pr-i', onclick: () => { quem = p.k; antes = fichaDe(quem) || {}; err.textContent = ''; drawQuem(); diag.focus(); } }, h('b', null, maskName(p.r)), h('span', { class: 'muted small' }, `Chapa ${maskChapa(p.r)} · ${rsVal(p.r, 'sec')} · Filial ${p.r.fil || NI}`))) : h('p', { class: 'muted small' }, 'Nenhum colaborador encontrado.'));
+  }, 150) });
+  const drawQuem = () => {
+    if (!quem) { put(quemEl, h('div', { class: 'ficha-md' }, h('span', null, 'Colaborador'), busca, achou)); return; }
+    const r = pessoaDe(quem), outra = novo ? restrDe(quem).find(i => i.st !== 'enc') : null;
+    put(quemEl, h('p', null, h('b', null, maskName(r)), h('span', { class: 'muted' }, ` · chapa ${maskChapa(r)} · ${rsVal(r, 'fun')} · ${rsVal(r, 'sec')} · Filial ${r.fil || NI}`), novo && !pk ? h('button', { type: 'button', class: 'linklike small', style: 'margin-left:8px', onclick: () => { quem = null; antes = null; busca.value = ''; put(achou); drawQuem(); busca.focus(); } }, 'Trocar') : null),
+      outra ? h('p', { class: 'warn' }, icon('alert', 16), `Já existe uma restrição em aberto até ${fData(outra.fim)}. Para prorrogar, edite a que já existe.`) : null);
+  };
+  // campos
+  const diag = area(x && x.diag, 'Diagnóstico informado pelo médico'), ativ = area(x && x.ativ, 'Ex.: não levantar peso acima de 5 kg');
+  const ini = inp('date', x ? x.ini : hojeIso()), dias = inp('number', x ? dayN(x.fim) - dayN(x.ini) + 1 : '', { min: 1, max: 3650, step: 1 }), fim = inp('date', x ? x.fim : '');
+  const okD = v => /^[12]\d{3}-\d\d-\d\d$/.test(v);
+  const pelosDias = () => { const n = Math.floor(+dias.value); if (okD(ini.value) && n >= 1 && n <= 3650) fim.value = isoN(dayN(ini.value) + n - 1); };
+  dias.addEventListener('input', pelosDias); ini.addEventListener('change', pelosDias);
+  fim.addEventListener('change', () => { if (okD(ini.value) && okD(fim.value) && fim.value >= ini.value) dias.value = dayN(fim.value) - dayN(ini.value) + 1; });
+  const aval = RS_AV.map(([k, t]) => {
+    const v = (x && x[k]) || {}, d = inp('date', v.data, { 'aria-label': `Data: ${t}` }), hr = inp('time', v.hora, { 'aria-label': `Horário: ${t}` }), na = h('input', { type: 'checkbox', checked: !!v.na, disabled: ro });
+    const sinc = () => { d.disabled = hr.disabled = ro || na.checked; if (na.checked) { d.value = ''; hr.value = ''; } };
+    na.addEventListener('change', sinc); sinc();
+    return { k, t, val: () => na.checked ? { na: true } : d.value ? { data: d.value, hora: hr.value } : {}, erro: () => !na.checked && !d.value && hr.value ? `Preencha a data da avaliação do ${t.toLowerCase()}.` : '',
+      el: h('fieldset', { class: 'ficha-sec' }, h('legend', null, `Próxima avaliação · ${t}`), h('div', { class: 'ficha-row' }, h('label', null, h('span', null, 'Data'), d), h('label', null, h('span', null, 'Horário'), hr)), h('label', { class: 'chk' }, na, 'Não aplicado')) };
+  });
+  const lf = novoId(), func = inp('text', x && x.func, { maxlength: 120, list: lf, placeholder: 'Função durante a restrição' }), obs = area(x && x.obs, 'Anotações (opcional)');
+  const dl = h('datalist', { id: lf }, [...new Set(S.records.map(r => r.funN).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(v => h('option', { value: v })));
+  const enc = h('input', { type: 'checkbox', checked: !!(x && x.enc), disabled: ro }), encD = inp('date', x && x.enc ? x.enc : hojeIso(), { 'aria-label': 'Data do encerramento' }), encV = () => { encD.hidden = !enc.checked; };
+  enc.addEventListener('change', encV); encV(); drawQuem();
+  const body = h('div', { class: 'ficha rs-f' }, quemEl,
+    h('div', { class: 'ficha-row' }, fld('Diagnóstico', diag), fld('Atividades restritas', ativ)),
+    h('fieldset', { class: 'ficha-sec' }, h('legend', null, 'Tempo de restrição'), h('div', { class: 'ficha-row rs-3' }, h('label', null, h('span', null, 'Início'), ini), h('label', null, h('span', null, 'Dias'), dias), h('label', null, h('span', null, 'Último dia'), fim)), h('p', { class: 'muted small' }, 'Informe os dias ou o último dia: um calcula o outro.')),
+    h('div', { class: 'ficha-row' }, aval.map(a => a.el)), fld('Função que está exercendo no período restrito', func), dl, fld('Anotações', obs),
+    novo ? null : h('div', { class: 'row' }, h('label', { class: 'chk' }, enc, 'Restrição encerrada em'), encD),
+    x ? h('div', null, x.por ? h('p', { class: 'muted small' }, 'Registrado por ' + x.por) : null, baseEl(x)) : null, err);
+  const valida = () => {
+    const e = !quem ? 'Escolha o colaborador.' : !diag.value.trim() ? 'Preencha o diagnóstico.' : !ativ.value.trim() ? 'Preencha as atividades restritas.' : !okD(ini.value) ? 'Preencha o início.' : !okD(fim.value) ? 'Preencha os dias ou o último dia.' : fim.value < ini.value ? 'O último dia não pode ser antes do início.'
+      : aval.map(a => a.erro()).find(Boolean) || (enc.checked && !okD(encD.value) ? 'Preencha a data do encerramento.' : enc.checked && encD.value < ini.value ? 'O encerramento não pode ser antes do início.' : '');
+    err.textContent = e; if (e) err.scrollIntoView({ block: 'nearest' }); return !e;
+  };
+  const res = await modal({ title: novo ? 'Nova restrição' : 'Restrição de função', body, wide: true, cls: 'rs-dlg', actions: ro ? [{ label: 'Fechar', value: false, kind: 'primary' }] : [novo ? null : { label: 'Excluir', value: 'del' }, { label: 'Cancelar', value: false }, { label: 'Salvar', value: true, kind: 'primary', check: valida }].filter(Boolean) });
+  if (!res) return;
+  const lista = antes.restr || [];
+  if (res === 'del') {
+    if (!(await modal({ title: 'Excluir a restrição?', body: [h('p', null, `${maskName(pessoaDe(quem))} · ${fData(x.ini)} a ${fData(x.fim)}`), h('p', { class: 'sub' }, 'Use só para registro errado. Se o período acabou, marque "Restrição encerrada" para manter o histórico. Não dá para desfazer.')], actions: [{ label: 'Cancelar', value: false }, { label: 'Excluir', value: true, kind: 'danger' }] }))) return;
+    if (await gravarFicha(quem, { restr: lista.filter(i => i.id !== id) }, 'Excluindo…', antes)) { toast('Restrição excluída.'); refreshHeader(); refreshBody(); }
+    return;
+  }
+  const d = { diag: diag.value.trim(), ativ: ativ.value.trim(), ini: ini.value, fim: fim.value, func: func.value.trim(), obs: obs.value.trim(), ...Object.fromEntries(aval.map(a => [a.k, a.val()])), enc: enc.checked ? encD.value : '' };
+  const item = x ? { ...x, ...d } : { id: novoId(), ...d, at: agora(), ...comBase(), ...(N.on ? { por: N.perfil.nome || N.perfil.email } : {}) };
+  if (!(await gravarFicha(quem, { restr: x ? lista.map(i => i.id === id ? item : i) : [...lista, item] }, 'Salvando…', antes))) return;
+  toast(novo ? 'Restrição registrada.' : 'Restrição salva.', 'ok'); refreshHeader(); refreshBody();
+}
+const rsLinha = x => h('li', null, h('div', null, h('b', null, `${fData(x.ini)} a ${fData(x.fim)} `, rsChip(x.st)), h('span', { class: 'small' }, 'Diagnóstico: ' + x.diag), h('span', { class: 'small' }, 'Atividades restritas: ' + x.ativ), x.func ? h('span', { class: 'small' }, 'Função no período: ' + x.func) : null, x.obs ? h('span', { class: 'small' }, 'Anotações: ' + x.obs) : null,
+  RS_AV.map(([k, t]) => h('span', { class: 'small' }, `Próxima avaliação, ${t.toLowerCase()}: ${rsAval(x[k])}`)), baseEl(x)), h('button', { type: 'button', class: 'btn sm', onclick: () => abrirRestr(x.pk, x.id) }, pode('editar') ? 'Editar' : 'Ver'));
+
 /* ===== Prontuário: busca o colaborador e reúne tudo o que está ligado a ele ===== */
 const PR = { q: '', st: '', col: '', fil: '', pk: null };
 function abrirProntuario(pk) { if (!pode('pag:pront')) return refreshBody(); PR.pk = pk; gotoPage('pront'); }
@@ -3797,6 +3964,8 @@ function pagePront() {
           recs.some(x => x.mot) ? cab('Por motivo', motResumo(recs)) : null,
           AL.list.length ? cab('Alerta INSS (60 dias)', AL.list.map(x => `${x.status}: ${fInt(x.dias)} d, ${x.grp}${x.cat ? ' (' + x.cat + ')' : ''}`).join(' · ')) : null)),
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, `Documentos (${fInt(docsDe(pk).length)})`), listaDocs(pk, redraw)),
+      h('section', { class: 'card' }, h('div', { class: 'ch' }, h('h2', { class: 'ct' }, `Restrições (${fInt(restrDe(pk).length)})`), h('div', { class: 'ctl' }, pode('editar') ? h('button', { type: 'button', class: 'btn sm', onclick: () => abrirRestr(pk) }, '+ Nova restrição') : null)),
+        restrDe(pk).length ? h('ul', { class: 'docs' }, restrDe(pk).sort((a, b) => b.ini.localeCompare(a.ini)).map(rsLinha)) : h('p', { class: 'muted small' }, 'Nenhuma restrição de função registrada.')),
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, 'Status e ações'), linha.length ? h('ul', { class: 'docs' }, linha.map(x => h('li', null, h('div', null, h('b', null, x.t, x.st ? h('span', { class: 'st ok' }, x.st) : null),
         x.x.filter(Boolean).map(t => h('span', { class: 'small' }, t)), baseEl(x.o)), h('span', { class: 'muted small' }, (x.at || '').length > 10 ? fmtDT(x.at) : fData(x.at)))))
         : h('p', { class: 'muted small' }, 'Nenhum status ou ação registrados ainda.')),
@@ -4021,7 +4190,7 @@ let elTitle, elSub, elTop, elFbar, elBody, elSide, elDrawer, elStage, gateTimer 
 const touch = () => { lastAct = Date.now(); };
 const PAGES = [
   ['var', 'Indicadores', 'calfx'], ['dist', 'Distribuição', 'pie'], ['func', 'Função', 'briefcase'], ['med', 'Médicos', 'steth'],
-  ['cid', 'CID', 'clip'], ['atest', 'Atestados', 'rank'], ['ben', 'Beneficiários', 'users'], ['pront', 'Prontuário', 'folder'], ['reinc', 'Reincidência', 'repeat'], ['hor', 'Horas', 'clock'], ['dados', 'Dados', 'db'], ['usu', 'Usuários', 'shield'],
+  ['cid', 'CID', 'clip'], ['atest', 'Atestados', 'rank'], ['ben', 'Beneficiários', 'users'], ['pront', 'Prontuário', 'folder'], ['restr', 'Restritos', 'ban'], ['reinc', 'Reincidência', 'repeat'], ['hor', 'Horas', 'clock'], ['dados', 'Dados', 'db'], ['usu', 'Usuários', 'shield'],
 ];
 const PAGE_FN = { var: pageVar, dist: pageDist, func: pageFunc, med: pageMed, cid: pageCid, atest: pageAtest, ben: pageBen, pront: pagePront, reinc: pageReinc, hor: pageHoras };
 const pageName = k => (PAGES.find(p => p[0] === k) || PAGES[0])[1];
@@ -4070,7 +4239,7 @@ function topoBotoes() {
   const has = S.records.length > 0, t = U.tab, P = paginas();
   const casaImp = P.some(p => p[0] === 'dados') ? 'dados' : (P[0] || [])[0]; // quem importa sem acesso a Dados usa a primeira página dele
   const v = {
-    nomes: has && [...PAG_NOMES, 'atest'].includes(t),
+    nomes: has && [...PAG_NOMES, 'atest', 'restr'].includes(t),
     importar: pode('importar') && t === casaImp,
     imprimir: has && !['dados', 'usu', 'nada'].includes(t) && (t !== 'pront' || !!PR.pk),
   };
@@ -4111,6 +4280,9 @@ function refreshHeader() {
     if (N.on) kids.push(' · ' + (N.perfil.nome || N.perfil.email));
     if ((!N.on || pode('admin')) && (!bk || Date.now() - new Date(bk).getTime() > 30 * 864e5)) kids.push(h('span', { class: 'noprint' }, ' · ', h('button', { type: 'button', class: 'linklike', onclick: () => gotoPage('dados') }, bk ? 'backup com mais de 30 dias' : 'sem backup ainda')));
   } else kids.push('Nenhuma planilha importada');
+  if (hasData && U.tab === 'restr') kids.splice(0, 2, `Situação em ${fData(hojeIso())}`);
+  const nal = elSide && hasData && pode('pag:restr') ? restrAlertas(restrTodas()).length : 0, bal = elSide && elSide.querySelector('.mi[data-k=restr]');
+  if (bal) { const o = bal.querySelector('.mi-n'); if (o) o.remove(); if (nal) bal.prepend(h('b', { class: 'mi-n', title: nal === 1 ? '1 restrição terminando ou vencida' : nal + ' restrições terminando ou vencidas' }, fInt(nal))); }
   put(elSub, kids);
   elTitle.textContent = pageName(U.tab);
   topoBotoes();
@@ -4127,6 +4299,7 @@ function refreshBody() {
   else if (!hasData && !pode('importar')) content = h('div', { class: 'pg pg-msg' }, h('section', { class: 'card' }, emptyMsg('Ainda não há atestados para o seu acesso.')));
   else if (!hasData) content = pageDados(true);
   else if (U.tab === 'dados') content = pageDados();
+  else if (U.tab === 'restr') content = pageRestr(); // vem das fichas, não dos atestados
   else if (U.tab === 'pront') content = pagePront(); // busca em toda a base, sem os filtros do painel
   else if (!getF(false, ALLX).length) content = withBar(U.tab, h('div', { class: 'pg pg-msg' }, h('section', { class: 'card' }, emptyMsg('Nenhum atestado para os filtros selecionados.'),
     h('p', { class: 'c' }, h('button', { type: 'button', class: 'btn primary', onclick: () => { clearFilters(); onFilterChange(); } }, 'Limpar todos os filtros')))));
@@ -4529,7 +4702,7 @@ function pode(q) { // sem nuvem, tudo é permitido (menos a página de usuários
   if (!p) return false;
   if (p.admin) return true;
   const tem = L => L.some(k => p.paginas.includes(k));
-  if (q === 'pag:atest') q = 'pag:ben'; // mostra os mesmos dados de Beneficiários: o acesso é o mesmo
+  if (q === 'pag:atest' || q === 'pag:restr') q = 'pag:ben'; // mostra os mesmos dados de Beneficiários: o acesso é o mesmo
   if (q.startsWith('pag:')) return p.paginas.includes(q.slice(4));
   return q === 'nomes' ? tem(PAG_NOMES) : q === 'fichas' ? tem(PAG_FICHA) : q === 'editar' ? p.editar && tem(PAG_FICHA) : q === 'importar' ? p.importar : q === 'cid' ? tem(['cid', ...PAG_NOMES]) : false;
 }
@@ -4718,8 +4891,8 @@ function juntar3(antes, meu, deles) {
   return out;
 }
 function comporFicha(antes, patch, atual) {
-  const o = { acoes: atual.acoes || [], docs: atual.docs || [], hist: atual.hist || [], status: atual.status || '' };
-  for (const k of ['acoes', 'docs', 'hist']) if (patch[k]) o[k] = juntar3(antes[k], patch[k], o[k]);
+  const o = { acoes: atual.acoes || [], docs: atual.docs || [], hist: atual.hist || [], restr: atual.restr || [], status: atual.status || '' };
+  for (const k of ['acoes', 'docs', 'hist', 'restr']) if (patch[k]) o[k] = juntar3(antes[k], patch[k], o[k]);
   if ('status' in patch && patch.status !== (antes.status || '')) o.status = patch.status;
   return o;
 }
@@ -4833,7 +5006,7 @@ async function restaurarNuvem(P) {
       } catch { falhas.push(d.nome); }
     }
     const cur = fichaDe(pk);
-    if (!(await gravarFichaNuvem(pk, { acoes, docs, hist: f.hist || [], ...(cur && cur.status ? {} : { status: f.status || '' }) }, 'Enviando as fichas…', {}))) throw new Error('A restauração parou no meio. Rode de novo: o que já entrou não é duplicado.');
+    if (!(await gravarFichaNuvem(pk, { acoes, docs, hist: f.hist || [], restr: f.restr || [], ...(cur && cur.status ? {} : { status: f.status || '' }) }, 'Enviando as fichas…', {}))) throw new Error('A restauração parou no meio. Rode de novo: o que já entrou não é duplicado.');
     if (f.id && !fichaDe(pk).id) { /* pessoa fora da planilha: mantém o cadastro do backup */
       const c = fichaDe(pk), { _uid, _rev, ...d } = c, r = await rpc('salvar_ficha', { p_pk: pk, p_rev: _rev, p_fil: f.id.fil || '', p_d: { ...d, id: f.id } });
       S.meta.fichas[pk] = { ...d, id: f.id, _uid: r.uid, _rev: r.rev };
@@ -4978,7 +5151,7 @@ function pageUsuarios() {
     put(corpo, filtravel(h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, ['Usuário', 'Função', 'Páginas', 'Filiais', 'Pode', 'Situação', ''].map(t => h('th', null, t)))), h('tbody', null, L.map(u => h('tr', null,
       h('td', { 'data-f': `${u.nome || ''} (${u.email})`.trim() }, h('div', { class: 'eu-t' }, avatar(u), h('div', { class: 'eu-n' }, h('b', null, u.nome || u.email), h('span', null, u.email)))),
       h('td', null, u.cargo || '–'),
-      h('td', null, u.admin ? 'Todas' : PAGES.filter(p => u.paginas.includes(p[0] === 'atest' ? 'ben' : p[0])).map(p => p[1]).join(', ') || 'Nenhuma'),
+      h('td', null, u.admin ? 'Todas' : PAGES.filter(p => u.paginas.includes(['atest', 'restr'].includes(p[0]) ? 'ben' : p[0])).map(p => p[1]).join(', ') || 'Nenhuma'),
       h('td', null, u.admin || !u.filiais ? 'Todas' : u.filiais.length ? u.filiais.map(uniNome).join('; ') : 'Nenhuma'),
       h('td', null, u.admin ? 'Tudo (administrador)' : ['Ver', u.editar ? 'editar fichas' : '', u.importar ? 'importar planilha' : ''].filter(Boolean).join(', ')),
       h('td', null, h('span', { class: 'st s0 ' + (u.ativo ? 'ok' : 'inss') }, u.ativo ? 'Ativo' : 'Bloqueado')),
@@ -4993,7 +5166,7 @@ function pageUsuarios() {
     h('p', { class: 'sub' }, 'Mudanças valem na hora, inclusive para quem já está com o painel aberto.'), corpo));
 }
 async function editarUsuario(u) {
-  const novo = !u, cs = campoSenha(), P = PAGES.filter(p => !['usu', 'atest'].includes(p[0])).map(p => p[0] === 'ben' ? ['ben', 'Beneficiários e Atestados'] : p);
+  const novo = !u, cs = campoSenha(), P = PAGES.filter(p => !['usu', 'atest', 'restr'].includes(p[0])).map(p => p[0] === 'ben' ? ['ben', 'Beneficiários, Atestados e Restritos'] : p);
   const nome = h('input', { type: 'text', maxlength: 120, value: u ? u.nome : '' }), cargo = h('input', { type: 'text', maxlength: 80, value: (u && u.cargo) || '', disabled: !temCargo(), placeholder: temCargo() ? 'Ex.: Analista de RH' : '' }), email = h('input', { type: 'email', value: u ? u.email : '', disabled: !novo, autocomplete: 'off' });
   const ck = (v, t, extra) => { const i = h('input', { type: 'checkbox', checked: !!v, onchange: () => sinc() }); return { i, el: h('label', { class: 'chk' }, i, h('span', null, t, extra ? h('span', { class: 'muted small' }, ' ' + extra) : null)) }; };
   const adm = ck(u && u.admin, 'Administrador', '(acessa tudo e gerencia usuários)'), ativo = ck(!u || u.ativo, 'Usuário ativo'), edi = ck(u && u.editar, 'Editar status, ações e documentos'), imp = ck(u && u.importar, 'Importar planilha');
@@ -5009,7 +5182,7 @@ async function editarUsuario(u) {
     const m = marc(), ficha = m.some(k => PAG_FICHA.includes(k));
     edi.i.disabled = !ficha; if (!ficha) edi.i.checked = false;
     imp.i.disabled = !ficha || !todas.i.checked; if (imp.i.disabled) imp.i.checked = false;
-    aviso.textContent = (m.some(k => PAG_NOMES.includes(k)) ? 'Verá nomes, chapas e CIDs, por causa das páginas Beneficiários e Atestados, Prontuário ou Reincidência.' : 'Não receberá nomes nem chapas' + (m.includes('cid') ? '; verá os CIDs.' : ', nem CIDs.')) + ' Editar exige Beneficiários ou Prontuário; importar exige também todas as filiais.';
+    aviso.textContent = (m.some(k => PAG_NOMES.includes(k)) ? 'Verá nomes, chapas e CIDs, por causa das páginas Beneficiários, Atestados, Restritos, Prontuário ou Reincidência.' : 'Não receberá nomes nem chapas' + (m.includes('cid') ? '; verá os CIDs.' : ', nem CIDs.')) + ' Editar exige Beneficiários ou Prontuário; importar exige também todas as filiais.';
   };
   add(det, [h('h3', { class: 'ficha-t' }, 'Páginas que a pessoa acessa'), h('div', { class: 'usu-ck' }, pags.map(p => p.el)), h('h3', { class: 'ficha-t' }, 'Filiais'), todas.el, filBox, h('h3', { class: 'ficha-t' }, 'O que pode fazer'), edi.el, imp.el, aviso]);
   sinc();
