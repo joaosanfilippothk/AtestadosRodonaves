@@ -3918,7 +3918,7 @@ function pageDados(onlyImport) {
       h('li', null, icon('shield', 16), 'Os dados ficam no projeto Supabase da empresa. O servidor confere o usuário e as permissões a cada leitura e gravação.'),
       h('li', null, icon('shield', 16), 'Nada fica gravado neste navegador: ao sair ou fechar a aba, os dados somem daqui.'),
       h('li', null, icon('shield', 16), 'Quem administra o projeto no Supabase consegue ver os dados. Proteja essa conta com verificação em duas etapas.')),
-    h('div', { class: 'row' }, lockSel(), h('button', { type: 'button', class: 'btn', onclick: () => trocarSenhaNuvem(false) }, icon('lock', 16), 'Alterar minha senha')))
+    h('div', { class: 'row' }, lockSel()))
   : h('section', { class: 'card s4' }, h('h2', { class: 'ct' }, 'Segurança'),
     h('ul', { class: 'checks' },
       h('li', null, icon('shield', 16), 'Dados salvos só neste navegador, criptografados com AES-256-GCM. A chave vem da sua senha (PBKDF2-SHA256, 1 milhão de iterações) e nunca é gravada.'),
@@ -3988,11 +3988,10 @@ function topbarEl() {
   return h('header', { class: 'topbar' },
     h('div', { class: 'tb-l' }, elTitle, elSub),
     h('div', { class: 'tb-r noprint' },
+      hasData ? tbtn(U.mask ? 'eye' : 'eyeoff', U.mask ? 'Mostrar nomes' : 'Ocultar nomes', () => { U.mask = !U.mask; savePrefs(); renderApp(); }) : null,
       pode('importar') ? tbtn('upload', 'Importar', pickFile, 'Importar planilha') : null,
       hasData ? tbtn('print', 'Imprimir', () => window.print()) : null,
-      hasData ? tbtn(U.mask ? 'eye' : 'eyeoff', U.mask ? 'Mostrar nomes' : 'Ocultar nomes', () => { U.mask = !U.mask; savePrefs(); renderApp(); }) : null,
       h('span', { class: 'tb-div' }),
-      N.on ? tbtn('key', 'Minha senha', () => trocarSenhaNuvem(false), 'Alterar minha senha') : null,
       N.on ? tbtn('logout', 'Sair', () => lock('saiu'), 'Sair da conta') : tbtn('lock', 'Bloquear', () => lock('manual'))));
 }
 function renderApp() {
@@ -4819,7 +4818,7 @@ function pageUsuarios() {
       h('td', null, h('span', { class: 'st s0 ' + (u.ativo ? 'ok' : 'inss') }, u.ativo ? 'Ativo' : 'Bloqueado')),
       h('td', null, h('span', { class: 'acao-btns' },
         h('button', { type: 'button', class: 'btn sm', onclick: async () => { if (await editarUsuario(u)) desenhar(); } }, 'Editar acessos'),
-        h('button', { type: 'button', class: 'btn sm', onclick: () => novaSenhaUsuario(u) }, 'Nova senha'),
+        u.id === N.perfil.id ? h('button', { type: 'button', class: 'btn sm', onclick: () => trocarSenhaNuvem(false) }, 'Alterar minha senha') : h('button', { type: 'button', class: 'btn sm', onclick: () => novaSenhaUsuario(u) }, 'Nova senha'),
         u.id === N.perfil.id ? null : h('button', { type: 'button', class: 'btn sm del', onclick: async () => { if (await excluirUsuario(u)) desenhar(); } }, 'Excluir'))))))), { st: U.t.usu || (U.t.usu = {}) }));
   };
   desenhar();
