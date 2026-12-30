@@ -3473,7 +3473,7 @@ const agora = () => new Date().toISOString();
 const novoId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 // Base de cada registro: status, ações e documentos guardam qual importação estava valendo quando foram feitos, pois os atestados mudam a cada planilha.
-const baseAtual = () => { const L = S.meta.imports || [], i = L[L.length - 1]; return i ? { at: i.at, file: i.file || '', ...(i.de ? { de: i.de, ate: i.ate } : {}) } : null; };
+const baseAtual = () => { const L = S.records.length ? S.meta.imports || [] : [], i = L[L.length - 1]; return i ? { at: i.at, file: i.file || '', ...(i.de ? { de: i.de, ate: i.ate } : {}) } : null; };
 const comBase = () => { const b = baseAtual(); return b ? { base: b } : {}; };
 function baseDe(x) { // registro antigo, sem a marca: vale a última importação feita até a data dele
   if (x.base) return x.base;
@@ -3698,7 +3698,7 @@ function pagePront() {
   const drawDet = () => {
     const pk = PR.pk;
     const aberto = !!pk && pks.has(pk);
-    pg.classList.toggle('aberto', aberto); det.hidden = !aberto; // sem ninguém escolhido, a lista ocupa a página toda
+    pg.classList.toggle('aberto', aberto); det.hidden = !aberto; topoBotoes(); // sem ninguém escolhido, a lista ocupa a página toda
     if (!aberto) { put(det); return; }
     const r = pessoaDe(pk), f = fichaDe(pk) || {}, recs = S.records.filter(x => x.pk === pk).sort((a, b) => b.di.localeCompare(a.di)), T = totals(recs), AL = inssCalc(recs);
     const redraw = () => { if (S.view === 'app' && U.tab === 'pront') refreshBody(); };
@@ -3894,14 +3894,18 @@ function pageDados(onlyImport) {
     h('p', { class: 'note' }, 'Cabeçalho padrão (separado por ;): ' + HEADER_STD.join(';')),
     dropZone(),
     h('p', { class: 'note' }, 'Obrigatórias: CHAPA e DTINICIO. Se QTD_DIAS vier vazia, os dias são calculados por DTFINAL − DTINICIO + 1. Linhas idênticas (mesma coligada, chapa, datas, horas e CID) são contadas uma vez.'));
-  if (onlyImport) return h('div', { class: 'pg pg-dados grid' }, cardImport, N.on && pode('admin') ? h('section', { class: 'card s12' }, h('h2', { class: 'ct' }, 'Já usava o painel neste ou em outro computador?'), h('p', { class: 'sub' }, 'Exporte o backup na versão antiga e restaure aqui: atestados, status, ações e documentos vão para o banco compartilhado.'), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', onclick: () => $('#bkfile').click() }, icon('upload', 16), 'Restaurar de um backup'))) : null);
+  const resta = onlyImport && podeApagarBase() && nFichas() ? h('section', { class: 'card s12' }, h('h2', { class: 'ct' }, 'Prontuários guardados'),
+    h('p', { class: 'sub' }, `Status, ações e documentos de ${fInt(nFichas())} ${nFichas() === 1 ? 'colaborador continuam' : 'colaboradores continuam'} salvos e voltam a aparecer quando você importar uma planilha.`),
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn danger', onclick: apagarBaseFlow }, 'Apagar prontuários'))) : null;
+  if (onlyImport) return h('div', { class: 'pg pg-dados grid' }, cardImport, resta, N.on && pode('admin') ? h('section', { class: 'card s12' }, h('h2', { class: 'ct' }, 'Já usava o painel neste ou em outro computador?'), h('p', { class: 'sub' }, 'Exporte o backup na versão antiga e restaure aqui: atestados, status, ações e documentos vão para o banco compartilhado.'), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', onclick: () => $('#bkfile').click() }, icon('upload', 16), 'Restaurar de um backup'))) : null);
   const Q = qualityStats(), imp = (S.meta.imports || []).slice().reverse();
   const bk = lastBackup();
   const impRows = imp.map(r => `${fmtDT(r.at)} · ${r.file} · ${r.mode === 'merge' ? 'somou' : 'substituiu'} · ${fInt(r.validas)} válidas, ${fInt(r.dup)} duplicadas`);
   const base = h('section', { class: 'card s4' }, h('h2', { class: 'ct' }, 'Base Atual'),
     h('p', { class: 'sub' }, `${fInt(S.records.length)} atestados · ${fData(S.min)} a ${fData(S.max)} · ${N.on ? 'no banco compartilhado' : 'salvos de forma criptografada neste navegador'}`),
     impRows.length ? h('ul', { class: 'kv' }, impRows.slice(0, 3).map(t => h('li', null, h('span', null, t))), impRows.length > 3 ? h('li', null, h('span', { class: 'muted' }, `+ ${impRows.length - 3} importações anteriores`)) : null) : null,
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: showDefs }, 'Como os indicadores são calculados')));
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: showDefs }, 'Como os indicadores são calculados'),
+      podeApagarBase() ? h('button', { type: 'button', class: 'btn danger', onclick: apagarBaseFlow }, 'Apagar esta base') : null));
   const qrow = (t, n) => h('li', null, h('span', null, t), h('b', { class: n ? 'warnnum' : '' }, `${fInt(n)} (${fPct(ratio(n, Q.total))})`));
   const qual = h('section', { class: 'card s4' }, h('h2', { class: 'ct' }, 'Qualidade dos Dados'), h('p', { class: 'sub' }, 'Campos vazios afetam os indicadores que dependem deles.'),
     h('ul', { class: 'kv' }, qrow('Sem CID', Q.semCid), qrow('Sem sexo', Q.semSex), qrow('Sem função', Q.semFun), qrow('Sem setor (CODSECAO)', Q.semSec),
@@ -3935,7 +3939,7 @@ function pageDados(onlyImport) {
 }
 
 /* ===== casca (barra lateral, topo, filtros), tela única, senha e bloqueio ===== */
-let elTitle, elSub, elFbar, elBody, elSide, elDrawer, elStage, gateTimer = null, lastAct = Date.now();
+let elTitle, elSub, elTop, elFbar, elBody, elSide, elDrawer, elStage, gateTimer = null, lastAct = Date.now();
 const touch = () => { lastAct = Date.now(); };
 const PAGES = [
   ['var', 'Indicadores', 'calfx'], ['dist', 'Distribuição', 'pie'], ['func', 'Função', 'briefcase'], ['med', 'Médicos', 'steth'],
@@ -3980,17 +3984,29 @@ function sidebarEl() {
       h('button', { type: 'button', class: 'sair', onclick: () => lock('saiu') }, icon('logout', 15), 'Sair da conta')) : null,
       h('div', { class: 'upd-d' }, icon('clock', 13), h('span', null, hasData && last ? ['Atualizado em ', h('b', null, fmtDT(last.at).replace(',', ''))] : 'Nenhuma planilha importada'))));
 }
-const tbtn = (ic, t, fn, dica) => h('button', { type: 'button', class: 'ib tbt', title: dica || t, 'aria-label': dica || t, onclick: fn }, icon(ic, 17), h('span', null, t));
+const tbtn = (ic, t, fn, dica, id) => h('button', { type: 'button', class: 'ib tbt', 'data-b': id || null, title: dica || t, 'aria-label': dica || t, onclick: fn }, icon(ic, 17), h('span', null, t));
+// Cada botão do topo só aparece onde serve: ocultar nomes nas páginas com nomes, importar em Dados, imprimir onde há resultado na tela
+function topoBotoes() {
+  if (!elTop) return;
+  const has = S.records.length > 0, t = U.tab, P = paginas();
+  const casaImp = P.some(p => p[0] === 'dados') ? 'dados' : (P[0] || [])[0]; // quem importa sem acesso a Dados usa a primeira página dele
+  const v = {
+    nomes: has && PAG_NOMES.includes(t),
+    importar: pode('importar') && t === casaImp,
+    imprimir: has && !['dados', 'usu', 'nada'].includes(t) && (t !== 'pront' || !!PR.pk),
+  };
+  for (const b of elTop.querySelectorAll('[data-b]')) b.hidden = !v[b.dataset.b];
+  elTop.querySelector('.tb-div').hidden = !Object.values(v).some(Boolean);
+}
 function topbarEl() {
-  const hasData = S.records.length > 0;
   elTitle = h('h1', null, pageName(U.tab));
   elSub = h('p', { class: 'tb-sub' });
   return h('header', { class: 'topbar' },
     h('div', { class: 'tb-l' }, elTitle, elSub),
-    h('div', { class: 'tb-r noprint' },
-      hasData ? tbtn(U.mask ? 'eye' : 'eyeoff', U.mask ? 'Mostrar nomes' : 'Ocultar nomes', () => { U.mask = !U.mask; savePrefs(); renderApp(); }) : null,
-      pode('importar') ? tbtn('upload', 'Importar', pickFile, 'Importar planilha') : null,
-      hasData ? tbtn('print', 'Imprimir', () => window.print()) : null,
+    elTop = h('div', { class: 'tb-r noprint' },
+      tbtn(U.mask ? 'eye' : 'eyeoff', U.mask ? 'Mostrar nomes' : 'Ocultar nomes', () => { U.mask = !U.mask; savePrefs(); renderApp(); }, null, 'nomes'),
+      pode('importar') ? tbtn('upload', 'Importar', pickFile, 'Importar planilha', 'importar') : null,
+      tbtn('print', 'Imprimir', () => window.print(), null, 'imprimir'),
       h('span', { class: 'tb-div' }),
       N.on ? tbtn('logout', 'Sair', () => lock('saiu'), 'Sair da conta') : tbtn('lock', 'Bloquear', () => lock('manual'))));
 }
@@ -4018,6 +4034,7 @@ function refreshHeader() {
   } else kids.push('Nenhuma planilha importada');
   put(elSub, kids);
   elTitle.textContent = pageName(U.tab);
+  topoBotoes();
   elSide.querySelectorAll('.mi').forEach(b => { if (b.dataset.k === U.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function gotoPage(k) { if (!paginas().some(p => p[0] === k)) return; U.tab = k; _semRolar = true; refreshHeader(); refreshBody(); _semRolar = false; if (elBody) elBody.scrollTop = 0; const rt = $('#root'); if (rt) rt.scrollTop = 0; window.scrollTo(0, 0); }
@@ -4357,6 +4374,50 @@ async function changePwFlow() {
   });
   if (ok) toast('Senha alterada.', 'ok');
 }
+/* Apagar a base em uso: some a planilha; o prontuário só vai junto se a pessoa marcar */
+const podeApagarBase = () => !N.on || pode('admin');
+const nFichas = () => Object.keys(S.meta.fichas || {}).length;
+async function apagarBaseFlow() {
+  const tem = S.records.length > 0, nf = nFichas(), so = !tem; // so: já não há planilha, restam só os prontuários
+  const t = h('input', { type: 'text', autocomplete: 'off', placeholder: 'APAGAR', 'aria-label': 'Digite APAGAR para confirmar' });
+  const ck = h('input', { type: 'checkbox', checked: so }), err = h('p', { class: 'form-err', role: 'alert' });
+  const pron = `${fInt(nf)} ${nf === 1 ? 'colaborador' : 'colaboradores'}`;
+  const ult = (S.meta.imports || []).slice(-1)[0];
+  const ok = await modal({
+    title: so ? 'Apagar os prontuários?' : 'Apagar a base em uso?',
+    body: [
+      so ? h('p', null, `Serão apagados status, ações e documentos de ${pron}.`)
+        : h('p', null, 'Serão apagados ', h('b', null, `${fInt(S.records.length)} atestados`), ` (${fData(S.min)} a ${fData(S.max)}${ult && ult.file ? ' · ' + ult.file : ''}).`),
+      h('p', null, (N.on ? 'Some para todos os usuários do painel. ' : '') + 'Não dá para desfazer' + (so ? '.' : ', mas você pode importar a planilha de novo. O arquivo original não é afetado.')),
+      !so && nf ? h('label', { class: 'chk' }, ck, h('span', null, `Apagar também os prontuários: status, ações e documentos de ${pron}`)) : null,
+      !so && nf ? h('p', { class: 'muted small' }, 'Desmarcado, os prontuários continuam guardados. Marque só se eles também forem de teste.') : null,
+      h('p', null, 'Para confirmar, digite APAGAR:'), t, err],
+    actions: [{ label: 'Cancelar', value: false }, {
+      label: so ? 'Apagar prontuários' : 'Apagar base', value: true, kind: 'danger',
+      check: async () => { if (t.value.trim().toUpperCase() === 'APAGAR') return true; err.textContent = 'Digite APAGAR para confirmar.'; return false; },
+    }],
+  });
+  if (!ok) return;
+  const junto = ck.checked && nf > 0;
+  busy('Apagando…'); await tick();
+  try { await (N.on ? apagarBaseNuvem(junto) : apagarBaseLocal(junto)); }
+  catch (e) {
+    if (N.on) { try { await carregarNuvem(await lerVersao()); } catch {} }
+    busy(); PR.pk = null; clearFilters(); renderApp(); toast('Não consegui apagar tudo: ' + msgErro(e), 'err'); return;
+  }
+  busy(); PR.pk = null; PR.q = ''; PR.st = ''; PR.col = ''; PR.fil = '';
+  clearFilters(); renderApp();
+  toast(so ? 'Prontuários apagados.' : junto ? 'Base e prontuários apagados.' : 'Base apagada. Já pode importar outra planilha.', 'ok');
+}
+async function apagarBaseLocal(junto) {
+  const prev = { records: S.records, meta: S.meta }, docs = junto ? Object.values(S.meta.fichas).flatMap(f => f.docs || []) : [];
+  S.records = [];
+  S.meta = { ...S.meta, ...(junto ? { fichas: {} } : {}) };
+  if (!nFichas()) S.meta.imports = []; // com fichas, o histórico fica: ele diz de qual planilha é cada registro antigo
+  prepareAll();
+  try { await saveVault(); } catch (e) { S.records = prev.records; S.meta = prev.meta; prepareAll(); throw e; }
+  for (const d of docs) await docDel(d.id).catch(() => {});
+}
 async function wipeFlow(fromApp) {
   const t = h('input', { type: 'text', autocomplete: 'off', placeholder: 'APAGAR', 'aria-label': 'Digite APAGAR para confirmar' });
   const err = h('p', { class: 'form-err', role: 'alert' });
@@ -4498,7 +4559,7 @@ async function sincronizar() {
       if (ses !== N.ses) return;
       if (ocupado()) { Object.assign(S, { records: ant.records, meta: ant.meta }); N.lote = ant.lote; N.fver = ant.fver; N.perfil = ant.perfil; prepareAll(); N.pend = true; return; }
       clearFilters(); ajustarPagina(); renderApp();
-      toast(perfil && !base ? 'Seus acessos foram atualizados.' : 'Planilha nova importada: o painel foi atualizado.', 'ok');
+      toast(perfil && !base ? 'Seus acessos foram atualizados.' : !v.lote ? 'A base de atestados foi apagada pelo administrador.' : 'Planilha nova importada: o painel foi atualizado.', 'ok');
     } else {
       const fl = await rpc('fichas_lista');
       if (ses !== N.ses) return;
@@ -4626,6 +4687,20 @@ const fichasParaPublicar = F => Object.entries(F || {}).filter(([, f]) => f._uid
 
 /* --- documentos --- */
 const camDoc = c => '/storage/v1/object/' + c;
+async function apagarBaseNuvem(junto) {
+  const rpcApagar = async (ant, f) => {
+    try { await rpc('apagar_base', { p_anterior: ant, p_fichas: f }); }
+    catch (e) { if (e.status === 404) e.message = 'falta rodar o arquivo 6-apagar-base.sql no SQL Editor do Supabase (uma vez só).'; throw e; }
+  };
+  await rpcApagar(N.lote, false); // primeiro a planilha: se algo impedir, nenhum documento foi tocado
+  if (junto) { // os arquivos saem antes das fichas, porque é a ficha que dá acesso a eles
+    const fila = (await rpc('fichas_lista')).fichas.flatMap(f => f.d.docs || []).filter(d => d.cam);
+    const tira = async () => { while (fila.length) { const d = fila.shift(); await api(camDoc('documentos/' + d.cam), { method: 'DELETE' }).catch(e => { if (e.status !== 404 && !/not found/i.test(e.message)) throw e; }); } };
+    await Promise.all([tira(), tira(), tira()]);
+    await rpcApagar(null, true);
+  }
+  await carregarNuvem(await lerVersao());
+}
 async function enviarDoc(pk, id, bytes) {
   if (!fichaDe(pk) && !(await gravarFichaNuvem(pk, {}, 'Preparando a ficha…'))) return null;
   const cam = fichaDe(pk)._uid + '/' + id;
