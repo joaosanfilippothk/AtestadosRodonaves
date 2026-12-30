@@ -54,6 +54,7 @@ body.app:not(.free) .side{position:relative;height:100%}
 body:not(.free) .menu{flex:0 1 auto;min-height:0}body:not(.free) .mi{flex:0 1 auto;min-height:34px}.side-logo,.upd{flex:none}
 .mi span{line-height:1.2}.mi .ico,.mi svg{flex:none}
 .sair{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:7px 10px;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;background:none;color:#fff;font:inherit;font-weight:700}.sair:hover{background:rgba(255,255,255,.15)}
+.olho{position:relative;display:block}.olho input{width:100%;padding-right:42px}.olho button{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:28px;border:0;border-radius:6px;background:none;color:var(--muted)}.olho button:hover{color:var(--brand)}.olho input::-ms-reveal{display:none}
 .sair-n{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
 body.compact:not(.free) .sair{padding:4px 8px;margin-bottom:8px}
 .mi:hover{background:rgba(255,255,255,.1)}
@@ -3870,7 +3871,7 @@ async function restoreFlow(file) {
   const pw = h('input', { type: 'password', autocomplete: 'off', 'aria-label': 'Senha do backup' });
   const ok = await modal({
     title: 'Restaurar backup',
-    body: [h('p', { class: 'sub' }, file.name), h('label', { class: 'fld col' }, h('span', null, 'Senha usada ao criar o backup'), pw), err],
+    body: [h('p', { class: 'sub' }, file.name), h('label', { class: 'fld col' }, h('span', null, 'Senha usada ao criar o backup'), olho(pw)), err],
     actions: [{ label: 'Cancelar', value: false }, {
       label: 'Abrir backup', value: true, kind: 'primary',
       check: async () => {
@@ -4226,7 +4227,7 @@ const apagarDoc = cam => api(camDoc('documentos/' + cam), { method: 'DELETE' }).
 /* --- backup e restauração (administrador): o arquivo sai criptografado com uma senha escolhida na hora --- */
 async function senhaNova({ titulo, texto, botao }) {
   const a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' }), err = h('p', { class: 'form-err', role: 'alert' });
-  const ok = await modal({ title: titulo, body: [h('p', { class: 'sub' }, texto), h('label', { class: 'fld col' }, h('span', null, 'Senha (mínimo de 10 caracteres)'), a), h('label', { class: 'fld col' }, h('span', null, 'Repita a senha'), b), err],
+  const ok = await modal({ title: titulo, body: [h('p', { class: 'sub' }, texto), h('label', { class: 'fld col' }, h('span', null, 'Senha (mínimo de 10 caracteres)'), olho(a)), h('label', { class: 'fld col' }, h('span', null, 'Repita a senha'), olho(b)), err],
     actions: [{ label: 'Cancelar', value: false }, { label: botao, value: true, kind: 'primary', check: () => { err.textContent = pwProblem(a.value) || (a.value !== b.value ? 'As senhas não conferem.' : ''); return !err.textContent; } }] });
   return ok ? a.value : null;
 }
@@ -4278,6 +4279,51 @@ async function restaurarNuvem(P) {
 }
 
 /* --- entrar --- */
+function olho(inp) { // campo de senha com o botão de mostrar/ocultar
+  const b = h('button', { type: 'button', title: 'Mostrar a senha', 'aria-label': 'Mostrar a senha', 'aria-pressed': 'false', onclick: e => {
+    e.preventDefault();
+    const ver = inp.type === 'password', t = ver ? 'Ocultar a senha' : 'Mostrar a senha';
+    inp.type = ver ? 'text' : 'password'; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', String(ver));
+    put(b, icon(ver ? 'eyeoff' : 'eye', 18)); inp.focus();
+  } }, icon('eye', 18));
+  return h('span', { class: 'olho' }, inp, b);
+}
+// Esqueci a senha: chega um código por e-mail (código, e não link, porque antivírus de e-mail corporativo abre o link antes e o invalida).
+async function esqueciSenha(inicial) {
+  const em = h('input', { type: 'email', value: inicial || '', autocomplete: 'username' }), e1 = h('p', { class: 'form-err', role: 'alert' });
+  const fld = (t, el) => h('label', { class: 'fld col' }, h('span', null, t), el);
+  const mail = () => em.value.trim().toLowerCase(), temMail = () => { e1.textContent = /^[^\s@]+@[^\s@]+$/.test(mail()) ? '' : 'Preencha o seu e-mail.'; return !e1.textContent; };
+  const passo = await modal({ title: 'Esqueci a senha', body: [h('p', { class: 'sub' }, 'Enviamos um código para o seu e-mail de acesso. Com ele, você cria uma senha nova.'), fld('E-mail', em), e1],
+    actions: [{ label: 'Cancelar', value: null }, { label: 'Já tenho o código', value: 'tenho', check: temMail }, { label: 'Enviar código', value: 'enviou', kind: 'primary', check: async () => {
+      if (!temMail()) return false;
+      busy('Enviando…');
+      try { await pedir('/auth/v1/recover', { method: 'POST', headers: JSONH, body: JSON.stringify({ email: mail() }) }); return true; }
+      catch (e) { e1.textContent = e.rede ? e.message : e.status === 429 ? 'Já foi pedido um código há pouco. Aguarde um minuto e tente de novo.' : 'Não consegui enviar o e-mail. Peça ao administrador do painel para gerar uma senha nova.'; return false; }
+      finally { busy(); }
+    } }] });
+  if (!passo) return null;
+  const cod = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12 }), a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' }), e2 = h('p', { class: 'form-err', role: 'alert' });
+  let tok = null; // o código só vale uma vez: se a senha for recusada, não é preciso pedir outro
+  const ok = await modal({ title: 'Criar senha nova', body: [h('p', { class: 'sub' }, passo === 'enviou' ? `Se ${mail()} tiver acesso ao painel, o código chega em instantes. Confira também o lixo eletrônico.` : mail()), fld('Código recebido por e-mail', cod), fld('Nova senha (mínimo de 10 caracteres)', olho(a)), fld('Repita a nova senha', olho(b)), e2],
+    actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar senha', value: true, kind: 'primary', check: async () => {
+      const c = cod.value.replace(/\D/g, '');
+      e2.textContent = c.length < 6 ? 'Digite o código que chegou por e-mail.' : pwProblem(a.value) || (a.value !== b.value ? 'As senhas não conferem.' : '');
+      if (e2.textContent) return false;
+      busy('Salvando…');
+      try {
+        if (!tok) tok = (await (await pedir('/auth/v1/verify', { method: 'POST', headers: JSONH, body: JSON.stringify({ type: 'recovery', email: mail(), token: c }) })).json()).access_token;
+        await pedir('/auth/v1/user', { method: 'PUT', headers: JSONH, tok, body: JSON.stringify({ password: a.value }) });
+        await pedir('/rest/v1/rpc/senha_trocada', { method: 'POST', headers: JSONH, tok, body: '{}' }).catch(() => {});
+        return true;
+      } catch (e) {
+        e2.textContent = e.rede ? e.message : e.code === 'same_password' ? 'Escolha uma senha diferente da atual.' : e.code === 'weak_password' ? 'Senha fraca demais. Use uma frase com várias palavras.' : e.status === 429 ? 'Muitas tentativas. Aguarde alguns minutos.' : !tok ? 'Código errado ou vencido. Confira ou peça outro.' : msgErro(e);
+        return false;
+      } finally { busy(); }
+    } }] });
+  if (tok) pedir('/auth/v1/logout?scope=' + (ok ? 'global' : 'local'), { method: 'POST', tok }).catch(() => {}); // senha nova encerra os acessos abertos em outros lugares
+  if (ok) toast('Senha alterada. Entre com a senha nova.', 'ok');
+  return ok ? mail() : null;
+}
 function telaLogin(aviso) {
   closeMs(); tipHide(); clearInterval(gateTimer); toGate();
   const msg = h('p', { class: 'form-err', role: 'alert' }, aviso || '');
@@ -4307,14 +4353,14 @@ function telaLogin(aviso) {
   };
   for (const el of [em, pw]) el.addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
   put($('#root'), h('div', { class: 'gate' }, h('div', { class: 'gate-card' }, h('img', { class: 'gate-logo', src: LOGO, alt: 'Programa Mais Saúde' }), h('h1', null, 'Controle de absenteísmo'),
-    h('p', { class: 'muted' }, 'Entre com o seu usuário.'), em, pw, msg, h('button', { type: 'button', class: 'btn cta big', onclick: entrar }, 'Entrar'),
-    h('p', { class: 'muted small' }, 'Esqueceu a senha? Peça ao administrador do painel para gerar uma nova.'))));
+    h('p', { class: 'muted' }, 'Entre com o seu usuário.'), em, olho(pw), msg, h('button', { type: 'button', class: 'btn cta big', onclick: entrar }, 'Entrar'),
+    h('div', { class: 'links' }, h('button', { type: 'button', class: 'linklike', onclick: async () => { const m = await esqueciSenha(em.value.trim()); if (m) { em.value = m; pw.value = ''; msg.textContent = ''; pw.focus(); } } }, 'Esqueci a senha')))));
   em.value = N.email || ''; (em.value ? pw : em).focus();
 }
 async function trocarSenhaNuvem(obrig) {
   const at = h('input', { type: 'password', autocomplete: 'current-password' }), a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' }), err = h('p', { class: 'form-err', role: 'alert' });
   const c = (t, el) => h('label', { class: 'fld col' }, h('span', null, t), el);
-  const ok = await modal({ title: obrig ? 'Crie a sua senha' : 'Alterar senha', body: [obrig ? h('p', { class: 'sub' }, 'A senha que você recebeu é provisória. Escolha uma que só você saiba.') : c('Senha atual', at), c('Nova senha (mínimo de 10 caracteres)', a), c('Repita a nova senha', b), err],
+  const ok = await modal({ title: obrig ? 'Crie a sua senha' : 'Alterar senha', body: [obrig ? h('p', { class: 'sub' }, 'A senha que você recebeu é provisória. Escolha uma que só você saiba.') : c('Senha atual', olho(at)), c('Nova senha (mínimo de 10 caracteres)', olho(a)), c('Repita a nova senha', olho(b)), err],
     actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar senha', value: true, kind: 'primary', check: async () => {
       err.textContent = pwProblem(a.value) || (a.value !== b.value ? 'As senhas não conferem.' : '');
       if (err.textContent) return false;
