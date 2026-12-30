@@ -513,10 +513,116 @@ body.free .hb-r{padding:5px 6px;row-gap:4px}
 body.free .pg-dados{display:grid}
 body.free .s4,body.free .s8{grid-column:span 12}
 
+/* ===== Visual novo: moldura clara, linhas finas no lugar de sombras, azul só no que é ação, seleção ou dado; verde do logotipo marca a página atual ===== */
+:root{
+  --page:#F5F7FA;--ink:#12263F;--ink2:#3A4B60;--muted:#5C6B7E;--tick:#94A1B2;
+  --grid:#E8ECF1;--axis:#CBD3DD;--border:#DFE5EC;--field:#C3CDD9;--brand-soft:#EAF2FB;--wash:rgba(10,85,162,.05);
+  --shadow:0 0 0 1px var(--border);--float:0 0 0 1px var(--border),0 12px 32px rgba(18,38,63,.16);
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+.side :focus-visible,.topbar :focus-visible{outline-color:var(--brand)}
+/* menu */
+.side{background:#fff;color:var(--ink2);border-right:1px solid var(--border)}
+.side-logo{border-bottom:0;padding:18px 14px 14px}
+.menu{gap:2px;padding:0 10px;margin-top:4px}
+.mi{height:44px;padding:0 12px;border-radius:8px;flex-direction:row-reverse;justify-content:flex-end;gap:12px;color:var(--ink2);font-size:14px;font-weight:500;position:relative}
+.mi .ico,.mi svg{width:18px;height:18px;color:var(--muted)}
+.mi:hover{background:var(--page);color:var(--ink)}
+.mi[aria-current=page]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.mi[aria-current=page] svg{color:var(--brand)}
+.mi[aria-current=page]::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--orange)}
+.upd{font-weight:400;font-size:12px;color:var(--muted);padding:12px 14px 16px}
+.upd hr{border-top:1px solid var(--border);margin:0 0 10px}
+.sair{border:1px solid var(--field);color:var(--ink2);font-weight:600}.sair:hover{background:var(--page)}
+.sair-n{color:var(--ink);font-weight:600}
+/* topo */
+.topbar{background:#fff;color:var(--ink);border-bottom:1px solid var(--border);height:72px}
+.topbar h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.tb-sub{color:var(--muted);opacity:1;font-size:12px}
+.tb-sub .linklike,.xclear{color:var(--brand)!important}
+.sel-l,.xmore{color:var(--muted);font-weight:600;opacity:1}
+.xchip{background:var(--brand-soft)}.xchip:hover{background:var(--brand-light)}
+.unit-l{font-size:11.5px;font-weight:600;color:var(--muted)}
+.unit-btn{border:1px solid var(--field);border-radius:8px}.unit-btn:hover{border-color:var(--brand)}
+.ib{border-color:var(--field);color:var(--ink2)}.ib:hover{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.bar{display:none}
+/* cartões e números */
+.card,.kpi{border-radius:10px}
+.card{padding:10px 16px 11px}
+.ct,.pg-dados .ct,.dlg h2,details.defs summary{color:var(--ink);font-weight:600}
+.ct,.pg-dados .ct{text-align:left;font-size:15px}
+.note{text-align:left}
+.kpi,.kpis.fit .kpi{flex:1 1 0;text-align:left;padding:12px 16px;align-items:stretch}
+.kpi{height:112px}
+.kpi-l,.kpis.fit .kpi-l{color:var(--ink2);font-size:13px;font-weight:600}
+.kpi-v{color:var(--ink);font-size:40px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpis.fit .kpi-v{font-size:28px}
+.kpi-s,.kpis.fit .kpi-s{font-size:11px}
+.kpi,.kpis.fit .kpi{justify-content:flex-start}
+.alert-h{justify-content:flex-start}
+body.compact:not(.free) .menu{padding:0 6px}body.compact:not(.free) .mi{padding:0 8px;gap:9px;font-size:13px}body.compact:not(.free) .mi[aria-current=page]::before{left:-6px}
+.kpi-b:hover{box-shadow:0 0 0 1px var(--brand)}.kpi-b[aria-pressed=true]{background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand)}
+body.compact:not(.free) .kpis.fit .kpi,body.compact:not(.free) .kpi{padding:6px 12px}
+body.compact:not(.free) .kpis.fit .kpi-l,body.compact:not(.free) .kpi-l{font-size:12.5px}
+/* tabelas */
+thead th{background:var(--page);color:var(--ink2);font-weight:600;border-bottom:1px solid var(--border)}
+th button{font-weight:600}
+tbody tr{border-bottom:1px solid var(--grid)}
+tbody tr:last-child{border-bottom:0}
+tbody tr:nth-child(even),.heat tbody tr:nth-child(even) th.rowh{background:transparent}
+.heat tbody tr:nth-child(even) th.rowh{background:#fff}
+tbody tr:hover{background:var(--brand-soft)}
+tbody tr.on,tbody tr.on:nth-child(even){background:var(--brand-soft);font-weight:600}
+tfoot td,tfoot th,.heat tfoot th.rowh{background:var(--page);font-weight:600}
+.plain td:first-child,tbody th{font-weight:600}
+.heat thead th.on{color:var(--brand);box-shadow:inset 0 -3px 0 var(--brand)}
+.ficha-hist th{background:var(--page)!important;color:var(--ink2)!important}
+/* controles: a troca Dias/Atestados fica discreta, com o escolhido em destaque */
+.seg{border:0;background:#EDF1F5;border-radius:8px;padding:2px}
+.seg button{background:transparent;color:var(--ink2);border-radius:6px;font-weight:500}
+.seg button+button{border-left:0}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(18,38,63,.18)}
+.btn{border-width:1px;border-color:var(--field);color:var(--ink2)}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{border-color:var(--brand);color:#fff}.btn.primary:hover{color:#fff;border-color:var(--brand-d)}
+.btn.cta,.btn.cta:hover{color:var(--ink);border-color:var(--orange)}
+.btn.danger,.btn.danger:hover{color:#fff;border-color:var(--bad)}
+.btn.ghost,.btn.ghost:hover{border-color:transparent;color:var(--brand)}
+.btn.del,.btn.del:hover{border-color:#F0B9BF;color:#B4121F}
+input[type=text],input[type=email],input[type=password],input[type=search],input[type=date],input[type=time],input[type=number],select,.chip,.ficha input[type=date],.ficha input[type=time],.ficha textarea{border-color:var(--field)}
+.ficha-sec,.acao{border-color:var(--border)}
+.chip.fchip,.fbar-x{box-shadow:none;border-radius:8px}
+.chip.fchip{border-color:var(--border)}.chip.fchip:hover{border-color:var(--field)}.chip.fchip.on{border-color:var(--brand)}
+.fbar-x{border:1px solid var(--border)}
+.fbar-l{color:var(--ink2);font-weight:600}
+.drop{border-width:1.5px}
+/* camadas */
+.ms-panel,.tip{box-shadow:var(--float);border-color:transparent}.ms-panel.inline{box-shadow:none;border-color:var(--border)}
+.dr-h{background:#fff;color:var(--ink);border-bottom:1px solid var(--border)}.dr-h h2{font-size:17px;font-weight:600}
+.dr-h .ib{color:var(--ink2)}.dr-h :focus-visible{outline-color:var(--brand)}.dr-sec h3{color:var(--ink)}
+body.free .menu{background:none;border-top:1px solid var(--border)}
+body.free .side{border-right:0;border-bottom:1px solid var(--border)}
+body.free .mi[aria-current=page]::before{left:12px;right:12px;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0}
+
+/* filtro de coluna */
+th .cf{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:3px;border-radius:4px;color:var(--tick);vertical-align:-3px;padding:0}
+th .cf:hover{background:var(--brand-light);color:var(--brand)}th .cf.on{background:var(--brand);color:#fff}
+th .cf.on svg{fill:currentColor}
+.heat thead th .cf{margin-left:1px}
+.cf-p{position:fixed;z-index:450;width:264px;min-width:0;max-width:92vw;font:400 13px/1.4 var(--font);text-align:left}
+.cf-p .ms-list{max-height:min(230px,34vh)}
+.cf-p .form-err{min-height:0}
+.cf-o{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:6px;border-radius:6px;text-align:left}.cf-o:hover{background:var(--brand-soft)}.cf-o .arr{color:var(--muted)}
+.cf-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 8px;margin-top:4px;border-top:1px solid var(--grid)}.cf-f label{display:grid;gap:2px;font-size:12px;color:var(--muted);min-width:0}.cf-f input{width:100%}
+body td[colspan]{max-width:none!important;white-space:normal}
+.ficha-rol{max-height:300px;overflow:auto}
+.ficha-hist th{white-space:nowrap}
+
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff}
-  .noprint,.side,.tip,.toast,.busy,.drawer,.bar,.pager,.tbar .btn,.seg,.fld,.ib,.tpg{display:none!important}
+  .noprint,.cf,.cf-p,.side,.tip,.toast,.busy,.drawer,.bar,.pager,.tbar .btn,.seg,.fld,.ib,.tpg{display:none!important}
   .shell{display:block}
   .topbar{background:#fff;color:var(--ink);padding:0 0 10px;height:auto}
   .tb-sub{color:var(--muted)}
@@ -616,6 +722,7 @@ Object.assign(ICONS, {
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>',
   folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/>',
+  funil: '<path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/>',
   logout: '<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1985,7 +2092,7 @@ function donutChart(box, W, H, spec) {
   const items = spec.items.filter(i => i.v > 0), tot = items.reduce((s, i) => s + i.v, 0), fm = spec.fmt || fInt;
   if (!tot) { box.append(emptyMsg(SEM_SEL)); return; }
   const side = W >= 300 && W > H * 1.2;
-  const legH = side ? 0 : Math.min(H * 0.48, items.length * 22 + 4);
+  const legH = side ? 0 : Math.min(H * 0.48, items.length * 22 + 18);
   const size = Math.max(90, Math.min(side ? W * 0.44 : W, H - legH - (spec.title ? 20 : 0)));
   const narrow = side && W - size - 16 < 235; // legenda estreita: sem a coluna de % (fica no tooltip) e com o nome curto do setor
   const R = size / 2 - 3, r0 = R * 0.58, c = size / 2;
@@ -2040,12 +2147,97 @@ function numberCtl(label, value, min, max, onChange) {
 }
 const emptyMsg = (t = 'Nenhum atestado para os filtros selecionados.') => h('p', { class: 'empty' }, t);
 
+/* --- filtro de coluna como no Excel: ordenar, buscar, marcar valores e, em números e datas, faixa de/até.
+   Trabalha com o texto que aparece na célula. Filtro = { s: Set de textos marcados | null, de, ate } --- */
+const cfData = t => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
+const cfNum = t => { const m = /^[+\-−]?[\d.]*\d(,\d+)?/.exec(String(t).trim()); return m ? parseFloat(m[0].replace('−', '-').replace(/\./g, '').replace(',', '.')) : null; };
+const cfOk = (f, t) => {
+  if (f.s && !f.s.has(t)) return false;
+  if (f.de == null && f.ate == null) return true;
+  const k = f.tipo === 'd' ? cfData(t) : cfNum(t);
+  return k != null && (f.de == null || k >= f.de) && (f.ate == null || k <= f.ate);
+};
+const cfTipo = ts => { const l = ts.filter(t => t && t !== '–'); return l.length && l.every(cfData) ? 'd' : l.length && l.every(t => /^[+\-−]?[\d.]*\d(,\d+)?\s*(%|d|h)?$/.test(t)) ? 'n' : 't'; };
+const cfCmp = tipo => (a, b) => {
+  const x = tipo === 'd' ? cfData(a) : tipo === 'n' ? cfNum(a) : a || null, y = tipo === 'd' ? cfData(b) : tipo === 'n' ? cfNum(b) : b || null;
+  return x == null && y == null ? 0 : x == null ? 1 : y == null ? -1 : typeof x === 'number' ? x - y : x.localeCompare(y, 'pt-BR', { numeric: true });
+};
+let cfPop = null;
+function cfFecha() { if (cfPop) { cfPop.el.remove(); document.removeEventListener('pointerdown', cfPop.fora, true); removeEventListener('resize', cfFecha); cfPop = null; } }
+const cfBtn = (rot, on, abre) => h('button', { type: 'button', class: 'cf' + (on ? ' on' : ''), title: 'Filtrar ' + rot, 'aria-label': `Filtrar a coluna ${rot}${on ? ' (filtro ativo)' : ''}`, 'aria-haspopup': 'dialog', onclick: e => { e.stopPropagation(); abre(e.currentTarget); } }, icon('funil', 12));
+// textos = valor da coluna em cada linha que passa nos outros filtros; ordena(dir) e aplica(filtro | null) redesenham a tabela
+function cfAbre(btn, rot, textos, f, ordena, aplica) {
+  const mesmo = cfPop && cfPop.btn === btn; closeMs(); if (mesmo) return;
+  tipHide();
+  const cont = new Map(); for (const t of textos) cont.set(t, (cont.get(t) || 0) + 1);
+  const tipo = f && f.tipo || cfTipo([...cont.keys()]), todos = [...cont.keys()].sort(cfCmp(tipo));
+  const base = new Set(f && f.s ? todos.filter(t => f.s.has(t)) : todos);
+  let sel = base, q = '';
+  const vis = () => q ? todos.filter(t => normTxt(t).toLowerCase().includes(q)) : todos;
+  const lista = h('div', { class: 'ms-list' }), err = h('p', { class: 'form-err small', role: 'alert' });
+  const desenha = () => {
+    const l = vis(), tudo = h('input', { type: 'checkbox', checked: l.length > 0 && l.every(t => sel.has(t)), onchange: e => { for (const t of l) e.target.checked ? sel.add(t) : sel.delete(t); desenha(); } });
+    put(lista, l.length ? h('label', { class: 'ms-o ms-all' }, tudo, h('span', null, q ? 'Selecionar os resultados' : 'Selecionar tudo'), h('small', null, fInt(l.length))) : h('div', { class: 'muted ms-more' }, 'Nada encontrado'),
+      l.slice(0, 200).map(t => h('label', { class: 'ms-o' }, h('input', { type: 'checkbox', checked: sel.has(t), onchange: e => { e.target.checked ? sel.add(t) : sel.delete(t); tudo.checked = l.every(x => sel.has(x)); } }), h('span', { title: t }, t || '(vazio)'), h('small', null, fInt(cont.get(t))))),
+      l.length > 200 ? h('div', { class: 'muted ms-more' }, `+${fInt(l.length - 200)} valores: use a busca`) : null);
+  };
+  const busca = h('input', { type: 'search', placeholder: 'Buscar…', 'aria-label': 'Buscar valores de ' + rot, oninput: e => { q = normTxt(e.target.value).toLowerCase(); sel = q ? new Set(vis()) : base; desenha(); } });
+  const faixa = v => h('input', { type: tipo === 'd' ? 'date' : 'text', inputmode: tipo === 'd' ? null : 'decimal', value: v == null ? '' : String(v).replace('.', ',') });
+  const de = faixa(f && f.de), ate = faixa(f && f.ate);
+  const manda = fn => { const vivo = btn.isConnected; cfFecha(); fn(); if (!vivo && S.view === 'app') refreshBody(); };
+  const ok = () => {
+    const ler = el => { const v = el.value.trim(); return !v ? null : tipo === 'd' ? v : cfNum(v); };
+    const a = tipo === 't' ? null : ler(de), b = tipo === 't' ? null : ler(ate), l = vis().filter(t => sel.has(t));
+    if (!l.length) { err.textContent = 'Marque ao menos um valor.'; return; }
+    const inteiro = !q && l.length === todos.length;
+    manda(() => aplica(inteiro && a == null && b == null ? null : { tipo, s: inteiro ? null : new Set(l), de: a, ate: b }));
+  };
+  const rotOrd = tipo === 'd' ? ['Mais antigo primeiro', 'Mais recente primeiro'] : tipo === 'n' ? ['Menor para o maior', 'Maior para o menor'] : ['Ordenar de A a Z', 'Ordenar de Z a A'];
+  const el = h('div', { class: 'ms-panel cf-p', role: 'dialog', 'aria-label': 'Filtro da coluna ' + rot },
+    ['asc', 'desc'].map((d, i) => h('button', { type: 'button', class: 'cf-o', onclick: () => manda(() => ordena(d)) }, h('span', { class: 'arr' }, i ? '▼' : '▲'), rotOrd[i])),
+    tipo === 't' ? null : h('div', { class: 'cf-f' }, h('label', null, 'De', de), h('label', null, 'Até', ate)),
+    busca, lista, err,
+    h('div', { class: 'ms-foot' }, h('button', { type: 'button', class: 'btn ghost sm', disabled: !f, onclick: () => manda(() => aplica(null)) }, 'Limpar filtro'), h('button', { type: 'button', class: 'btn primary sm', onclick: ok }, 'Aplicar')));
+  el.addEventListener('click', e => e.stopPropagation());
+  el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); cfFecha(); if (btn.isConnected) btn.focus(); } else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ok(); } });
+  (btn.closest('dialog') || document.body).append(el); desenha();
+  const r = btn.getBoundingClientRect(), w = el.offsetWidth, alt = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(r.left - 10, innerWidth - w - 8)) + 'px';
+  el.style.top = Math.max(8, r.bottom + 6 + alt > innerHeight - 8 ? innerHeight - alt - 8 : r.bottom + 6) + 'px';
+  const fora = e => { if (!el.contains(e.target) && !btn.contains(e.target)) cfFecha(); };
+  document.addEventListener('pointerdown', fora, true); addEventListener('resize', cfFecha);
+  cfPop = { el, btn, fora }; busca.focus();
+}
+// Tabelas simples (ficha, prontuário, usuários): filtra e ordena as próprias linhas. o.limite = quantas mostrar enquanto não há filtro
+function filtravel(tb, o = {}) {
+  const st = o.st || {}; st.cf = st.cf || {};
+  const ths = [...tb.tHead.rows[0].cells], rot = ths.map(t => t.textContent), corpo = tb.tBodies[0], trs = [...corpo.rows];
+  const tx = (tr, i) => tr.cells[i].dataset.f || tr.cells[i].textContent.trim();
+  const passa = (tr, ex) => Object.keys(st.cf).every(i => +i === ex || cfOk(st.cf[i], tx(tr, +i)));
+  const pinta = () => {
+    let l = trs.filter(tr => passa(tr));
+    if (st.sk != null) { const c = cfCmp(cfTipo(trs.map(tr => tx(tr, st.sk)))), m = st.sd === 'asc' ? 1 : -1; l = l.slice().sort((a, b) => c(tx(a, st.sk), tx(b, st.sk)) * m); }
+    const ativo = Object.keys(st.cf).length > 0 || st.sk != null;
+    if (o.limite && !ativo) l = l.slice(0, o.limite);
+    put(corpo, l.length ? l : h('tr', null, h('td', { colspan: String(ths.length), class: 'muted' }, 'Nenhuma linha com esse filtro.')));
+    ths.forEach((th, i) => { if (rot[i]) put(th, rot[i], st.sk === i ? h('span', { class: 'arr' }, st.sd === 'asc' ? ' ▲' : ' ▼') : null, cfBtn(rot[i], !!st.cf[i], b => cfAbre(b, rot[i], trs.filter(tr => passa(tr, i)).map(tr => tx(tr, i)), st.cf[i],
+      d => { st.sk = i; st.sd = d; pinta(); }, f => { if (f) st.cf[i] = f; else delete st.cf[i]; pinta(); }))); });
+    if (o.depois) o.depois(l.length, ativo);
+  };
+  pinta();
+  return tb;
+}
+
 /* --- tabela: mostra só as linhas que cabem na altura (resto em páginas), ordena, busca, exporta e filtra ao clicar na linha --- */
 function dataTable(id, o) {
   const allCols = o.cols, plain = !!o.plain;
   let cols = allCols;
   let RH = o.rowH || 25;
   const st = U.t[id] || (U.t[id] = { sk: o.sort || allCols[0].key, sd: o.dir || 'desc', q: '', pg: null });
+  st.cf = st.cf || {};
+  const txt = (c, r) => { const raw = r[c.key], v = c.fmt ? c.fmt(raw, r) : raw; return v == null ? '' : typeof v === 'string' || typeof v === 'number' ? String(v) : typeof raw === 'string' ? raw : [].concat(v).map(x => x == null ? '' : x.textContent != null ? x.textContent : String(x)).join('').trim(); };
+  const passa = (r, ex) => allCols.every(c => c.key === ex || !st.cf[c.key] || cfOk(st.cf[c.key], txt(c, r)));
+  const filtrada = () => allCols.some(c => st.cf[c.key]);
   return chartBox((box, W, H) => {
     const free = H === Infinity, hasBar = !plain && (o.search !== false || !!o.csv);
     const cm = compactMode(); // notebook: linhas de 22 px e barras mais baixas, para caber mais linhas
@@ -2053,9 +2245,10 @@ function dataTable(id, o) {
     RH = cm ? Math.min(o.rowH || 25, 22) : (o.rowH || 25);
     const BAR = hasBar ? (cm ? 32 : 36) : 0, HEAD = plain ? 26 : (cm ? 26 : 30), PAG = cm ? 28 : 32, FOOT = o.total ? RH + 2 : 0;
     let view = [], tight = false, hs = 0; // janela estreita: 1º compacta a tabela; se ainda não couber, rola na horizontal (hs = altura da barra de rolagem)
+    const buscadas = () => st.q ? o.rows.filter(r => allCols.some(c => c.search !== false && String(c.text ? c.text(r) : r[c.key] == null ? '' : r[c.key]).toLowerCase().includes(st.q))) : o.rows;
     const compute = () => {
-      let rows = o.rows;
-      if (st.q) rows = rows.filter(r => allCols.some(c => c.search !== false && String(c.text ? c.text(r) : r[c.key] == null ? '' : r[c.key]).toLowerCase().includes(st.q)));
+      let rows = buscadas();
+      if (filtrada()) rows = rows.filter(r => passa(r));
       const c0 = allCols.find(c => c.key === st.sk) || allCols[0], gv = c0.sort || (x => x[c0.key]), mult = st.sd === 'asc' ? 1 : -1;
       view = rows.slice().sort((a, b) => {
         const va = gv(a), vb = gv(b);
@@ -2070,7 +2263,10 @@ function dataTable(id, o) {
     const search = hasBar && o.search !== false ? h('input', { type: 'search', class: 'tsearch', placeholder: 'Buscar…', value: st.q, 'aria-label': 'Buscar na tabela',
       oninput: debounce(e => { st.q = e.target.value.trim().toLowerCase(); st.pg = 0; paintBody(); }, 150) }) : null;
     const csvBtn = hasBar && o.csv ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { download(o.csv + '.csv', toCSV(allCols, view), 'text/csv;charset=utf-8'); toast('CSV exportado sem criptografia. Guarde em local seguro.'); } }, icon('download', 14), 'CSV') : null;
+    const limpa = hasBar ? h('button', { type: 'button', class: 'linklike small', hidden: true, onclick: () => { st.cf = {}; st.pg = 0; paintBody(); } }, 'Limpar filtros das colunas') : null;
     const cls = c => (c.num ? 'num ' : '') + (c.cls || '');
+    const filtro = c => cfBtn(c.label, !!st.cf[c.key], b => cfAbre(b, c.label, buscadas().filter(r => passa(r, c.key)).map(r => txt(c, r)), st.cf[c.key],
+      d => { st.sk = c.key; st.sd = d; st.pg = 0; paintBody(); }, f => { if (f) st.cf[c.key] = f; else delete st.cf[c.key]; st.pg = 0; paintBody(); }));
     function paintBody() {
       compute();
       const room = free ? Infinity : H - BAR - HEAD - FOOT - 6 - hs;
@@ -2084,7 +2280,7 @@ function dataTable(id, o) {
         const act = c.key === st.sk;
         return h('th', { class: cls(c), 'aria-sort': act ? (st.sd === 'asc' ? 'ascending' : 'descending') : 'none' },
           plain ? c.label : h('button', { type: 'button', onclick: () => { if (st.sk === c.key) st.sd = st.sd === 'asc' ? 'desc' : 'asc'; else { st.sk = c.key; st.sd = c.num ? 'desc' : 'asc'; } st.pg = 0; paintBody(); } },
-            c.label, act ? h('span', { class: 'arr' }, st.sd === 'asc' ? '▲' : '▼') : null));
+            c.label, act ? h('span', { class: 'arr' }, st.sd === 'asc' ? '▲' : '▼') : null), filtro(c));
       })));
       const tbody = h('tbody', null, slice.map(r => {
         const sel = o.any && o.isSel ? !!o.isSel(r) : false; // sem seleção ativa nenhuma linha fica marcada
@@ -2096,24 +2292,25 @@ function dataTable(id, o) {
         }
         return tr;
       }));
-      const tfoot = o.total ? h('tfoot', null, h('tr', null, cols.map((c, i) => h('td', { class: cls(c) }, i === 0 && o.total[c.key] === undefined ? 'Total' : o.total[c.key] === undefined ? '' : (c.fmt ? c.fmt(o.total[c.key], o.total) : o.total[c.key]))))) : null;
-      put(holder, view.length ? h('table', { style: `--rh:${RH}px` }, thead, tbody, tfoot) : emptyMsg(st.q ? 'Nada encontrado para a busca.' : (o.empty || 'Sem dados para os filtros atuais.')));
+      const tfoot = o.total ? h('tfoot', null, h('tr', null, cols.map((c, i) => h('td', { class: cls(c) }, i === 0 && o.total[c.key] === undefined ? (st.q || filtrada() ? 'Total sem filtro' : 'Total') : o.total[c.key] === undefined ? '' : (c.fmt ? c.fmt(o.total[c.key], o.total) : o.total[c.key]))))) : null;
+      put(holder, view.length || filtrada() ? h('table', { style: `--rh:${RH}px` }, thead, view.length ? tbody : h('tbody', null, h('tr', null, h('td', { colspan: String(cols.length), class: 'muted' }, 'Nenhuma linha com esse filtro. Clique no funil azul para mudar.'))), view.length ? tfoot : null) : emptyMsg(st.q ? 'Nada encontrado para a busca.' : (o.empty || 'Sem dados para os filtros atuais.')));
       holder.classList.toggle('tight', tight);
       if (!free && view.length && holder.scrollWidth > holder.clientWidth + 1) {
         if (!tight) { tight = true; return paintBody(); }
         if (!hs) { hs = 17; return paintBody(); }
       }
-      info.textContent = view.length ? `${fInt(view.length)} ${view.length === 1 ? 'linha' : 'linhas'}` : '';
+      info.textContent = filtrada() ? `${fInt(view.length)} de ${fInt(o.rows.length)} linhas` : view.length ? `${fInt(view.length)} ${view.length === 1 ? 'linha' : 'linhas'}` : '';
+      if (limpa) limpa.hidden = !filtrada();
       put(pgr, pages > 1 ? pagerEl(st.pg, pages, p => { st.pg = p; tipHide(); paintBody(); }) : null);
     }
-    box.append(h('div', { class: 'tbl' + (plain ? ' plain' : '') }, hasBar ? h('div', { class: 'tbar' }, search, info, csvBtn) : null, holder, pgr));
+    box.append(h('div', { class: 'tbl' + (plain ? ' plain' : '') }, hasBar ? h('div', { class: 'tbar' }, search, info, csvBtn, limpa) : null, holder, pgr));
     paintBody();
   }, { auto: true });
 }
 
 /* --- filtro multi-seleção (popover, Coligada/Filial no topo, ou inline no painel de filtros) --- */
 let openMs = null;
-function closeMs() { if (openMs) { openMs.panel.hidden = true; openMs.btn.setAttribute('aria-expanded', 'false'); openMs = null; } }
+function closeMs() { cfFecha(); if (openMs) { openMs.panel.hidden = true; openMs.btn.setAttribute('aria-expanded', 'false'); openMs = null; } }
 // Busca no filtro. Em CID e Subgrupo do CID, digitar um código (ex.: "F", "F4", "M54.5") traz só o que começa com ele
 // (no subgrupo, as faixas que contêm esse código: "F41" → F40–F48); sem nada com esse código, a lista fica vazia.
 function msMatch(k, v, q) {
@@ -2428,17 +2625,26 @@ function heatBox(F) {
     const room = free ? Infinity : H - SCALE - HEAD - FOOT - 4;
     let per = free ? 15 : Math.max(2, Math.floor(room / RH));
     if (funs.length > per && !free) per = Math.max(2, Math.floor((room - PAG) / RH));
-    const pages = Math.max(1, Math.ceil(funs.length / per));
+    let pages = Math.max(1, Math.ceil(funs.length / per));
     const rowsN = Math.min(per, funs.length) + 1; // + linha de total
     const rh = free ? RH : Math.max(RH, Math.min(36, Math.floor((H - SCALE - HEAD - 6 - (pages > 1 ? PAG : 0)) / rowsN))); // sobrou altura: linhas mais folgadas
     let max = 0;
     for (const [f] of funs) for (const c of topC) max = Math.max(max, get(f, c));
     const color = heatScale(), sumRest = f => rest.reduce((s, c) => s + get(f, c), 0);
+    const st = U.t.heat || (U.t.heat = {}); st.cf = st.cf || {};
+    const cel = (k, x) => k === '#f' ? x[0] : fInt(k === '#t' ? x[1] : k === '#o' ? sumRest(x[0]) : k === '#s' ? get(x[0], NC) : get(x[0], k));
+    const chaves = new Set(['#f', '#t', '#o', '#s', ...topC]), ativos = () => Object.keys(st.cf).filter(k => chaves.has(k)); // filtro de um CID que saiu da tela não conta
+    const passa = (x, ex) => ativos().every(k => k === ex || cfOk(st.cf[k], cel(k, x)));
+    const fh = (k, rot) => cfBtn(rot, !!st.cf[k], b => cfAbre(b, rot, funs.filter(x => passa(x, k)).map(x => cel(k, x)), st.cf[k],
+      d => { st.sk = k; st.sd = d; U.pg.heat = 0; paint(); }, f => { if (f) st.cf[k] = f; else delete st.cf[k]; U.pg.heat = 0; paint(); }));
     const paint = () => {
-      const pg = Math.max(0, Math.min(U.pg.heat || 0, pages - 1)), slice = funs.slice(pg * per, pg * per + per);
-      const thead = h('thead', null, h('tr', null, h('th', null, 'Função'),
-        topC.map(c => h('th', { class: 'num clk' + (xHas('cg', c) ? ' on' : ''), title: cidSub(c) || c, onclick: e => xPick({ cg: c }, addKey(e)) }, c)),
-        h('th', { class: 'num' }, 'Outros'), h('th', { class: 'num' }, 'Sem CID'), h('th', { class: 'num' }, 'Total')));
+      let L = funs.filter(x => passa(x));
+      if (st.sk && chaves.has(st.sk)) { const c = cfCmp(st.sk === '#f' ? 't' : 'n'), mu = st.sd === 'asc' ? 1 : -1; L = L.slice().sort((a, b) => c(cel(st.sk, a), cel(st.sk, b)) * mu); }
+      pages = Math.max(1, Math.ceil(L.length / per));
+      const pg = Math.max(0, Math.min(U.pg.heat || 0, pages - 1)), slice = L.slice(pg * per, pg * per + per);
+      const thead = h('thead', null, h('tr', null, h('th', null, 'Função', fh('#f', 'Função')),
+        topC.map(c => h('th', { class: 'num clk' + (xHas('cg', c) ? ' on' : ''), title: cidSub(c) || c, onclick: e => xPick({ cg: c }, addKey(e)) }, c, ' ', fh(c, c))),
+        h('th', { class: 'num' }, 'Outros ', fh('#o', 'Outros')), h('th', { class: 'num' }, 'Sem CID ', fh('#s', 'Sem CID')), h('th', { class: 'num' }, 'Total ', fh('#t', 'Total'))));
       const body = slice.map(([f, tot]) => h('tr', { class: any && anyF && !xHas('fun', f) ? 'dim' : '' },
         h('th', { class: 'rowh clk' + (xHas('fun', f) ? ' on' : ''), title: f, onclick: e => xPick({ fun: f }, addKey(e)) }, f),
         topC.map(c => {
@@ -2451,13 +2657,13 @@ function heatBox(F) {
             onpointermove: e => tipMove(e.clientX, e.clientY), onpointerleave: tipHide }, fInt(v));
         }),
         h('td', { class: 'num' }, fInt(sumRest(f))), h('td', { class: 'num' }, fInt(get(f, NC))), h('td', { class: 'num strong' }, fInt(tot))));
-      const foot = h('tfoot', null, h('tr', null, h('th', { class: 'rowh' }, 'Total'),
+      const foot = h('tfoot', null, h('tr', null, h('th', { class: 'rowh' }, ativos().length ? 'Total sem filtro' : 'Total'),
         topC.map(c => h('td', { class: 'num' }, fInt(cidTot.get(c) || 0))),
         h('td', { class: 'num' }, fInt(rest.reduce((s, c) => s + (cidTot.get(c) || 0), 0))),
         h('td', { class: 'num' }, fInt([...funTot.keys()].reduce((s, f) => s + get(f, NC), 0))), h('td', { class: 'num strong' }, fInt(totAll))));
       put(box,
         h('div', { class: 'scale', 'aria-label': 'Escala de cor' }, h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fInt(max))),
-        h('div', { class: 'tscroll' }, h('table', { class: 'heat', style: `--rh:${rh}px` }, thead, h('tbody', null, body), foot)),
+        h('div', { class: 'tscroll' }, h('table', { class: 'heat', style: `--rh:${rh}px` }, thead, h('tbody', null, body.length ? body : h('tr', null, h('td', { colspan: String(topC.length + 4), class: 'muted' }, 'Nenhuma linha com esse filtro.'))), foot)),
         pages > 1 ? h('div', { class: 'tpg' }, pagerEl(pg, pages, p => { U.pg.heat = p; tipHide(); paint(); })) : null);
     };
     paint();
@@ -3049,22 +3255,23 @@ async function abrirFicha(pk) {
       put(histBox,
         h('div', { class: 'ficha-ht' }, h('b', null, `Atestados contabilizados no alerta · grupo ${alSel.grp}`),
           h('button', { type: 'button', class: 'linklike small', onclick: () => { alSel = null; drawAlertas(); drawHist(); } }, 'Ver histórico completo')),
-        h('table', { class: 'ficha-hist' },
+        filtravel(h('table', { class: 'ficha-hist' },
           h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Fim'), h('th', null, 'CID'), h('th', null, 'Motivo'), h('th', { class: 'num' }, 'Dias do atestado'), h('th', { class: 'num' }, 'Contados'))),
           h('tbody', null, alSel.det.map(d => h('tr', null, h('td', null, fData(d.di)), h('td', null, fData(d.fim)), h('td', null, d.cid), h('td', { class: d.cat ? 'ficha-cat' : '' }, d.mot),
-            h('td', { class: 'num' }, fInt(d.tot) + ' d'), h('td', { class: 'num' }, fInt(d.naJan) + ' d'))))),
+            h('td', { class: 'num' }, fInt(d.tot) + ' d'), h('td', { class: 'num' }, fInt(d.naJan) + ' d')))))),
         h('p', { class: 'muted small' }, `Soma na janela de 60 dias (${fData(AL.from)} a ${fData(AL.to)}): ${fInt(alSel.dias)} dias`
           + (soma > alSel.dias ? ' (dias sobrepostos contados uma vez)' : '') + '. Só contam atestados do tipo "Atestado" (atestado de horas não entra).'));
       return;
     }
+    const nota = h('p', { class: 'muted small' });
     put(histBox,
       h('div', { class: 'ficha-ht' }, h('b', null, 'Histórico de atestados')),
-      h('table', { class: 'ficha-hist' },
+      h('div', { class: 'ficha-rol' }, filtravel(h('table', { class: 'ficha-hist' },
         h('thead', null, h('tr', null, h('th', null, 'Início'), h('th', null, 'Tipo'), h('th', { class: 'num' }, 'Perda'), h('th', null, 'CID'), h('th', null, 'Motivo'))),
-        h('tbody', null, recs.slice(0, 8).map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
-          h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC), h('td', { class: ehCat(r) ? 'ficha-cat' : '' }, motCurto(r)))))),
+        h('tbody', null, recs.map(r => h('tr', null, h('td', null, fData(r.di)), h('td', null, r.isH ? 'Horas' : 'Atestado'),
+          h('td', { class: 'num' }, r.isH ? fHm(r.hm) : fInt(r.dias) + ' d'), h('td', null, r.cid || NC), h('td', { class: ehCat(r) ? 'ficha-cat' : '' }, motCurto(r)))))), { limite: 8, depois: (n, on) => { nota.textContent = on ? `${fInt(n)} de ${fInt(recs.length)} atestados com o filtro ou a ordem escolhida.` : recs.length > 8 ? `Mostrando os 8 mais recentes de ${fInt(recs.length)}. Use o funil de uma coluna para procurar em todos.` : ''; } })),
       recs.some(r => r.mot) ? h('p', { class: 'small' }, h('b', null, 'Por motivo: '), motResumo(recs)) : null,
-      recs.length > 8 ? h('p', { class: 'muted small' }, `Mostrando os 8 mais recentes de ${fInt(recs.length)}.`) : null);
+      nota);
   };
   drawAlertas(); drawHist();
 
@@ -3356,10 +3563,10 @@ function pagePront() {
       h('section', { class: 'card' }, h('h2', { class: 'ct' }, 'Status e ações'), linha.length ? h('ul', { class: 'docs' }, linha.map(x => h('li', null, h('div', null, h('b', null, x.t, x.st ? h('span', { class: 'st ok' }, x.st) : null),
         x.x.filter(Boolean).map(t => h('span', { class: 'small' }, t))), h('span', { class: 'muted small' }, (x.at || '').length > 10 ? fmtDT(x.at) : fData(x.at)))))
         : h('p', { class: 'muted small' }, 'Nenhum status ou ação registrados ainda.')),
-      h('section', { class: 'card' }, h('h2', { class: 'ct' }, `Atestados na base (${fInt(recs.length)})`), recs.length ? h('div', { class: 'pr-tab' }, h('table', { class: 'ficha-hist' },
+      h('section', { class: 'card' }, h('h2', { class: 'ct' }, `Atestados na base (${fInt(recs.length)})`), recs.length ? h('div', { class: 'pr-tab' }, filtravel(h('table', { class: 'ficha-hist' },
         h('thead', null, h('tr', null, ['Início', 'Fim', 'Tipo', 'Perda', 'CID', 'Motivo', 'Médico', 'Entidade'].map(t => h('th', null, t)))),
         h('tbody', null, recs.map(x => h('tr', null, h('td', null, fData(x.di)), h('td', null, fData(x.df) || '–'), h('td', null, x.isH ? 'Horas' : 'Atestado'), h('td', null, x.isH ? fHm(x.hm) : fInt(x.dias) + ' d'),
-          h('td', { title: cidSub(x.cid) || null }, x.cid || NC), h('td', { class: ehCat(x) ? 'ficha-cat' : '' }, motCurto(x)), h('td', null, x.med || '–'), h('td', null, entLabel(x))))))) : h('p', { class: 'muted small' }, 'Nenhum atestado na base atual.')));
+          h('td', { title: cidSub(x.cid) || null }, x.cid || NC), h('td', { class: ehCat(x) ? 'ficha-cat' : '' }, motCurto(x)), h('td', null, x.med || '–'), h('td', null, entLabel(x)))))))) : h('p', { class: 'muted small' }, 'Nenhum atestado na base atual.')));
     det.scrollTop = 0;
   };
   drawLista(); drawDet();
@@ -3500,6 +3707,7 @@ function fmtDT(iso) { if (!iso) return '–'; const d = new Date(iso); return d.
 function showDefs() {
   return modal({ title: 'Como os indicadores são calculados', wide: true, actions: [{ label: 'Fechar', value: true, kind: 'primary' }], body: h('ul', { class: 'defs-l' },
     h('li', null, h('b', null, 'Clicar para filtrar: '), 'clique em uma coluna, barra, ponto do gráfico, linha ou célula para filtrar todas as páginas; clique de novo para desfazer; Ctrl ou Shift + clique soma mais itens; Esc limpa tudo. A seleção aparece como etiquetas no topo.'),
+    h('li', null, h('b', null, 'Filtro de coluna: '), 'em qualquer tabela, clique no funil ao lado do nome da coluna para ordenar, buscar ou marcar valores, como no Excel. Funil azul = filtro ativo. Vale só para aquela tabela (e para o CSV dela), não para os gráficos.'),
     h('li', null, h('b', null, 'Atestado: '), 'cada linha da planilha (um registro de afastamento).'),
     h('li', null, h('b', null, 'Dias perdidos: '), 'soma de QTD_DIAS. Se estiver vazia, usa DTFINAL − DTINICIO + 1. Média de Dias = dias perdidos ÷ atestados.'),
     h('li', null, h('b', null, 'Mês: '), 'mês de DTINICIO. O atestado inteiro entra no mês em que começa; o último mês da base pode estar incompleto.'),
@@ -3769,7 +3977,7 @@ function pwScore(p) {
   if (p.length >= 18 || new Set(p).size >= 14) s++;
   return s;
 }
-function toGate() { document.body.classList.remove('app', 'free'); elStage = null; }
+function toGate() { U.t = {}; document.body.classList.remove('app', 'free'); elStage = null; }
 function fatal(text) {
   toGate();
   put($('#root'), h('div', { class: 'gate' }, h('div', { class: 'gate-card' }, h('img', { class: 'gate-logo', src: LOGO, alt: 'Programa Mais Saúde' }), h('h1', null, 'Não foi possível abrir o painel'), h('p', null, text))));
@@ -4351,7 +4559,13 @@ function olho(inp) { // campo de senha com o botão de mostrar/ocultar
   return h('span', { class: 'olho' }, inp, b);
 }
 // Esqueci a senha: chega um código por e-mail (código, e não link, porque antivírus de e-mail corporativo abre o link antes e o invalida).
+// Desligado: quem esquece a senha pede uma provisória ao administrador. Para usar o código por e-mail, configure o envio (SMTP) no Supabase e troque para true.
+const SENHA_POR_EMAIL = false;
 async function esqueciSenha(inicial) {
+  if (!SENHA_POR_EMAIL) {
+    await modal({ title: 'Esqueci a senha', body: [h('p', null, 'Peça ao administrador do painel para gerar uma senha provisória.'), h('p', { class: 'sub' }, 'Entre com ela e, em seguida, crie uma senha que só você saiba.')], actions: [{ label: 'Entendi', value: true, kind: 'primary' }] });
+    return null;
+  }
   const em = h('input', { type: 'email', value: inicial || '', autocomplete: 'username' }), e1 = h('p', { class: 'form-err', role: 'alert' });
   const fld = (t, el) => h('label', { class: 'fld col' }, h('span', null, t), el);
   const mail = () => em.value.trim().toLowerCase(), temMail = () => { e1.textContent = /^[^\s@]+@[^\s@]+$/.test(mail()) ? '' : 'Preencha o seu e-mail.'; return !e1.textContent; };
@@ -4451,8 +4665,8 @@ function pageUsuarios() {
     let L;
     try { L = await (await api('/rest/v1/perfis?select=id,email,nome,admin,ativo,paginas,filiais,editar,importar&order=nome')).json(); }
     catch (e) { put(corpo, h('p', { class: 'warn' }, icon('alert', 16), msgErro(e))); return; }
-    put(corpo, h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, ['Usuário', 'Páginas', 'Filiais', 'Pode', 'Situação', ''].map(t => h('th', null, t)))), h('tbody', null, L.map(u => h('tr', null,
-      h('td', null, h('b', null, u.nome || u.email), h('br'), h('span', { class: 'muted small' }, u.email)),
+    put(corpo, filtravel(h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, ['Usuário', 'Páginas', 'Filiais', 'Pode', 'Situação', ''].map(t => h('th', null, t)))), h('tbody', null, L.map(u => h('tr', null,
+      h('td', { 'data-f': `${u.nome || ''} (${u.email})`.trim() }, h('b', null, u.nome || u.email), h('br'), h('span', { class: 'muted small' }, u.email)),
       h('td', null, u.admin ? 'Todas' : PAGES.filter(p => u.paginas.includes(p[0])).map(p => p[1]).join(', ') || 'Nenhuma'),
       h('td', null, u.admin || !u.filiais ? 'Todas' : u.filiais.length ? u.filiais.map(uniNome).join('; ') : 'Nenhuma'),
       h('td', null, u.admin ? 'Tudo (administrador)' : ['Ver', u.editar ? 'editar fichas' : '', u.importar ? 'importar planilha' : ''].filter(Boolean).join(', ')),
@@ -4460,7 +4674,7 @@ function pageUsuarios() {
       h('td', null, h('span', { class: 'acao-btns' },
         h('button', { type: 'button', class: 'btn sm', onclick: async () => { if (await editarUsuario(u)) desenhar(); } }, 'Editar acessos'),
         h('button', { type: 'button', class: 'btn sm', onclick: () => novaSenhaUsuario(u) }, 'Nova senha'),
-        u.id === N.perfil.id ? null : h('button', { type: 'button', class: 'btn sm del', onclick: async () => { if (await excluirUsuario(u)) desenhar(); } }, 'Excluir'))))))));
+        u.id === N.perfil.id ? null : h('button', { type: 'button', class: 'btn sm del', onclick: async () => { if (await excluirUsuario(u)) desenhar(); } }, 'Excluir'))))))), { st: U.t.usu || (U.t.usu = {}) }));
   };
   desenhar();
   return h('div', { class: 'pg pg-usu' }, h('section', { class: 'card' },
