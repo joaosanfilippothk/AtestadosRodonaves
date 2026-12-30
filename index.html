@@ -182,7 +182,7 @@ body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min
 .pg-dist{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1.17fr) minmax(0,1fr)}.pg-dist.com-tab{grid-template-rows:minmax(0,1.17fr) minmax(0,1fr) minmax(0,1.2fr)}
 .pg-dist .c-setor,.pg-dist .c-secTab{grid-column:1/-1}
 .pg-med{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.pg-med.com-tab{grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr)}
-.pg-med .kpis{grid-column:1/3}.pg-med .c-emisTab{grid-column:1/3}
+.pg-atest{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.pg-atest .c-rankTab{grid-column:1/3}.pg-med .kpis{grid-column:1/3}.pg-med .c-emisTab{grid-column:1/3}
 .pg-ben{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 .pg-ben .c-colab{grid-column:1/-1}
 .c-inssA .hb-r,.c-inssB .hb-r{grid-template-columns:minmax(120px,48%) minmax(0,1fr) auto}.c-inssA .hb-v,.c-inssB .hb-v{min-width:40px}
@@ -202,7 +202,7 @@ body:not(.free) .tb-sel .sel-l{display:none}body:not(.free) .xchip{max-width:min
 .pr-cab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;margin-top:6px}.pr-cab>div{display:grid;align-content:start;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
 .usu-l{overflow:auto;flex:1;min-height:0;margin-top:6px}.usu-l td{white-space:normal;padding:6px 9px;vertical-align:top;max-width:none}.usu-l .acao-btns{justify-content:flex-start}
 .usu-det{display:grid;gap:8px}.usu-ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.usu-fil{display:grid;gap:6px}.usu-fl{max-height:150px;overflow:auto;display:grid;gap:4px;border:1px solid var(--grid);border-radius:8px;padding:8px}
-.usu-s{font-family:ui-monospace,Consolas,monospace;font-size:15px;user-select:all}[hidden]{display:none!important}
+.usu-s{font-family:ui-monospace,Consolas,monospace;font-size:15px}.usu-sr{display:flex;gap:8px}.usu-sr input{flex:1;min-width:0}.usu-sr .btn{flex:none}[hidden]{display:none!important}
 .pr-tab{overflow-x:auto}.pr-tab td{white-space:normal}
 body.free .pr-list{max-height:60vh}body.free .aberto .pr-list{max-height:170px}
 @media (max-width:640px){.pr-top{grid-template-columns:1fr 1fr}.pr-top .pr-c:nth-child(-n+2){grid-column:1/-1}}
@@ -505,6 +505,7 @@ body.free .chartbox:not(.auto){position:relative;inset:auto;height:290px}
 body.free .chartbox.auto{position:relative;inset:auto;height:auto;overflow:visible}
 body.free .tbl{height:auto}
 body.free .tscroll{overflow-x:auto}
+.c-subg .hb-r{grid-template-columns:minmax(120px,56%) minmax(0,1fr) auto}
 body.free .hb-r{grid-template-columns:1fr auto}
 body.free .sb-r{min-height:32px}
 @media (max-width:640px){.sb-h,.sb-r{grid-template-columns:1fr 1fr;gap:4px 14px}.sb-h .sb-x{display:none}.sb-o{text-align:right}.sb-r{padding:6px 8px}}
@@ -608,7 +609,7 @@ input[type=text],input[type=email],input[type=password],input[type=search],input
 .side .eu-n b,.side .eu-n span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:13px;font-weight:600;letter-spacing:.02em;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--orange)}
 .usu-l .av{width:30px;height:30px;font-size:11.5px;box-shadow:none;background:var(--brand-light);color:var(--brand)}.usu-l .av.adm{background:var(--brand);color:#fff}
-.eu .sair{margin:10px 0 0;padding:6px 8px;background:#fff;font-size:12.5px}.eu .sair:hover{border-color:var(--brand);color:var(--brand)}
+.eu .sair{margin:10px 0 0;padding:6px 8px;background:#fff;font-size:12.5px}.eu .troca+.sair{margin-top:6px}.eu .sair:hover{border-color:var(--brand);color:var(--brand)}
 .upd{padding:10px 10px 12px}.upd-d{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;text-align:left;line-height:1.3}.upd-d .ico{flex:none}.upd-d b{font-weight:600;color:var(--ink2);white-space:nowrap}
 body.compact:not(.free) .upd{padding:6px 6px 8px}body.compact:not(.free) .eu{padding:7px 8px;margin-bottom:6px}body.compact:not(.free) .eu .sair{margin-top:7px;padding:3px 8px}
 body.compact:not(.free) .av{width:30px;height:30px;font-size:11.5px}body.compact:not(.free) .side .eu-n span,body.compact:not(.free) .side .eu-n b{-webkit-line-clamp:1}
@@ -689,7 +690,15 @@ body.compact:not(.free) .pg-var,body.compact:not(.free) .pg-func,body.compact:no
 body.compact:not(.free) .fbar{padding:9px 18px 8px}body.compact:not(.free) .fbar:not([hidden])+.page{padding-top:2px}body.compact:not(.free) .fbar .fbtn{padding:6px 14px;font-size:13.5px}body.compact:not(.free) .fbar .xchip{padding:5px 9px;font-size:12px}
 body.compact:not(.free) .ib.tbt{width:auto;height:32px;padding:0 10px;font-size:12px;gap:6px}
 body.free .fbar{padding:14px 16px 0}body.free .tb-div{display:none}body.free .ib.tbt{padding:0 11px}
+/* impressão: folha A4 em pé; os gráficos já são desenhados na largura da folha */
+@page{size:A4 portrait;margin:12mm}
+body.printing #root{width:700px}body.printing .page{padding:0}
+body.printing .kpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:8px}
+body.printing .kpi{min-height:0}body.printing .kpi-v{font-size:24px}
+body.printing .hb-r{grid-template-columns:minmax(80px,46%) minmax(0,1fr) auto;padding:3px 6px}body.printing .hb-t{grid-column:auto}
+body.printing .hb-l{flex-direction:row;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}body.printing .hb-l span{flex:none}
 @media print{
+  .ch .ctl .btn{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff}
   .noprint,.fbar,.cf,.cf-p,.side,.tip,.toast,.busy,.drawer,.bar,.pager,.tbar .btn,.seg,.fld,.ib,.tpg{display:none!important}
@@ -777,6 +786,7 @@ function sv(tag, attrs, ...kids) {
 }
 
 const ICONS = {
+  rank: '<path d="M4 6h16M4 12h11M4 18h6"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   upload: '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>',
   download: '<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
@@ -1908,10 +1918,12 @@ function barPath(x, y, w, hgt, r) {
 function chartBox(draw, opt = {}) {
   const box = h('div', { class: 'chartbox' + (opt.auto ? ' auto' : '') });
   let lw = -1, lh = -1;
-  new ResizeObserver(() => {
+  const medir = () => {
     const w = Math.floor(box.clientWidth), hh = opt.auto && freeMode() ? Infinity : Math.floor(box.clientHeight);
     if (w > 0 && hh > 0 && (w !== lw || hh !== lh)) { lw = w; lh = hh; box.replaceChildren(); draw(box, w, hh); }
-  }).observe(box);
+  };
+  box._medir = medir; // a impressão desenha na hora, sem esperar o aviso de tamanho
+  new ResizeObserver(medir).observe(box);
   return box;
 }
 const legendEl = items => h('div', { class: 'legend' }, items.map(it => {
@@ -2132,7 +2144,7 @@ function hbarList(id, items, o = {}) {
   const isSel = o.isSel || (() => false);
   return chartBox((box, W, H) => {
     const free = H === Infinity, n = items.length, MIN = 30, PAG = 30;
-    let per = n;
+    let per = free && o.livre ? Math.min(n, o.livre) || 1 : n; // livre: no celular e na impressão, quantas linhas por vez
     if (!free && n * MIN > H) per = Math.max(1, Math.floor((H - PAG) / MIN));
     const pages = Math.max(1, Math.ceil(n / per)), max = Math.max(o.max || 0, ...items.map(i => i.v)) || 1;
     const paint = () => {
@@ -2844,7 +2856,7 @@ function cardMedico() {
         key: g.k, label: `${i + 1}. ${g.k}`, sub: `${mainEnt(g.k)} · ${fInt(g.p)} colaboradores`, v: mVal(g, m),
         vt: `${fInt(g.dias)} d · ${fInt(g.n)} at.`, color: i < 3 ? C1 : `color-mix(in srgb, ${C1} 55%, #fff)`,
         tip: [{ v: fPct(ratio(mVal(g, m), tot)), l: `dos ${mName(m).toLowerCase()}` }, ...grpTip(g), { v: mainEnt(g.k), l: '' }],
-      })), { any: xAny('med'), isSel: k => xHas('med', k), onPick: pickOne('med') });
+      })), { livre: 30, any: xAny('med'), isSel: k => xHas('med', k), onPick: pickOne('med') });
     },
   });
 }
@@ -2875,6 +2887,72 @@ function pageMed() {
     h('div', { class: 'kpis fit' }, kpi('Médicos', fInt(nMed), 'com atestado no filtro'), kpi('Entidades', fInt(nEnt), 'emissores distintos'),
       kpi('Atestados', fInt(T.n), `${fInt(T.p)} colaboradores`), kpi('Dias Perdidos', fInt(T.dias), `${fDec2(ratio(T.dias, T.nd))} dias por atestado`), kpiTele()),
     cardEntidade(), cardMedico(), det));
+}
+
+/* ---------- Atestados: ranking de quem mais apresenta atestados ---------- */
+// Ordem: só a quantidade de atestados, do maior para o menor (dias e CID não contam). Mesma quantidade = mesma posição.
+function rankAtest(F) {
+  const L = groupBy(F, r => r.pk).map(g => ({ ...g, r: pkRec(g.k) })).sort((a, b) => b.n - a.n || a.r.nome.localeCompare(b.r.nome, 'pt-BR') || (a.k < b.k ? -1 : 1));
+  L.forEach((g, i) => { g.pos = i && L[i - 1].n === g.n ? L[i - 1].pos : i + 1; });
+  return L;
+}
+const nAt = n => `${fInt(n)} ${n === 1 ? 'atestado' : 'atestados'}`;
+function cardRank(L, tot) {
+  return chartCard('rank', 'Ranking de Atestadistas', {
+    ctl: () => [U.verRank || !L.length ? null : h('button', { type: 'button', class: 'btn sm', onclick: () => { U.verRank = true; xClear(['pk']); refreshBody(); } }, 'Ver em tabela')],
+    sub: () => `Do maior para o menor número de atestados · clique num nome para ver os atestados dele${U.mask ? ' · nomes ocultos' : ''}`, empty: () => !L.length && SEM_SEL,
+    body: () => hbarList('rank', L.map(g => ({
+      key: g.k, label: `${g.pos}º ${maskName(g.r)}`, sub: `Chapa ${maskChapa(g.r)} · ${g.r.secN || NI}`, v: g.n, vt: nAt(g.n), color: g.pos <= 3 ? C1 : `color-mix(in srgb, ${C1} 55%, #fff)`,
+      tip: [{ v: fPct(ratio(g.n, tot)), l: 'dos atestados' }, { v: fInt(g.dias), l: 'dias perdidos' }, { v: g.r.funN || NI, l: '' }],
+    })), { livre: 30, any: xAny('pk'), isSel: k => xHas('pk', k), onPick: pickOne('pk') }),
+  });
+}
+function cardSubgrupo() { // clicar aqui é o mesmo que escolher em Filtros > Subgrupo do CID
+  const F = getF(false, null, ['csub']), f = U.f.csub, any = !!(f && f.size);
+  const G = groupBy(F, r => cidAgr(r.cid)).sort((a, b) => b.n - a.n || a.k.localeCompare(b.k, 'pt-BR'));
+  return chartCard('subg', 'Subgrupos do CID', {
+    ctl: () => [any ? h('button', { type: 'button', class: 'btn sm', onclick: () => { delete U.f.csub; onFilterChange(); } }, icon('x', 13), 'Todos') : null],
+    sub: 'Clique num subgrupo para ver o ranking só dele', empty: () => !F.length && SEM_SEL,
+    body: () => hbarList('subg', G.map(g => ({ key: g.k, label: g.k, sub: `${fInt(g.p)} ${g.p === 1 ? 'colaborador' : 'colaboradores'}`, v: g.n, vt: fInt(g.n), color: C2, tip: [{ v: fPct(ratio(g.n, F.length)), l: 'dos atestados' }, ...grpTip(g)] })), {
+      livre: 30, any, isSel: k => any && f.has(k),
+      onPick: (k, add) => {
+        const n = new Set(add && f ? f : []);
+        if (add ? n.has(k) : any && f.size === 1 && f.has(k)) n.delete(k); else n.add(k);
+        if (n.size) U.f.csub = n; else delete U.f.csub;
+        onFilterChange();
+      },
+    }),
+  });
+}
+function cardRankTabela(L, tot) {
+  const sel = [...(U.x.pk || [])];
+  const fechar = () => [btFechar(() => { U.verRank = false; xClear(['pk']); refreshBody(); })];
+  if (!sel.length) return chartCard('rankTab', 'Ranking completo', {
+    ctl: fechar, sub: 'Clique no nome para abrir a ficha do colaborador', empty: () => !L.length && SEM_SEL,
+    body: () => dataTable('rankTab', {
+      sort: 'n', csv: 'ranking-de-atestadistas', rows: L.map(g => ({ pk: g.k, pos: g.pos, nome: maskName(g.r), chapa: maskChapa(g.r), sec: g.r.secN || NI, fun: g.r.funN || NI, fil: g.r.fil || NI, n: g.n, pn: ratio(g.n, tot), dias: g.dias })),
+      cols: [{ key: 'pos', label: 'Posição', fmt: v => v + 'º', sort: r => r.pos }, { key: 'nome', label: 'Colaborador', fmt: nomeFicha }, { key: 'chapa', label: 'Chapa' }, { key: 'sec', label: 'Setor' }, { key: 'fun', label: 'Função', lite: true }, { key: 'fil', label: 'Filial', sort: r => +r.fil || r.fil },
+        { key: 'n', label: 'Atestados', num: true, fmt: fInt }, { key: 'pn', label: '% atestados', num: true, fmt: fPct }, { key: 'dias', label: 'Dias perdidos', num: true, fmt: fInt }],
+    }),
+  });
+  const F = getF(), um = sel.length === 1, g = um && L.find(x => x.k === sel[0]);
+  return chartCard('rankTab', um ? `${pkLabel(sel[0])} · atestados` : `${fInt(sel.length)} colaboradores · atestados`, {
+    ctl: () => [um ? h('button', { type: 'button', class: 'btn sm', onclick: () => abrirFicha(sel[0]) }, 'Abrir ficha') : null, ...fechar()],
+    sub: g ? `${g.pos}º no ranking · ${nAt(g.n)} · ${fInt(g.dias)} dias perdidos` : 'Uma linha para cada atestado', empty: () => !F.length && SEM_SEL,
+    body: () => dataTable('rankDet' + (um ? '' : 'N'), {
+      sort: 'di', csv: 'atestados-do-colaborador', rows: F.map(r => ({ nome: maskName(r), di: r.di, tipo: r.td || NI, dias: r.isH ? null : r.dias, cid: r.cid || NC, sub: cidAgr(r.cid), med: r.medN || NI, ent: entLabel(r) })),
+      cols: [um ? null : { key: 'nome', label: 'Colaborador' }, { key: 'di', label: 'Início', fmt: fData, sort: r => r.di }, { key: 'tipo', label: 'Tipo' }, { key: 'dias', label: 'Dias', num: true, fmt: v => v == null ? '–' : fInt(v) },
+        { key: 'cid', label: 'CID' }, { key: 'sub', label: 'Subgrupo do CID' }, { key: 'med', label: 'Médico' }, { key: 'ent', label: 'Entidade', lite: true }].filter(Boolean),
+    }),
+  });
+}
+function pageAtest() {
+  const F = getF(false, ['pk']), T = totals(F), L = rankAtest(F), top = L.slice(0, 10).reduce((s, g) => s + g.n, 0), dois = L.filter(g => g.n > 1).length;
+  const det = detalhe('atest', U.verRank || xAny('pk'), () => cardRankTabela(L, T.n));
+  return withBar('atest', h('div', { class: 'pg pg-med pg-atest' + (det ? ' com-tab' : '') },
+    h('div', { class: 'kpis fit' }, kpi('Atestados', fInt(T.n), `${fInt(T.dias)} dias perdidos`), kpi('Atestadistas', fInt(T.p), 'colaboradores com atestado'),
+      kpi('Média por Colaborador', fDec2(ratio(T.n, T.p)), 'atestados'), kpi('Com 2 ou Mais', fInt(dois), `${fPct(ratio(dois, T.p))} dos atestadistas`), kpi('10 Primeiros', fPct(ratio(top, T.n)), `somam ${nAt(top)}`)),
+    cardRank(L, T.n), cardSubgrupo(), det));
 }
 
 /* ---------- CID ---------- */
@@ -3943,9 +4021,9 @@ let elTitle, elSub, elTop, elFbar, elBody, elSide, elDrawer, elStage, gateTimer 
 const touch = () => { lastAct = Date.now(); };
 const PAGES = [
   ['var', 'Indicadores', 'calfx'], ['dist', 'Distribuição', 'pie'], ['func', 'Função', 'briefcase'], ['med', 'Médicos', 'steth'],
-  ['cid', 'CID', 'clip'], ['ben', 'Beneficiários', 'users'], ['pront', 'Prontuário', 'folder'], ['reinc', 'Reincidência', 'repeat'], ['hor', 'Horas', 'clock'], ['dados', 'Dados', 'db'], ['usu', 'Usuários', 'shield'],
+  ['cid', 'CID', 'clip'], ['atest', 'Atestados', 'rank'], ['ben', 'Beneficiários', 'users'], ['pront', 'Prontuário', 'folder'], ['reinc', 'Reincidência', 'repeat'], ['hor', 'Horas', 'clock'], ['dados', 'Dados', 'db'], ['usu', 'Usuários', 'shield'],
 ];
-const PAGE_FN = { var: pageVar, dist: pageDist, func: pageFunc, med: pageMed, cid: pageCid, ben: pageBen, pront: pagePront, reinc: pageReinc, hor: pageHoras };
+const PAGE_FN = { var: pageVar, dist: pageDist, func: pageFunc, med: pageMed, cid: pageCid, atest: pageAtest, ben: pageBen, pront: pagePront, reinc: pageReinc, hor: pageHoras };
 const pageName = k => (PAGES.find(p => p[0] === k) || PAGES[0])[1];
 
 /* ---------- tela única: o painel é desenhado numa área de 810 px de altura e escalado para caber na janela, sem rolagem ---------- */
@@ -3981,6 +4059,7 @@ function sidebarEl() {
       h('button', { type: 'button', class: 'mi', 'data-k': k, 'aria-current': k === U.tab ? 'page' : null, onclick: () => gotoPage(k) }, h('span', null, t), icon(ic, 20)))),
     h('div', { class: 'upd' }, N.on ? h('div', { class: 'eu' },
       h('div', { class: 'eu-t', title: [N.perfil.nome, N.perfil.cargo, N.perfil.email].filter(Boolean).join(' · ') }, avatar(N.perfil), h('div', { class: 'eu-n' }, h('b', null, N.perfil.nome || N.perfil.email), h('span', null, N.perfil.cargo || (N.perfil.admin ? 'Administrador' : N.perfil.email)))),
+      N.perfil.admin ? null : h('button', { type: 'button', class: 'sair troca', onclick: () => trocarSenhaNuvem() }, icon('lock', 15), 'Alterar senha'),
       h('button', { type: 'button', class: 'sair', onclick: () => lock('saiu') }, icon('logout', 15), 'Sair da conta')) : null,
       h('div', { class: 'upd-d' }, icon('clock', 13), h('span', null, hasData && last ? ['Atualizado em ', h('b', null, fmtDT(last.at).replace(',', ''))] : 'Nenhuma planilha importada'))));
 }
@@ -3991,7 +4070,7 @@ function topoBotoes() {
   const has = S.records.length > 0, t = U.tab, P = paginas();
   const casaImp = P.some(p => p[0] === 'dados') ? 'dados' : (P[0] || [])[0]; // quem importa sem acesso a Dados usa a primeira página dele
   const v = {
-    nomes: has && PAG_NOMES.includes(t),
+    nomes: has && [...PAG_NOMES, 'atest'].includes(t),
     importar: pode('importar') && t === casaImp,
     imprimir: has && !['dados', 'usu', 'nada'].includes(t) && (t !== 'pront' || !!PR.pk),
   };
@@ -4450,6 +4529,7 @@ function pode(q) { // sem nuvem, tudo é permitido (menos a página de usuários
   if (!p) return false;
   if (p.admin) return true;
   const tem = L => L.some(k => p.paginas.includes(k));
+  if (q === 'pag:atest') q = 'pag:ben'; // mostra os mesmos dados de Beneficiários: o acesso é o mesmo
   if (q.startsWith('pag:')) return p.paginas.includes(q.slice(4));
   return q === 'nomes' ? tem(PAG_NOMES) : q === 'fichas' ? tem(PAG_FICHA) : q === 'editar' ? p.editar && tem(PAG_FICHA) : q === 'importar' ? p.importar : q === 'cid' ? tem(['cid', ...PAG_NOMES]) : false;
 }
@@ -4775,11 +4855,11 @@ function olho(inp) { // campo de senha com o botão de mostrar/ocultar
   return h('span', { class: 'olho' }, inp, b);
 }
 // Esqueci a senha: chega um código por e-mail (código, e não link, porque antivírus de e-mail corporativo abre o link antes e o invalida).
-// Desligado: quem esquece a senha pede uma provisória ao administrador. Para usar o código por e-mail, configure o envio (SMTP) no Supabase e troque para true.
+// Desligado: quem esquece a senha pede uma nova ao administrador. Para usar o código por e-mail, configure o envio (SMTP) no Supabase e troque para true.
 const SENHA_POR_EMAIL = false;
 async function esqueciSenha(inicial) {
   if (!SENHA_POR_EMAIL) {
-    await modal({ title: 'Esqueci a senha', body: [h('p', null, 'Peça ao administrador do painel para gerar uma senha provisória.'), h('p', { class: 'sub' }, 'Entre com ela e, em seguida, crie uma senha que só você saiba.')], actions: [{ label: 'Entendi', value: true, kind: 'primary' }] });
+    await modal({ title: 'Esqueci a senha', body: [h('p', null, 'Peça ao administrador do painel para criar uma senha nova para você.'), h('p', { class: 'sub' }, 'Depois de entrar, você pode trocá-la em "Alterar senha", no canto do menu.')], actions: [{ label: 'Entendi', value: true, kind: 'primary' }] });
     return null;
   }
   const em = h('input', { type: 'email', value: inicial || '', autocomplete: 'username' }), e1 = h('p', { class: 'form-err', role: 'alert' });
@@ -4826,18 +4906,17 @@ function telaLogin(aviso) {
     if (!em.value.trim() || !pw.value) { msg.textContent = 'Preencha o e-mail e a senha.'; return; }
     busy('Entrando…');
     try {
-      const j = await (await pedir('/auth/v1/token?grant_type=password', { method: 'POST', headers: JSONH, body: JSON.stringify({ email: em.value.trim().toLowerCase(), password: pw.value }) })).json();
+      const tenta = async s => (await pedir('/auth/v1/token?grant_type=password', { method: 'POST', headers: JSONH, body: JSON.stringify({ email: em.value.trim().toLowerCase(), password: s }) })).json();
+      const j = await tenta(pw.value).catch(e => { const t = pw.value.trim(); if (e.rede || !t || t === pw.value) throw e; return tenta(t); }); // senha colada com espaço nas pontas
       N.ses++; guardarSessao(j); N.email = em.value.trim().toLowerCase();
       let v = await lerVersao();
-      if (v.perfil.trocar_senha) {
-        busy();
-        if (!(await trocarSenhaNuvem(true))) { nuvemSair(); return; }
-        busy('Entrando…'); v = await lerVersao();
-      }
+      const primeira = v.perfil.trocar_senha; // senha escolhida pelo administrador: trocar é opcional, só avisa uma vez
+      if (primeira) { await rpc('senha_trocada').catch(() => {}); v = await lerVersao(); }
       busy('Carregando os dados…');
       await carregarNuvem(v);
       pw.value = '';
       afterUnlock(); nuvemLigar();
+      if (primeira) toast('Se quiser, crie a sua própria senha em "Alterar senha", no canto do menu.');
     } catch (e) {
       nuvemSair();
       msg.textContent = e.code === 'invalid_credentials' || /invalid login/i.test(e.message) ? 'E-mail ou senha incorretos.' : e.status === 429 ? 'Muitas tentativas. Aguarde alguns minutos.' : msgErro(e);
@@ -4849,30 +4928,42 @@ function telaLogin(aviso) {
     h('div', { class: 'links' }, h('button', { type: 'button', class: 'linklike', onclick: async () => { const m = await esqueciSenha(em.value.trim()); if (m) { em.value = m; pw.value = ''; msg.textContent = ''; pw.focus(); } } }, 'Esqueci a senha')))));
   em.value = N.email || ''; (em.value ? pw : em).focus();
 }
-async function trocarSenhaNuvem(obrig) {
+async function trocarSenhaNuvem() {
   const at = h('input', { type: 'password', autocomplete: 'current-password' }), a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' }), err = h('p', { class: 'form-err', role: 'alert' });
   const c = (t, el) => h('label', { class: 'fld col' }, h('span', null, t), el);
-  const ok = await modal({ title: obrig ? 'Crie a sua senha' : 'Alterar senha', body: [obrig ? h('p', { class: 'sub' }, 'A senha que você recebeu é provisória. Escolha uma que só você saiba.') : c('Senha atual', olho(at)), c('Nova senha (mínimo de 10 caracteres)', olho(a)), c('Repita a nova senha', olho(b)), err],
+  const ok = await modal({ title: 'Alterar senha', body: [c('Senha atual', olho(at)), c('Nova senha (mínimo de 10 caracteres)', olho(a)), c('Repita a nova senha', olho(b)), err],
     actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar senha', value: true, kind: 'primary', check: async () => {
       err.textContent = pwProblem(a.value) || (a.value !== b.value ? 'As senhas não conferem.' : '');
       if (err.textContent) return false;
       busy('Salvando…');
       try {
-        if (!obrig) guardarSessao(await (await pedir('/auth/v1/token?grant_type=password', { method: 'POST', headers: JSONH, body: JSON.stringify({ email: N.perfil.email, password: at.value }) })).json());
+        guardarSessao(await (await pedir('/auth/v1/token?grant_type=password', { method: 'POST', headers: JSONH, body: JSON.stringify({ email: N.perfil.email, password: at.value }) })).json());
         await pedir('/auth/v1/user', { method: 'PUT', headers: JSONH, tok: await token(), body: JSON.stringify({ password: a.value }) });
         await rpc('senha_trocada');
         return true;
       } catch (e) {
-        err.textContent = e.code === 'invalid_credentials' ? 'A senha atual está incorreta.' : e.code === 'same_password' ? 'Escolha uma senha diferente da provisória.' : e.code === 'weak_password' ? 'Senha fraca demais. Use uma frase com várias palavras.' : msgErro(e);
+        err.textContent = e.code === 'invalid_credentials' ? 'A senha atual está incorreta.' : e.code === 'same_password' ? 'Escolha uma senha diferente da atual.' : e.code === 'weak_password' ? 'Senha fraca demais. Use uma frase com várias palavras.' : msgErro(e);
         return false;
       } finally { busy(); }
     } }] });
-  if (ok && !obrig) toast('Senha alterada.', 'ok');
+  if (ok) toast('Senha alterada.', 'ok');
   return !!ok;
 }
 
 /* ===== Usuários: quem entra e o que cada pessoa acessa (só administradores) ===== */
 const senhaProv = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; while (s.length < 14) { const v = crypto.getRandomValues(new Uint8Array(1))[0]; if (v < 248) s += (s.length === 4 || s.length === 9 ? '-' : '') + A[v % 31]; } return s; };
+function campoSenha() { // senha escolhida pelo administrador, sempre à vista para ele conferir e passar à pessoa
+  const i = h('input', { type: 'text', class: 'usu-s', maxlength: 72, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Mínimo de 10 caracteres' });
+  return { i, valor: () => i.value.trim(), el: h('div', { class: 'fld col' }, h('span', null, 'Senha de acesso'), h('div', { class: 'usu-sr' }, i, h('button', { type: 'button', class: 'btn sm', onclick: () => { i.value = senhaProv(); i.focus(); } }, 'Sugerir')),
+    h('span', { class: 'muted small' }, 'Anote e passe para a pessoa. Maiúsculas e minúsculas fazem diferença. Ela entra direto com esta senha e troca depois, se quiser.')) };
+}
+async function testaAcesso(email, senha) { // entra e sai com a senha recém-salva, para garantir que ela funciona; devolve o motivo se não funcionar
+  let j;
+  try { j = await (await pedir('/auth/v1/token?grant_type=password', { method: 'POST', headers: JSONH, body: JSON.stringify({ email, password: senha }) })).json(); }
+  catch (e) { return e.rede || e.status === 429 ? '' : e.code === 'email_not_confirmed' ? 'o e-mail não está confirmado no Supabase.' : e.code === 'invalid_credentials' ? 'o Supabase recusou o e-mail ou a senha.' : msgErro(e); }
+  await pedir('/auth/v1/logout?scope=local', { method: 'POST', tok: j.access_token }).catch(() => {});
+  return '';
+}
 const unidades = () => [...new Set(S.records.map(r => r.col + '|' + r.fil))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
 const uniNome = u => { const i = u.lastIndexOf('|'); return `Filial ${u.slice(i + 1) || '(vazia)'} · ${u.slice(0, i) || 'sem coligada'}`; };
 const iniciais = u => { const p = String(u.nome || u.email || '?').split('@')[0].split(/[\s._-]+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
@@ -4887,13 +4978,13 @@ function pageUsuarios() {
     put(corpo, filtravel(h('table', { class: 'ficha-hist' }, h('thead', null, h('tr', null, ['Usuário', 'Função', 'Páginas', 'Filiais', 'Pode', 'Situação', ''].map(t => h('th', null, t)))), h('tbody', null, L.map(u => h('tr', null,
       h('td', { 'data-f': `${u.nome || ''} (${u.email})`.trim() }, h('div', { class: 'eu-t' }, avatar(u), h('div', { class: 'eu-n' }, h('b', null, u.nome || u.email), h('span', null, u.email)))),
       h('td', null, u.cargo || '–'),
-      h('td', null, u.admin ? 'Todas' : PAGES.filter(p => u.paginas.includes(p[0])).map(p => p[1]).join(', ') || 'Nenhuma'),
+      h('td', null, u.admin ? 'Todas' : PAGES.filter(p => u.paginas.includes(p[0] === 'atest' ? 'ben' : p[0])).map(p => p[1]).join(', ') || 'Nenhuma'),
       h('td', null, u.admin || !u.filiais ? 'Todas' : u.filiais.length ? u.filiais.map(uniNome).join('; ') : 'Nenhuma'),
       h('td', null, u.admin ? 'Tudo (administrador)' : ['Ver', u.editar ? 'editar fichas' : '', u.importar ? 'importar planilha' : ''].filter(Boolean).join(', ')),
       h('td', null, h('span', { class: 'st s0 ' + (u.ativo ? 'ok' : 'inss') }, u.ativo ? 'Ativo' : 'Bloqueado')),
       h('td', null, h('span', { class: 'acao-btns' },
         h('button', { type: 'button', class: 'btn sm', onclick: async () => { if (await editarUsuario(u)) desenhar(); } }, 'Editar acessos'),
-        u.id === N.perfil.id ? h('button', { type: 'button', class: 'btn sm', onclick: () => trocarSenhaNuvem(false) }, 'Alterar minha senha') : h('button', { type: 'button', class: 'btn sm', onclick: () => novaSenhaUsuario(u) }, 'Nova senha'),
+        u.id === N.perfil.id ? h('button', { type: 'button', class: 'btn sm', onclick: () => trocarSenhaNuvem() }, 'Alterar minha senha') : h('button', { type: 'button', class: 'btn sm', onclick: () => novaSenhaUsuario(u) }, 'Nova senha'),
         u.id === N.perfil.id ? null : h('button', { type: 'button', class: 'btn sm del', onclick: async () => { if (await excluirUsuario(u)) desenhar(); } }, 'Excluir'))))))), { st: U.t.usu || (U.t.usu = {}) }));
   };
   desenhar();
@@ -4902,7 +4993,7 @@ function pageUsuarios() {
     h('p', { class: 'sub' }, 'Mudanças valem na hora, inclusive para quem já está com o painel aberto.'), corpo));
 }
 async function editarUsuario(u) {
-  const novo = !u, senha = senhaProv(), P = PAGES.filter(p => p[0] !== 'usu');
+  const novo = !u, cs = campoSenha(), P = PAGES.filter(p => !['usu', 'atest'].includes(p[0])).map(p => p[0] === 'ben' ? ['ben', 'Beneficiários e Atestados'] : p);
   const nome = h('input', { type: 'text', maxlength: 120, value: u ? u.nome : '' }), cargo = h('input', { type: 'text', maxlength: 80, value: (u && u.cargo) || '', disabled: !temCargo(), placeholder: temCargo() ? 'Ex.: Analista de RH' : '' }), email = h('input', { type: 'email', value: u ? u.email : '', disabled: !novo, autocomplete: 'off' });
   const ck = (v, t, extra) => { const i = h('input', { type: 'checkbox', checked: !!v, onchange: () => sinc() }); return { i, el: h('label', { class: 'chk' }, i, h('span', null, t, extra ? h('span', { class: 'muted small' }, ' ' + extra) : null)) }; };
   const adm = ck(u && u.admin, 'Administrador', '(acessa tudo e gerencia usuários)'), ativo = ck(!u || u.ativo, 'Usuário ativo'), edi = ck(u && u.editar, 'Editar status, ações e documentos'), imp = ck(u && u.importar, 'Importar planilha');
@@ -4918,24 +5009,25 @@ async function editarUsuario(u) {
     const m = marc(), ficha = m.some(k => PAG_FICHA.includes(k));
     edi.i.disabled = !ficha; if (!ficha) edi.i.checked = false;
     imp.i.disabled = !ficha || !todas.i.checked; if (imp.i.disabled) imp.i.checked = false;
-    aviso.textContent = (m.some(k => PAG_NOMES.includes(k)) ? 'Verá nomes, chapas e CIDs, por causa das páginas Beneficiários, Prontuário ou Reincidência.' : 'Não receberá nomes nem chapas' + (m.includes('cid') ? '; verá os CIDs.' : ', nem CIDs.')) + ' Editar exige Beneficiários ou Prontuário; importar exige também todas as filiais.';
+    aviso.textContent = (m.some(k => PAG_NOMES.includes(k)) ? 'Verá nomes, chapas e CIDs, por causa das páginas Beneficiários e Atestados, Prontuário ou Reincidência.' : 'Não receberá nomes nem chapas' + (m.includes('cid') ? '; verá os CIDs.' : ', nem CIDs.')) + ' Editar exige Beneficiários ou Prontuário; importar exige também todas as filiais.';
   };
   add(det, [h('h3', { class: 'ficha-t' }, 'Páginas que a pessoa acessa'), h('div', { class: 'usu-ck' }, pags.map(p => p.el)), h('h3', { class: 'ficha-t' }, 'Filiais'), todas.el, filBox, h('h3', { class: 'ficha-t' }, 'O que pode fazer'), edi.el, imp.el, aviso]);
   sinc();
   const fld = (t, el) => h('label', { class: 'fld col' }, h('span', null, t), el);
-  let semCargo = false;
+  let semCargo = false, falhou = '';
   const ok = await modal({ title: novo ? 'Novo usuário' : 'Editar acessos', wide: true, body: [h('div', { class: 'ficha-row' }, fld('Nome', nome), fld('Função', cargo)), fld('E-mail (usuário)', email),
     temCargo() ? null : h('p', { class: 'muted small' }, 'Para preencher a função, rode antes o arquivo 5-funcao-do-usuario.sql no SQL Editor do Supabase.'),
-    novo ? h('p', null, 'Senha provisória: ', h('b', { class: 'usu-s' }, senha), h('span', { class: 'muted small' }, ' · anote e passe para a pessoa; ela troca no primeiro acesso.')) : ativo.el, adm.el, det, err],
+    novo ? cs.el : ativo.el, adm.el, det, err],
   actions: [{ label: 'Cancelar', value: false }, { label: novo ? 'Criar usuário' : 'Salvar', value: true, kind: 'primary', check: async () => {
     const d = { nome: nome.value.trim(), admin: adm.i.checked, paginas: marc(), filiais: todas.i.checked ? null : fils.filter(f => f.i.checked).map(f => f.k), editar: edi.i.checked, importar: imp.i.checked };
-    err.textContent = !d.nome ? 'Preencha o nome.' : novo && !email.value.trim() ? 'Preencha o e-mail.' : !d.admin && !d.paginas.length ? 'Marque ao menos uma página.' : !d.admin && d.filiais && !d.filiais.length ? 'Marque ao menos uma filial.' : '';
+    err.textContent = !d.nome ? 'Preencha o nome.' : novo && !email.value.trim() ? 'Preencha o e-mail.' : novo && pwProblem(cs.valor()) ? 'Senha: ' + pwProblem(cs.valor()) : !d.admin && !d.paginas.length ? 'Marque ao menos uma página.' : !d.admin && d.filiais && !d.filiais.length ? 'Marque ao menos uma filial.' : '';
     if (err.textContent) return false;
     busy('Salvando…');
     try {
       const cg = temCargo() ? { cargo: cargo.value.trim() } : {}, salva = (id, x) => api('/rest/v1/perfis?id=eq.' + id, { method: 'PATCH', headers: { ...JSONH, Prefer: 'return=minimal' }, body: JSON.stringify(x) });
       if (novo) {
-        await funcaoUsuarios({ acao: 'criar', email: email.value.trim(), senha, ...d });
+        await funcaoUsuarios({ acao: 'criar', email: email.value.trim(), senha: cs.valor(), ...d });
+        falhou = await testaAcesso(email.value.trim().toLowerCase(), cs.valor());
         if (cg.cargo) try { // o usuário já existe: se só a função falhar, avisa e não repete o cadastro
           const l = await (await api('/rest/v1/perfis?select=id,email&order=nome')).json();
           await salva(l.find(x => x.email === email.value.trim().toLowerCase()).id, cg);
@@ -4944,14 +5036,20 @@ async function editarUsuario(u) {
       return true;
     } catch (e) { err.textContent = msgErro(e); return false; } finally { busy(); }
   } }] });
-  if (ok) toast(semCargo ? 'Usuário criado, mas a função não foi salva. Preencha em Editar acessos.' : novo ? 'Usuário criado.' : 'Acessos salvos.', semCargo ? 'err' : 'ok');
+  if (ok) toast(falhou ? 'Usuário criado, mas o teste de entrada falhou: ' + falhou : semCargo ? 'Usuário criado, mas a função não foi salva. Preencha em Editar acessos.' : novo ? 'Usuário criado. Testei a senha e ela entra.' : 'Acessos salvos.', falhou || semCargo ? 'err' : 'ok');
   return ok;
 }
 async function novaSenhaUsuario(u) {
-  const senha = senhaProv(), err = h('p', { class: 'form-err', role: 'alert' });
-  const ok = await modal({ title: 'Gerar nova senha?', body: [h('p', null, `${u.nome || u.email} passa a entrar com esta senha provisória e escolhe outra no próximo acesso:`), h('p', null, h('b', { class: 'usu-s' }, senha)), err],
-    actions: [{ label: 'Cancelar', value: false }, { label: 'Trocar a senha', value: true, kind: 'primary', check: async () => { busy('Salvando…'); try { await funcaoUsuarios({ acao: 'senha', id: u.id, senha }); return true; } catch (e) { err.textContent = msgErro(e); return false; } finally { busy(); } } }] });
-  if (ok) toast('Senha trocada. Passe a provisória para a pessoa.', 'ok');
+  const cs = campoSenha(), err = h('p', { class: 'form-err', role: 'alert' });
+  let falhou = '';
+  const ok = await modal({ title: 'Nova senha', body: [h('p', null, 'Usuário: ', h('b', null, u.nome || u.email), u.nome ? ` · ${u.email}` : ''), cs.el, h('p', { class: 'muted small' }, 'Só vale depois de clicar em Salvar senha. A senha anterior deixa de funcionar.'), err],
+    actions: [{ label: 'Cancelar', value: false }, { label: 'Salvar senha', value: true, kind: 'primary', check: async () => {
+      err.textContent = pwProblem(cs.valor()); if (err.textContent) return false;
+      busy('Salvando…');
+      try { await funcaoUsuarios({ acao: 'senha', id: u.id, senha: cs.valor() }); falhou = await testaAcesso(u.email, cs.valor()); return true; }
+      catch (e) { err.textContent = msgErro(e); return false; } finally { busy(); }
+    } }] });
+  if (ok) toast(falhou ? 'Senha salva, mas o teste de entrada falhou: ' + falhou : u.ativo ? 'Senha salva. Testei e ela entra.' : 'Senha salva, mas este usuário está bloqueado. Libere em Editar acessos.', falhou || !u.ativo ? 'err' : 'ok');
 }
 async function excluirUsuario(u) {
   const err = h('p', { class: 'form-err', role: 'alert' });
@@ -4980,7 +5078,7 @@ document.addEventListener('keydown', e => {
 });
 let _wasFree = false;
 addEventListener('resize', debounce(() => { if (S.view !== 'app') return; _wasFree = freeMode(); const wasC = compactMode(); fit(); if (freeMode() !== _wasFree || compactMode() !== wasC) refreshBody(); }, 60));
-addEventListener('beforeprint', () => { if (S.view === 'app') { document.body.classList.add('free', 'printing'); if (elStage) elStage.style.cssText = ''; refreshBody(); } });
+addEventListener('beforeprint', () => { if (S.view === 'app') { document.body.classList.add('free', 'printing'); if (elStage) elStage.style.cssText = ''; refreshBody(); document.querySelectorAll('.page .chartbox').forEach(b => b._medir()); } });
 addEventListener('afterprint', () => { if (S.view === 'app') { document.body.classList.remove('printing'); fit(); refreshBody(); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && S.view === 'app') importFlow(f); });
